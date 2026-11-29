@@ -14,10 +14,10 @@
     var rOpen = (RAF || []).filter(function (r) { return r.status === 'open'; }).sort(function (a, b) { return H.when(a.closes_at) - H.when(b.closes_at); }), rLast = (RAF || []).filter(function (r) { return r.winner_name; }).sort(function (a, b) { return String(b.drawn_at || '').localeCompare(String(a.drawn_at || '')); })[0];
     var vOpen = !!(V && V.open);
     H.stats([[PL.length, 'Planes', '#ffb400'], [rOpen.length, 'Sorteos abiertos', '#ff4fa3'], [PC.length, 'Para predecir', '#c6ff1a'], [MS.open ? 1 : 0, 'Mercado', '#b18cff', MS.open ? 'Abierto' : 'Cerrado']]);
-    var lp = H.$('#lvp'); lp.hidden = !(vOpen || MS.open); lp.textContent = vOpen ? 'Votación abierta' : 'Mercado abierto';
+    var lp = H.$('#lvp'); lp.hidden = !(vOpen || MS.open); lp.textContent = vOpen ? 'Apoyo abierto' : 'Mercado abierto';
     // ahora mismo
     var sl = [];
-    if (vOpen) sl.push({ href: 'balon.html', color: COL.bal, bg: bg(COL.bal), chips: [['🗳️ Votación abierta'], ['Balón de Oro ' + (V.ed || ''), 'w']], body: H.quote('¿Quién se lleva el Balón de Oro?', (V.nominees || []).length + ' nominados'), foot: V.closes ? 'Cierra' : '', at: V.closes || null, pre: '⏱ ', cta: 'Votar →' });
+    if (vOpen) sl.push({ href: 'balon.html', color: COL.bal, bg: bg(COL.bal), chips: [['💛 Apoya a tu favorito'], ['Balón de Oro ' + (V.ed || ''), 'w']], body: H.quote('¿Quién se lleva el Balón de Oro?', (V.nominees || []).length + ' nominados'), foot: V.closes ? 'Cierra' : '', at: V.closes || null, pre: '⏱ ', cta: 'Apoyar →' });
     if (rOpen[0]) { var r0 = rOpen[0]; sl.push({ href: 'sorteo.html', color: COL.raf, bg: bg(COL.raf), chips: [['🎁 Sorteo abierto'], [H.fmt(r0.entrants) + ' inscritos', 'w']], body: H.quote(r0.title || 'Sorteo', 'Premio: ' + itemName(r0.prize_item)), foot: r0.cost ? H.fmt(r0.cost) + ' Bits para entrar' : 'Entrada gratis', at: r0.closes_at, pre: '⏱ ' }); }
     if (PL[0]) { var p0 = PL[0]; sl.push({ href: 'planes.html', color: COL.plan, bg: bg(COL.plan), chips: [['📅 Próximo plan'], [p0.place || 'Magna', 'w']], body: H.quote(p0.title, p0.desc || ''), foot: 'Empieza', at: p0.at, pre: '⏱ ' }); }
     sl.push({ href: 'mercado.html', color: COL.mkt, bg: bg(COL.mkt), chips: [[MS.open ? '🔓 Mercado abierto' : '🔒 Mercado cerrado']], body: H.quote(MV[0] ? MV[0].text : 'Sin movimientos recientes', MV[0] ? H.ago(MV[0].at) : ''), foot: MS.open ? 'Es momento de fichar' : 'Atento a la próxima ventana', cta: 'Ver fichajes →' });
@@ -26,11 +26,11 @@
     H.ticker(MV.slice(0, 8).map(function (n) { return { href: 'mercado.html', tag: n.kind === 'transfer' ? 'Fichaje' : 'Mercado', text: n.text }; }), 'Fichajes');
     // banners
     var g = H.$('#cg'); g.innerHTML = ''; var i = 0;
-    var bb = H.pv(vOpen ? 'Votación ' + (V.ed || '') : 'Palmarés', vOpen ? (V.nominees || []).length + ' nominados' : BL.length + ' ediciones');
+    var bb = H.pv(vOpen ? 'Nominados ' + (V.ed || '') : 'Palmarés', vOpen ? (V.nominees || []).length + ' nominados' : BL.length + ' ediciones');
     if (vOpen) (V.nominees || []).slice(0, 4).forEach(function (pid, k) { var p = MAGNA.by(S().players || [], pid) || {}; bb.appendChild(H.prow(k + 1, H.crest(p.teamId), MAGNA.playerName(pid) || 'Jugador', '', p.teamId != null ? MAGNA.teamName(p.teamId) : '')); });
     else BL.slice(0, 4).forEach(function (b) { bb.appendChild(H.prow('🏆', H.img('trofeos/balon-de-oro.webp'), MAGNA.ballonWho(b, 'winner') || '—', String(b.ed || ''), b.team != null ? MAGNA.teamName(b.team) : (b.teamName || ''))); });
     if (bb.children.length < 2) bb.appendChild(el('div', 'pv-e', 'El primer Balón de Oro está por definirse'));
-    g.appendChild(H.card({ i: i++, title: 'Balón de Oro', color: COL.bal, bg: bg(COL.bal), tro: 'trofeos/balon-de-oro.webp', href: 'balon.html', status: vOpen ? 'Votación abierta' : 'Palmarés', on: vOpen, ph: 'Vota por el mejor', ed: 'El premio individual de Magna', body: bb, foot: vOpen && V.closes ? '🗳️ Cierra ' : '🏆 ' + BL.length + ' ediciones', footAt: vOpen && V.closes ? V.closes : null, cta: vOpen ? 'Votar' : 'Ver palmarés' }));
+    g.appendChild(H.card({ i: i++, title: 'Balón de Oro', color: COL.bal, bg: bg(COL.bal), tro: 'trofeos/balon-de-oro.webp', href: 'balon.html', status: vOpen ? 'Apoyo abierto' : 'Palmarés', on: vOpen, ph: 'Apoya a tu favorito', ed: 'El premio individual de Magna', body: bb, foot: vOpen && V.closes ? '💛 Cierra ' : '🏆 ' + BL.length + ' ediciones', footAt: vOpen && V.closes ? V.closes : null, cta: vOpen ? 'Apoyar' : 'Ver palmarés' }));
     var pb = H.pv('Torneos para predecir', PC.length + ''); PC.slice(0, 4).forEach(function (c, k) { pb.appendChild(H.prow(k + 1, el('span', 'ic', '🔮'), c.name, (c.teamIds || []).length + ' eq.', c.state && c.state.round ? c.state.round : 'Elige campeón y cruces')); });
     if (!PC.length) pb.appendChild(el('div', 'pv-e', 'No hay torneos abiertos para predecir ahora'));
     g.appendChild(H.card({ i: i++, title: 'Predicción', color: COL.pred, bg: bg(COL.pred), tro: 'mascota/pensando.webp', mascot: true, href: 'prediccion.html', status: PC.length ? 'Abierta' : 'Cerrada', on: PC.length > 0, ph: 'Gana Bits si aciertas', ed: 'Campeón, cruces y clasificados', body: pb, foot: '🔮 Arma tu cuadro antes de que empiece', cta: 'Predecir' }));

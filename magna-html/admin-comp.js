@@ -1,6 +1,7 @@
 'use strict';
 // Panel de administración · módulo «comp»: se descarga solo al abrir su sección (lo carga admin.js).
 ADMIN_MOD('comp', function (A) {
+  var resultDlg = A.resultDlg, matchDlg = A.matchDlg, streamDlg = A.streamDlg;
   var $ = A.$, ibtn = A.ibtn, ppSum = A.ppSum, stack = A.stack, S = A.S, ask = A.ask, banner = A.banner, btn = A.btn, by = A.by, commit = A.commit, confirmBox = A.confirmBox, dialog = A.dialog, evRpc = A.evRpc, go = A.go, h = A.h, nk = A.nk, okName = A.okName, render = A.render, rr = A.rr, table = A.table, toast = A.toast;
   function predDlg(c) {
     dialog('🔮 Predicciones · ' + c.name, function (b, close) {
@@ -46,6 +47,7 @@ ADMIN_MOD('comp', function (A) {
       var lead = null; if (L && f) { var tb = MAGNA.standings(Object.assign({ kind: 'league' }, c))[0]; if (tb) lead = [tb.team_id, tb.pts + ' pts · ' + tb.g + 'V ' + tb.p + 'D', c.status === 'finished' ? 'Campeón' : 'Líder']; }
       if (!L && c.state && c.state.phase === 'done' && c.state.champion) lead = [c.state.champion, 'Ganó el torneo', 'Campeón'];
       var ph = h('div', 'cp-ld'); if (lead) { ph.appendChild(M.crest(lead[0], MAGNA.teamName(lead[0]), 34)); var lt = h('div'); lt.appendChild(h('small', null, lead[2] === 'Campeón' ? '🏆 ' + lead[2] : '👑 ' + lead[2])); lt.appendChild(h('b', null, MAGNA.teamName(lead[0]))); ph.appendChild(lt); ph.appendChild(h('em', null, lead[1])); } else ph.appendChild(h('small', null, L ? (c.status === 'draft' ? 'Borrador: añade equipos y actívala' : 'Aún no hay resultados') : 'Fase: ' + phaseLabel(c))); cd.appendChild(ph);
+      if (!L) { var lp1 = legsPanel(c); if (lp1) { var lgL = lp1.querySelector('.lg-l'); if (lgL) { lgL.classList.add('lg-card'); cd.appendChild(lgL); } } }
       var ft = h('div', 'cp-ft'), g = btn(c.status === 'draft' ? '⚙ Configurar' : '⚙ Gestionar', function () { L ? compDlg(kind, c.id) : tourDlg(c.id); }, 'o'); ft.appendChild(g);
       if (!L && F.p) { var pg = ibtn('open', 'Ver página', function () { window.open(F.p, '_blank'); }); ft.appendChild(pg); }
       if (L) ft.appendChild(ibtn('open', 'Ver tabla', function () { window.open('ligas.html', '_blank'); }));
@@ -99,6 +101,7 @@ ADMIN_MOD('comp', function (A) {
         box.appendChild(table(['Ronda', 'Partido', 'Resultado'], ms.map(function (m) { return [m.round, MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away), m.status === 'finished' ? m.hs + ' - ' + m.as : m.status === 'cancelled' ? 'Cancelado' : 'Pendiente']; })));
       }
       draw(); var r = h('div', 'row'); r.appendChild(btn('Cerrar', function () { close(); render(); banner(); })); b.appendChild(r);
+      var onC = function () { if (!document.body.contains(box)) { document.removeEventListener('adm:commit', onC); return; } setTimeout(draw, 0); }; document.addEventListener('adm:commit', onC);
     });
   }
   // Un equipo solo puede estar en una liga a la vez (cuentan las ligas que no han terminado)
@@ -142,50 +145,115 @@ ADMIN_MOD('comp', function (A) {
     var n = (same.length || start) ? last + 1 : 1;
     return { base: base, n: n, prev: n - 1, name: n > 1 ? MAGNA.editionName(base, n) : base, number: function () { var x = start; same.forEach(function (c) { if (MAGNA.editionNo(c.name) == null) c.name = MAGNA.editionName(base, ++x); else x = Math.max(x, MAGNA.editionNo(c.name)); }); } }; }
   function webLink(c) { return $.TF[c.format] ? $.TF[c.format].p + (c.format === 'champions' ? '?t=' + c.id : '') : 'competiciones.html'; }
+  // ---------- crear torneo: asistente paso a paso (elige el tipo, los equipos, los ajustes y listo) ----------
+  var PRE = [
+    { k: 'champions', f: 'champions', legs: 2, n: 'Champions', nm: 'Champions Magna', img: 'img/bn-champions-sm.webp', c: '#22d3ee', d: 'Fase de liga con jornadas que armas tú y después cruces.' },
+    { k: 'omega', f: 'knockout', legs: 2, n: 'OmegaCup', nm: 'OmegaCup', img: 'img/bn-omega-sm.webp', c: '#ff8a3d', d: 'Eliminatoria a ida y vuelta: gana el global.' },
+    { k: 'nova', f: 'knockout', legs: 1, n: 'Supernova', nm: 'Supernova', img: 'img/bn-starnova-sm.webp', c: '#9f8bff', d: 'Eliminatoria a partido único: el que pierde se va.' },
+    { k: 'mundial', f: 'groups_knockout', n: 'Mundial', nm: 'Mundial Magna', img: 'img/bn-mundial-sm.webp', c: '#2ee59d', d: 'Grupos y después eliminatoria con los mejores.' },
+    { k: 'rr', f: 'round_robin', n: 'Todos contra todos', nm: 'Copa Magna', img: 'img/bn-liga-sm.webp', c: '#ffd23f', d: 'Una vuelta: gana quien más puntos sume.' },
+    { k: 'ko', f: 'knockout', legs: 1, n: 'Otro torneo', nm: '', img: 'img/bn-amistoso-sm.webp', c: '#ff4fa3', d: 'Eliminatoria con el nombre que quieras.' }
+  ];
+  function wzCss() { if (document.getElementById('wz-css')) return; var st = document.createElement('style'); st.id = 'wz-css'; st.textContent =
+    '.wz{--wc:#c6ff1a}.wz-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 16px}.wz-steps span{padding:8px 6px;background:rgba(255,255,255,.06);font:700 10px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#9a90c0;border-top:3px solid transparent}.wz-steps span.on{background:#c6ff1a;color:#0c0716;border-top-color:#0c0716}.wz-steps span.ok{color:#c6ff1a;border-top-color:#c6ff1a}' +
+    '.wz-q{margin:0 0 12px;font:400 clamp(20px,3vw,26px)/1.1 "Archivo Black",Archivo,sans-serif;text-transform:uppercase}' +
+    '.wz-pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.wz-p{position:relative;isolation:isolate;overflow:hidden;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:12px;border:0;border-top:5px solid var(--pc);background:#0c0716;color:#fff;text-align:left;cursor:pointer;font:inherit;box-shadow:5px 5px 0 #000;transition:transform .15s}' +
+    '.wz-p:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,7,22,.95) 15%,rgba(12,7,22,.35)),var(--pi) center/cover}.wz-p:hover{transform:translate(-2px,-3px)}.wz-p.on{box-shadow:0 0 0 3px var(--pc),5px 5px 0 #000}' +
+    '.wz-p b{font:400 19px "Archivo Black",Archivo,sans-serif;text-transform:uppercase}.wz-p small{color:#d8d0f5;font-size:12px;line-height:1.3}.wz-p em{position:absolute;top:8px;right:8px;padding:3px 7px;background:var(--pc);color:#0c0716;font:700 10px "Space Mono",monospace;font-style:normal;text-transform:uppercase}' +
+    '.wz-tm{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.wz-t{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;font:700 12px Archivo,sans-serif;transition:transform .12s}' +
+    '.wz-t .cr,.wz-t>span:first-child{filter:grayscale(1);opacity:.45;transition:.15s}.wz-t.on{border-color:#c6ff1a;background:rgba(198,255,26,.08)}.wz-t.on .cr,.wz-t.on>span:first-child{filter:none;opacity:1}.wz-t:hover{transform:translateY(-2px)}' +
+    '.wz-tb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.wz-n{font:400 34px/1 "Archivo Black",Archivo,sans-serif;color:#c6ff1a}.wz-tb .sp{flex:1}' +
+    '.wz-seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.wz-seg button{padding:10px 14px;border:2px solid rgba(255,255,255,.14);background:transparent;color:#fff;font:700 12px "Space Mono",monospace;cursor:pointer}.wz-seg button.on{background:#c6ff1a;border-color:#c6ff1a;color:#0c0716}' +
+    '.wz-lb{display:block;margin:12px 0 4px;font:700 10px "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#9a90c0}' +
+    '.wz-sum{position:relative;isolation:isolate;overflow:hidden;padding:18px;border-left:6px solid var(--pc);background:#0c0716;box-shadow:5px 5px 0 #000}.wz-sum:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,7,22,.97) 40%,rgba(12,7,22,.6)),var(--pi) center/cover}' +
+    '.wz-sum h4{margin:6px 0 4px!important;font:400 28px/1 "Archivo Black",Archivo,sans-serif!important;letter-spacing:0!important;color:#fff!important;text-transform:uppercase}.wz-sum .tf-plan{margin:10px 0 0}.wz-cr{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}' +
+    '.wz-nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}.wz-nav .sp{flex:1}' +
+    '@media(max-width:560px){.wz-steps span{font-size:8px;padding:6px 2px}.wz-pre{grid-template-columns:1fr 1fr}.wz-p{min-height:110px}.wz-p b{font-size:15px}}';
+    document.head.appendChild(st); }
   function newTour() {
+    wzCss();
     dialog('Nuevo torneo', function (b, close) {
-      var f = 'champions', name = h('input', 'in'); name.maxLength = 40; name.placeholder = 'Ej.: Champions Magna 2026';
-      var l0 = h('label', 'f', 'Nombre'); l0.appendChild(name); var edh = h('p', 'hint'); edh.style.margin = '6px 0 0'; l0.appendChild(edh); b.appendChild(l0);
-      name.addEventListener('input', function () { var v = (name.value || '').trim(); if (v.length < 2) { edh.textContent = ''; return; } var e = edInfo(v); edh.textContent = e.n > 1 ? '📚 "' + e.base + '" ya tiene ' + e.prev + (e.prev === 1 ? ' edición' : ' ediciones') + ' registradas: este será la edición ' + MAGNA.toRoman(e.n) + ' (' + e.name + ').' : 'Torneos con el mismo nombre se cuentan como ediciones del mismo torneo.'; });
-      b.appendChild(h('div', 'tf-sec', '1 · Formato')); var grid = h('div', 'tf-grid'); b.appendChild(grid);
-      var gOpt = h('div', 'tf-two'), gs = h('select', 'in'), qs = h('select', 'in');
-      [1, 2, 3, 4, 5, 6, 7, 8].forEach(function (n) { var o = h('option', null, n + (n > 1 ? ' grupos' : ' grupo')); o.value = n; if (n === 4) o.selected = true; gs.appendChild(o); });
-      [[1, 'El 1.º'], [2, 'Los 2 primeros'], [3, 'Los 3 primeros'], [4, 'Los 4 primeros']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; if (x[0] === 2) o.selected = true; qs.appendChild(o); });
-      var lg = h('label', 'f', 'Grupos'); lg.appendChild(gs); var lq = h('label', 'f', 'Clasifican por grupo'); lq.appendChild(qs); gOpt.appendChild(lg); gOpt.appendChild(lq); b.appendChild(gOpt);
-      var bo = h('select', 'in'); [[1, 'A 1 partida'], [3, 'Al mejor de 3'], [5, 'Al mejor de 5'], [7, 'Al mejor de 7']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; if (x[0] === 3) o.selected = true; bo.appendChild(o); });
-      var lgs = h('select', 'in'); [[2, 'Ida y vuelta (cada pareja juega 2 veces)'], [1, 'Solo ida (cada pareja juega 1 vez)']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; lgs.appendChild(o); });
-      var ll = h('label', 'f', 'Fase de liga'); ll.appendChild(lgs); b.appendChild(ll); lgs.onchange = function () { upd(); };
-      var kl = h('select', 'in'); [[2, 'Ida y vuelta (2 partidos; desempate si el global queda igual)'], [1, 'Partido único']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; kl.appendChild(o); });
-      var lk = h('label', 'f', 'Cada llave se juega'); lk.appendChild(kl); b.appendChild(lk); kl.onchange = function () { upd(); };
-      var lb = h('label', 'f', 'Cada partido se juega'); lb.appendChild(bo); b.appendChild(lb);
-      var sec = h('div', 'tf-sec'), cnt = h('span'), sp = h('span', 'sp'); sec.appendChild(document.createTextNode('2 · Equipos ')); sec.appendChild(cnt); sec.appendChild(sp);
-      var boxes = [], all = btn('Todos', function () { boxes.forEach(function (i) { i.checked = true; }); upd(); }), none = btn('Ninguno', function () { boxes.forEach(function (i) { i.checked = false; }); upd(); });
-      sec.appendChild(all); sec.appendChild(none); b.appendChild(sec);
-      var chk = h('div', 'chk'); S().teams.forEach(function (t) { var l = h('label'), i = h('input'); i.type = 'checkbox'; i.value = t.id; i.checked = true; i.onchange = upd; boxes.push(i); l.appendChild(i); l.appendChild(document.createTextNode(t.name)); chk.appendChild(l); });
-      if (!S().teams.length) b.appendChild(h('p', 'sub', 'Primero registra equipos en la sección Equipos.')); b.appendChild(chk);
-      var pl = h('div', 'tf-plan'); b.appendChild(pl);
-      var more = h('details', 'tf-more'), sm = h('summary', null, 'Descripción y reglas (opcional)'); more.appendChild(sm);
-      var de = h('textarea', 'in'); de.rows = 2; de.placeholder = 'Descripción'; var ru = h('textarea', 'in'); ru.rows = 3; ru.placeholder = 'Reglas'; more.appendChild(de); more.appendChild(ru); b.appendChild(more);
-      var err = h('p', 'err'), cbtn = null; b.appendChild(err);
-      Object.keys($.TF).forEach(function (k) { var x = $.TF[k], c = h('button', 'tf-card'); c.type = 'button'; c.dataset.f = k; c.appendChild(h('em', null, x.i)); c.appendChild(h('b', null, x.n)); c.appendChild(h('span', null, x.d)); c.onclick = function () { f = k; upd(); }; grid.appendChild(c); });
-      function ids() { return boxes.filter(function (i) { return i.checked; }).map(function (i) { return Number(i.value); }); }
-      function upd() { [].forEach.call(grid.children, function (c) { c.classList.toggle('on', c.dataset.f === f); }); gOpt.style.display = f === 'groups_knockout' ? '' : 'none'; ll.style.display = 'none'; lk.style.display = f === 'knockout' ? '' : 'none'; if (cbtn) cbtn.textContent = f === 'champions' ? 'Crear y empezar fase de liga' : 'Crear y generar calendario';
-        var n = ids().length, p = plan(f, n, Number(gs.value), Number(qs.value), f === 'knockout' ? Number(kl.value) : Number(lgs.value)); cnt.textContent = '(' + n + ' de ' + S().teams.length + ')'; pl.innerHTML = p.t; pl.classList.toggle('bad', !p.ok); return p; }
-      gs.onchange = upd; qs.onchange = upd; upd();
+      var pre = null, step = 0, sel = {}, legs = 2, bo = 3, gN = 4, gQ = 2, nameTouched = false;
+      S().teams.forEach(function (t) { sel[t.id] = true; });
+      var wz = h('div', 'wz'), stp = h('div', 'wz-steps'), body = h('div'), nav = h('div', 'wz-nav'), err = h('p', 'err'); wz.appendChild(stp); wz.appendChild(body); wz.appendChild(err); wz.appendChild(nav); b.appendChild(wz);
+      var name = h('input', 'in'); name.maxLength = 40; name.oninput = function () { nameTouched = true; edHint(); }; var edh = h('p', 'hint');
+      var de = h('textarea', 'in'); de.rows = 2; de.placeholder = 'Descripción (opcional)'; var ru = h('textarea', 'in'); ru.rows = 3; ru.placeholder = 'Reglas (opcional)';
+      function edHint() { var v = (name.value || '').trim(); if (v.length < 2) { edh.textContent = ''; return; } var e = edInfo(v); edh.textContent = e.n > 1 ? '📚 Será la edición ' + MAGNA.toRoman(e.n) + ' de "' + e.base + '": ' + e.name : 'Primera edición de este torneo.'; }
+      function ids() { return S().teams.filter(function (t) { return sel[t.id]; }).map(function (t) { return t.id; }); }
+      function f() { return pre ? pre.f : 'knockout'; }
+      function lg() { return f() === 'knockout' || f() === 'champions' ? legs : undefined; }
+      function P() { return plan(f(), ids().length, gN, gQ, lg()); }
+      function seg(label, opts, cur, set) { body.appendChild(h('span', 'wz-lb', label)); var w = h('div', 'wz-seg'); opts.forEach(function (o) { var x = h('button', o[0] === cur ? 'on' : '', o[1]); x.type = 'button'; x.onclick = function () { set(o[0]); draw(); }; w.appendChild(x); }); body.appendChild(w); }
+      function draw() {
+        stp.innerHTML = ''; ['Tipo', 'Equipos', 'Ajustes', 'Listo'].forEach(function (t, i) { stp.appendChild(h('span', i < step ? 'ok' : i === step ? 'on' : '', (i < step ? '✓ ' : (i + 1) + '. ') + t)); });
+        body.innerHTML = ''; nav.innerHTML = ''; err.textContent = '';
+        if (step === 0) {
+          body.appendChild(h('h4', 'wz-q', '¿Qué se va a jugar?')); var g = h('div', 'wz-pre');
+          PRE.forEach(function (x) { var c = h('button', 'wz-p' + (pre === x ? ' on' : '')); c.type = 'button'; c.style.setProperty('--pc', x.c); c.style.setProperty('--pi', 'url("' + x.img + '")'); if (x.legs === 2) c.appendChild(h('em', null, 'Ida y vuelta')); else if (x.f === 'knockout') c.appendChild(h('em', null, 'Partido único'));
+            c.appendChild(h('b', null, x.n)); c.appendChild(h('small', null, x.d)); c.onclick = function () { pre = x; legs = x.legs || 2; if (!nameTouched) name.value = x.nm ? edInfo(x.nm).name : ''; step = 1; draw(); }; g.appendChild(c); });
+          body.appendChild(g);
+        } else if (step === 1) {
+          var n = ids().length, tb = h('div', 'wz-tb'); tb.appendChild(h('span', 'wz-n', String(n))); tb.appendChild(h('span', null, 'equipos de ' + S().teams.length)); tb.appendChild(h('span', 'sp'));
+          tb.appendChild(btn('Todos', function () { S().teams.forEach(function (t) { sel[t.id] = true; }); draw(); })); tb.appendChild(btn('Ninguno', function () { sel = {}; draw(); }));
+          body.appendChild(h('h4', 'wz-q', '¿Quiénes juegan?')); body.appendChild(tb);
+          if (!S().teams.length) body.appendChild(h('p', 'sub', 'Primero registra equipos en la sección Equipos.'));
+          var gg = h('div', 'wz-tm'); S().teams.forEach(function (t) { var x = h('button', 'wz-t' + (sel[t.id] ? ' on' : '')); x.type = 'button'; x.appendChild(M.crest(t.id, t.name, 44)); x.appendChild(h('span', null, t.name)); x.onclick = function () { if (sel[t.id]) delete sel[t.id]; else sel[t.id] = true; draw(); }; gg.appendChild(x); }); body.appendChild(gg);
+          var p = P(), pl = h('div', 'tf-plan' + (p.ok ? '' : ' bad')); pl.innerHTML = p.t; body.appendChild(pl);
+        } else if (step === 2) {
+          body.appendChild(h('h4', 'wz-q', 'Ajustes'));
+          var ln = h('label', 'f', 'Nombre'); ln.appendChild(name); ln.appendChild(edh); body.appendChild(ln); edHint();
+          if (f() === 'knockout') seg('Cada llave se juega', [[2, 'Ida y vuelta'], [1, 'Partido único']], legs, function (v) { legs = v; });
+          if (f() === 'champions') seg('Fase de liga', [[2, 'Ida y vuelta'], [1, 'Solo ida']], legs, function (v) { legs = v; });
+          if (f() === 'groups_knockout') { seg('Grupos', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], gN, function (v) { gN = v; }); seg('Clasifican por grupo', [[1, 'El 1.º'], [2, 'Los 2 primeros'], [3, 'Los 3'], [4, 'Los 4']], gQ, function (v) { gQ = v; }); }
+          seg('Cada partido se juega', [[1, 'A 1 partida'], [3, 'Al mejor de 3'], [5, 'Al mejor de 5'], [7, 'Al mejor de 7']], bo, function (v) { bo = v; });
+          var more = h('details', 'tf-more'); more.appendChild(h('summary', null, 'Descripción y reglas (opcional)')); more.appendChild(de); more.appendChild(ru); body.appendChild(more);
+          var p2 = P(), pl2 = h('div', 'tf-plan' + (p2.ok ? '' : ' bad')); pl2.innerHTML = p2.t; body.appendChild(pl2);
+        } else {
+          var sm = h('div', 'wz-sum'); sm.style.setProperty('--pc', pre.c); sm.style.setProperty('--pi', 'url("' + pre.img + '")'); var nm2 = (name.value || '').trim(), e2 = nm2.length >= 2 ? edInfo(nm2) : null;
+          sm.appendChild(h('span', 'tf-badge', pre.n + (f() === 'knockout' || f() === 'champions' ? ' · ' + (legs === 2 ? 'ida y vuelta' : f() === 'champions' ? 'solo ida' : 'partido único') : ''))); sm.appendChild(h('h4', null, e2 ? e2.name : 'Sin nombre'));
+          var cr = h('div', 'wz-cr'); ids().forEach(function (id) { cr.appendChild(M.crest(id, MAGNA.teamName(id), 28)); }); sm.appendChild(cr);
+          var p3 = P(), pl3 = h('div', 'tf-plan' + (p3.ok ? '' : ' bad')); pl3.innerHTML = p3.t; sm.appendChild(pl3); body.appendChild(sm);
+        }
+        if (step > 0) nav.appendChild(btn('← Atrás', function () { step--; draw(); })); else nav.appendChild(btn('Cancelar', close));
+        nav.appendChild(h('span', 'sp'));
+        if (step === 1) nav.appendChild(btn('Siguiente →', function () { var p = P(); if (!p.ok) { err.textContent = p.t.replace(/<[^>]+>/g, ''); return; } step = 2; draw(); }, 'o'));
+        if (step === 2) nav.appendChild(btn('Revisar →', function () { if (!okName(name.value, 2, 40)) { err.textContent = 'Escribe un nombre (2 a 40 caracteres).'; name.focus(); return; } var p = P(); if (!p.ok) { err.textContent = p.t.replace(/<[^>]+>/g, ''); return; } step = 3; draw(); }, 'o'));
+        if (step === 3) { nav.appendChild(btn('Guardar borrador', function () { create(false); })); nav.appendChild(btn(f() === 'champions' ? '🚀 Crear y empezar fase de liga' : '🚀 Crear y generar calendario', function () { create(true); }, 'o')); }
+      }
       function create(gen) {
-        var n = okName(name.value, 2, 40); if (!n) { err.textContent = 'Escribe un nombre (2 a 40 caracteres).'; name.focus(); return; }
-        var ed = edInfo(n); n = ed.name;
-        var p = upd(); if (gen && !p.ok) { err.textContent = p.t.replace(/<[^>]+>/g, ''); return; }
-        var c = { id: MAGNA.id(), name: n, description: (de.value || '').slice(0, 500), status: gen ? 'active' : 'draft', teamIds: ids(), format: f, best_of: Number(bo.value), legs: f === 'champions' ? Number(lgs.value) : f === 'knockout' ? Number(kl.value) : undefined, rules: (ru.value || '').slice(0, 2000), state: null };
-        if (f === 'groups_knockout') c.gcfg = { n: Number(gs.value), q: Number(qs.value) };
+        var n = okName(name.value, 2, 40); if (!n) { err.textContent = 'Escribe un nombre (2 a 40 caracteres).'; return; }
+        var ed = edInfo(n); n = ed.name; var p = P(); if (gen && !p.ok) { err.textContent = p.t.replace(/<[^>]+>/g, ''); return; }
+        var c = { id: MAGNA.id(), name: n, description: (de.value || '').slice(0, 500), status: gen ? 'active' : 'draft', teamIds: ids(), format: f(), best_of: bo, legs: lg(), rules: (ru.value || '').slice(0, 2000), state: null };
+        if (f() === 'groups_knockout') c.gcfg = { n: gN, q: gQ };
         ed.number(); S().tournaments.push(c); MAGNA.addNews('tournament_created', ed.n > 1 ? 'Arranca ' + ed.name + ', la edición ' + MAGNA.toRoman(ed.n) + ' de ' + ed.base + '.' : 'Se crea el torneo: ' + n + '.');
         if (gen) { var e = generate(c); if (e) { c.status = 'draft'; err.textContent = e; MAGNA.save(); return; } MAGNA.addNews('tournament_bracket', 'Arranca ' + n + ': ya está el calendario.'); }
         close(); commit(gen ? 'Torneo creado y calendario generado' : 'Borrador guardado'); tourDlg(c.id);
       }
-      var r = h('div', 'row'); r.appendChild(btn('Cancelar', close)); r.appendChild(btn('Guardar borrador', function () { create(false); })); r.appendChild(cbtn = btn(f === 'champions' ? 'Crear y empezar fase de liga' : 'Crear y generar calendario', function () { create(true); }, 'o')); b.appendChild(r);
-      name.focus();
+      draw();
     });
   }
+  // ---------- indicador de ida y vuelta: ○○ sin jugar · ●○ jugaron uno · ●● jugaron los dos ----------
+  function legsPanel(c) {
+    var ms = S().matches.filter(function (m) { return m.type === 'tournament' && m.cid === c.id && m.status !== 'cancelled'; }); if (!ms.length) return null;
+    var two = c.legs === 2 || ms.some(function (m) { return m.leg; }); if (!two) return null;
+    var G = {}, order = [];
+    ms.forEach(function (m) { var ko = m.tie != null || /ida|vuelta/i.test(m.round || ''), stage = ko ? String(m.round || '').replace(/\s*·\s*(ida|vuelta)\s*$/i, '') : (c.format === 'champions' ? 'Fase de liga' : 'Partidos');
+      if (/desempate/i.test(m.round || '')) return; var a = Math.min(m.home, m.away), bb = Math.max(m.home, m.away), k = stage + '|' + a + '|' + bb;
+      if (!G[k]) { G[k] = { stage: stage, a: a, b: bb, ms: [] }; order.push(k); } G[k].ms.push(m); });
+    var w = h('div', 'lg-w'), stages = {}; order.forEach(function (k) { var g = G[k]; (stages[g.stage] = stages[g.stage] || []).push(g); });
+    var tot = { 0: 0, 1: 0, 2: 0 };
+    Object.keys(stages).forEach(function (st) { var L = stages[st]; w.appendChild(h('h4', 'lg-h', st)); var gr = h('div', 'lg-g');
+      L.forEach(function (g) { var fin = g.ms.filter(function (m) { return m.status === 'finished'; }), live = g.ms.some(function (m) { return m.status === 'live'; }), n = Math.min(2, fin.length); tot[n]++;
+        var r = h('div', 'lg-r s' + n + (live ? ' lv' : '')), dots = h('span', 'lg-d'); for (var i = 0; i < 2; i++) dots.appendChild(h('i', i < n ? 'on' : (live && i === n ? 'lv' : '')));
+        r.appendChild(M.crest(g.a, MAGNA.teamName(g.a), 22)); r.appendChild(h('b', null, MAGNA.teamName(g.a) + ' – ' + MAGNA.teamName(g.b))); r.appendChild(M.crest(g.b, MAGNA.teamName(g.b), 22));
+        var ga = 0, gb2 = 0; fin.forEach(function (m) { ga += m.home === g.a ? m.hs : m.as; gb2 += m.home === g.b ? m.hs : m.as; });
+        r.appendChild(h('small', null, n ? fin.map(function (m) { return (m.home === g.a ? m.hs + '-' + m.as : m.as + '-' + m.hs); }).join(' · ') + (n === 2 ? ' · global ' + ga + '-' + gb2 : '') : (g.ms.length < 2 ? 'falta crear la vuelta' : 'sin jugar')));
+        r.appendChild(dots); r.title = n === 2 ? 'Ya jugaron ida y vuelta' : n === 1 ? 'Jugaron 1 de 2 partidos' : 'Todavía no juegan'; gr.appendChild(r); });
+      w.appendChild(gr); });
+    var lgd = h('p', 'lg-l'); lgd.innerHTML = '<span class="lg-d"><i class="on"></i><i class="on"></i></span> ' + tot[2] + ' jugaron los dos · <span class="lg-d"><i class="on"></i><i></i></span> ' + tot[1] + ' solo uno · <span class="lg-d"><i></i><i></i></span> ' + tot[0] + ' sin jugar';
+    w.insertBefore(lgd, w.firstChild); var lgh = h('div', 'gm-h'); lgh.appendChild(h('b', null, '↔ Ida y vuelta')); lgh.appendChild(h('small', null, 'quién ya jugó sus dos partidos')); w.insertBefore(lgh, w.firstChild);
+    if (!document.getElementById('lg-css')) { var stl = document.createElement('style'); stl.id = 'lg-css'; stl.textContent = '.lg-w{margin-top:14px}.lg-h{margin:12px 0 6px;font:700 11px "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#9a90c0}.lg-g{display:grid;grid-template-columns:1fr;gap:6px}.lg-l.lg-card{margin:10px 0 0;padding:8px 10px;background:rgba(255,255,255,.04);border-left:3px solid #c6ff1a;font-size:12px}.lg-r{display:grid;grid-template-columns:22px minmax(0,1fr) 22px auto auto;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.04);border-left:4px solid #555}.lg-r.s1{border-left-color:#ffd23f}.lg-r.s2{border-left-color:#2ee59d}.lg-r.lv{border-left-color:#ff3b30}.lg-r b{color:#fff!important;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-r small{color:#9a90c0;font:700 10px "Space Mono",monospace;white-space:nowrap}.lg-d{display:inline-flex;gap:3px;vertical-align:middle}.lg-d i{width:11px;height:11px;border-radius:50%;border:2px solid #6b6290}.lg-d i.on{background:#2ee59d;border-color:#2ee59d}.lg-d i.lv{background:#ff3b30;border-color:#ff3b30;animation:lgP 1s infinite}@keyframes lgP{50%{opacity:.3}}.lg-l{margin:4px 0 0;font-size:13px;color:#9a90c0}@media(max-width:560px){.lg-r{grid-template-columns:22px minmax(0,1fr) 22px auto}.lg-r small{grid-column:2/4}}'; document.head.appendChild(stl); }
+    return w; }
   function steps(c) { var f = c.format; if (manual(c)) return ['Equipos', 'Fase de liga', 'Eliminatoria', 'Campeón']; return f === 'champions' ? ['Equipos', 'Calendario', 'Fase de liga', 'Play-off', 'Eliminatoria', 'Campeón'] : f === 'groups_knockout' ? ['Equipos', 'Calendario', 'Fase de grupos', 'Eliminatoria', 'Campeón'] : f === 'knockout' ? ['Equipos', 'Calendario', 'Eliminatoria', 'Campeón'] : ['Equipos', 'Calendario', 'Liga', 'Campeón']; }
   function manual(c) { return c.format === 'champions' && (c.manual || !c.state); }
   function stepIx(c) { var st = c.state, s = steps(c); if (manual(c)) return !st ? 0 : st.phase === 'groups' ? 1 : st.phase === 'done' ? 3 : 2; if (!st) return c.teamIds.length < ($.TF[c.format] || $.TF.knockout).min ? 0 : 1; if (st.phase === 'done') return s.length - 1;
@@ -195,6 +263,44 @@ ADMIN_MOD('comp', function (A) {
     if (st.phase === 'groups') return ms.filter(function (m) { return m.group; }); if (st.phase === 'league') return ms; if (st.phase === 'ko') return ms.filter(function (m) { return !m.group; }); return ms.filter(function (m) { return m.round === st.round || String(m.round || '').indexOf(st.round + ' · ') === 0; }); }
   function proclaim(c) { var ms = phaseMatches(c); if (ms.some(function (m) { return m.status !== 'finished'; })) return 'Aún hay partidos sin terminar.'; var t = MAGNA.groupTable(c, { teamIds: c.teamIds })[0]; if (!t) return 'No hay equipos.';
     c.state = { phase: 'done', champion: t.team_id }; MAGNA.addNews('tournament_bracket', t.team + ' es campeón de ' + c.name + '.'); return null; }
+  // ---------- Gestionar: piezas visuales (portada, tabla con escudos y tablero de partidos) ----------
+  function kindOf(c) { var n = c.name || ''; if (c.format === 'champions' || /champions/i.test(n)) return PRE[0]; if (c.format === 'groups_knockout' || /mundial/i.test(n)) return PRE[3]; if (/(super|star)\s*nova/i.test(n)) return PRE[2]; if (/omega/i.test(n) || (c.format === 'knockout' && c.legs === 2)) return PRE[1]; if (c.format === 'round_robin') return PRE[4]; return PRE[5]; }
+  function gmCss() { wzCss(); if (document.getElementById('gm-css')) return; var st = document.createElement('style'); st.id = 'gm-css'; st.textContent =
+    '.gm-hero{position:relative;isolation:isolate;overflow:hidden;margin:-4px 0 14px;padding:18px 18px 16px;border-top:5px solid var(--pc);background:#0c0716;box-shadow:5px 5px 0 #000}.gm-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,7,22,.96) 35%,rgba(12,7,22,.45)),var(--pi) center/cover}' +
+    '.gm-hero h2{margin:6px 0 8px!important;font:400 clamp(24px,4vw,36px)/1 "Archivo Black",Archivo,sans-serif!important;text-transform:uppercase;color:#fff}.gm-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gm-chips span{padding:5px 9px;background:rgba(255,255,255,.1);font:700 10px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#fff}.gm-chips span.on{background:#2ee59d;color:#0c0716}.gm-chips span.k{background:var(--pc);color:#0c0716}.gm-chips a{margin-left:auto;color:#c6ff1a;font:700 11px "Space Mono",monospace;text-transform:uppercase;text-decoration:none}' +
+    '.gm-stats{display:flex;gap:0;margin-top:12px;width:fit-content;max-width:100%;border:2px solid #000}.gm-stats div{padding:8px 14px;background:rgba(12,7,22,.8);border-top:3px solid #c6ff1a}.gm-stats div+div{border-left:2px solid #000}.gm-stats div:nth-child(2){border-top-color:#ffd23f}.gm-stats div:nth-child(3){border-top-color:#ff3b30}.gm-stats b{display:block;font:400 22px/1 "Archivo Black",Archivo,sans-serif;color:#fff}.gm-stats small{font:700 9px "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#b9aee0}' +
+    '.tf-steps{display:grid!important;grid-template-columns:repeat(var(--n,4),1fr);gap:4px!important}.tf-steps span{border-radius:0!important;text-align:center;font:700 10px "Space Mono",monospace!important;letter-spacing:.08em;text-transform:uppercase;padding:8px 4px!important;border:0!important;border-top:3px solid transparent!important;background:rgba(255,255,255,.05)!important;color:#9a90c0!important}.tf-steps span.ok{border-top-color:#2ee59d!important;color:#2ee59d!important}.tf-steps span.on{background:#c6ff1a!important;color:#0c0716!important}' +
+    '.tf-next{border-radius:0!important;border:0!important;border-left:6px solid #c6ff1a!important;background:linear-gradient(90deg,rgba(198,255,26,.08),transparent 70%),rgba(255,255,255,.03)!important;box-shadow:5px 5px 0 #000}.tf-next h4{font:400 18px "Archivo Black",Archivo,sans-serif!important;text-transform:uppercase;letter-spacing:0!important;color:#fff!important}' +
+    '.gm-h{display:flex;align-items:baseline;gap:10px;margin:20px 0 8px}.gm-h b{font:400 20px "Archivo Black",Archivo,sans-serif;text-transform:uppercase}.gm-h small{color:#9a90c0;font:700 10px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase}' +
+    '.gm-tb{display:flex;flex-direction:column;gap:2px;background:#000}.gm-tr{display:grid;grid-template-columns:34px 26px minmax(0,1fr) repeat(4,38px) 46px;align-items:center;gap:6px;padding:7px 10px;background:#1a1130;font-size:13px}.gm-tr.hd{background:#0c0716;color:#9a90c0;font:700 9px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase}.gm-tr>span{text-align:center}.gm-tr b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm-tr .p{font:400 15px "Archivo Black",Archivo,sans-serif;color:#c6ff1a}.gm-tr .n{font:400 14px "Archivo Black",Archivo,sans-serif}.gm-tr.q{border-left:4px solid #2ee59d}.gm-tr.po{border-left:4px solid #ffd23f}.gm-tr.out{opacity:.6}' +
+    '.gm-rd{margin:12px 0 6px;font:700 10px "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#c6ff1a}.gm-ms{display:grid;grid-template-columns:1fr;gap:6px}' +
+    '.gm-m{display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;background:#1a1130;border-left:4px solid #4a3f6b}.gm-m.fin{border-left-color:#2ee59d}.gm-m.lv{border-left-color:#ff3b30}.gm-m .t{display:flex;align-items:center;gap:8px;min-width:0}.gm-m .t.a{flex-direction:row-reverse;text-align:right}.gm-m .t b{color:#fff!important;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm-m .t.w b{color:#c6ff1a!important}' +
+    '.gm-sc{text-align:center}.gm-sc strong{display:block;font:400 18px/1 "Archivo Black",Archivo,sans-serif;color:#fff}.gm-sc small{display:block;margin-top:3px;font:700 9px "Space Mono",monospace;color:#9a90c0;white-space:nowrap}.gm-m.lv .gm-sc small{color:#ff3b30}' +
+    '.md .tf-more>summary,.tf-more>summary{padding:10px 12px;background:rgba(255,255,255,.04);font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.gm-ac{display:flex;gap:4px}.gm-ac button{min-height:0!important;padding:6px 9px!important;font-size:12px!important}' +
+    '@media(max-width:600px){.gm-m{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr)}.gm-ac{grid-column:1/-1;justify-content:flex-end}.gm-tr{grid-template-columns:26px 22px minmax(0,1fr) 30px 30px 40px}.gm-tr>:nth-child(5),.gm-tr>:nth-child(6){display:none}}';
+    document.head.appendChild(st); }
+  function gmHero(c, box) { gmCss(); var K = kindOf(c), F = $.TF[c.format] || $.TF.knockout, hr = h('div', 'gm-hero'); hr.style.setProperty('--pc', K.c); hr.style.setProperty('--pi', 'url("' + K.img + '")');
+    var ch = h('div', 'gm-chips'); ch.appendChild(h('span', 'k', F.i + ' ' + (K.k === 'ko' ? F.n : K.n))); if (c.format === 'knockout' || c.format === 'champions') ch.appendChild(h('span', null, c.legs === 2 ? '↔ Ida y vuelta' : '1 partido')); if (c.best_of) ch.appendChild(h('span', null, 'Al mejor de ' + c.best_of));
+    ch.appendChild(h('span', c.status === 'active' ? 'on' : '', $.ST[c.status] || c.status)); var wl = h('a', null, 'Ver en la web ↗'); wl.href = webLink(c); wl.target = '_blank'; wl.rel = 'noopener'; ch.appendChild(wl); hr.appendChild(ch);
+    hr.appendChild(h('h2', null, c.name)); var cr = h('div', 'wz-cr'); (c.teamIds || []).forEach(function (id) { cr.appendChild(M.crest(id, MAGNA.teamName(id), 24)); }); hr.appendChild(cr);
+    var ms = mms(c), fin = ms.filter(function (m) { return m.status === 'finished'; }).length, lv = ms.filter(function (m) { return m.status === 'live'; }).length, sts = h('div', 'gm-stats');
+    [[c.teamIds.length, 'Equipos'], [fin + '/' + ms.length, 'Jugados'], [lv, 'En vivo']].forEach(function (x) { var d = h('div'); d.appendChild(h('b', null, String(x[0]))); d.appendChild(h('small', null, x[1])); sts.appendChild(d); }); hr.appendChild(sts);
+    box.appendChild(hr); }
+  function gmTable(c, g, title, mark) { var d = h('div'); var hd = h('div', 'gm-h'); hd.appendChild(h('b', null, title)); d.appendChild(hd); var tb = h('div', 'gm-tb'), r0 = h('div', 'gm-tr hd'); ['#', '', 'Equipo', 'PJ', 'G', 'P', 'DG', 'Pts'].forEach(function (x) { r0.appendChild(h('span', null, x)); }); tb.appendChild(r0);
+    MAGNA.groupTable(c, g).forEach(function (r) { var k = mark ? mark(r) : ''; var x = h('div', 'gm-tr ' + k); x.appendChild(h('span', 'n', String(r.pos))); x.appendChild(M.crest(r.team_id, r.team, 22)); x.appendChild(h('b', null, r.team)); [r.pj, r.g, r.p, (r.dg > 0 ? '+' : '') + r.dg].forEach(function (v) { x.appendChild(h('span', null, String(v))); }); x.appendChild(h('span', 'p', String(r.pts))); tb.appendChild(x); });
+    d.appendChild(tb); return d; }
+  function gmBoard(c, ms, title, key, canDel, done) { if (!ms.length) return null; var d = h('div'), hd = h('div', 'gm-h'); hd.appendChild(h('b', null, title)); var fin = ms.filter(function (m) { return m.status === 'finished'; }).length; hd.appendChild(h('small', null, fin + ' de ' + ms.length + ' con resultado')); d.appendChild(hd);
+    var G = {}, O = []; ms.slice().sort(function (a, b) { return (key ? key(a) - key(b) : 0) || String(a.at || '9').localeCompare(String(b.at || '9')) || a.id - b.id; }).forEach(function (m) { var k = String(m.round || '—').replace(/^Liga · /, ''); if (!G[k]) { G[k] = []; O.push(k); } G[k].push(m); });
+    O.forEach(function (k) { d.appendChild(h('div', 'gm-rd', k)); var L = h('div', 'gm-ms');
+      G[k].forEach(function (m) { var f = m.status === 'finished', lv = m.status === 'live', r = h('div', 'gm-m' + (f ? ' fin' : lv ? ' lv' : ''));
+        [['h', m.home], null, ['a', m.away]].forEach(function (x) { if (!x) { var sc = h('div', 'gm-sc'); sc.appendChild(h('strong', null, f || lv ? (m.hs || 0) + ' - ' + (m.as || 0) : 'vs')); sc.appendChild(h('small', null, lv ? '● En vivo' : f ? 'Final' : m.at ? A.fdate(m.at) : 'Sin fecha')); r.appendChild(sc); return; }
+          var w = f && ((x[0] === 'h' && m.hs > m.as) || (x[0] === 'a' && m.as > m.hs)), t = h('div', 't ' + x[0] + (w ? ' w' : '')); t.appendChild(M.crest(x[1], MAGNA.teamName(x[1]), 26)); t.appendChild(h('b', null, MAGNA.teamName(x[1]))); r.appendChild(t); });
+        var ac = h('div', 'gm-ac'); if (!lv && resultDlg) { var rb = btn(f ? '✎' : 'Resultado', function () { resultDlg(m); }, f ? '' : 'o'); rb.title = f ? 'Corregir resultado' : 'Cargar resultado'; ac.appendChild(rb); }
+        if (streamDlg) { var sb2 = btn(m.stream ? '📺✓' : '📺', function () { streamDlg(m); }, m.stream ? 'o' : ''); sb2.title = m.stream ? 'Cambiar transmisión' : 'Poner enlace de transmisión'; ac.appendChild(sb2); }
+        if (!f && matchDlg) { var fb = btn('📅', function () { matchDlg(m); }); fb.title = m.at ? 'Cambiar fecha' : 'Poner fecha'; ac.appendChild(fb); }
+        if (canDel && m.status === 'scheduled') { var xb = btn('✕', function () { confirmBox('¿Borrar este partido?', MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away) + ' (' + k + '). Aún no se ha jugado.', 'Borrar', function () { S().matches = S().matches.filter(function (z) { return z.id !== m.id; }); done(null, 'Partido borrado'); }); }, 'd'); xb.title = 'Borrar partido'; ac.appendChild(xb); }
+        r.appendChild(ac); L.appendChild(r); });
+      d.appendChild(L); }); return d; }
   function tourDlg(cid) {
     var c = by(S().tournaments, cid);
     dialog(c.name, function (b, close) {
@@ -203,12 +309,11 @@ ADMIN_MOD('comp', function (A) {
       function regen() { c.status = 'active'; var e = generate(c); if (!e) MAGNA.addNews('tournament_bracket', 'Arranca ' + c.name + ': ya está el calendario.'); done(e, 'Calendario generado'); }
       function draw() {
         box.innerHTML = ''; var st = c.state, F = $.TF[c.format] || $.TF.knockout, sx = stepIx(c);
-        var hd = h('div', 'tf-head'); hd.appendChild(h('span', 'tf-badge', F.i + ' ' + F.n)); hd.appendChild(h('span', 'tf-badge', $.ST[c.status] + ' · ' + c.teamIds.length + ' equipos'));
-        var wl = h('a', null, 'Ver en la web ↗'); wl.href = webLink(c); wl.target = '_blank'; wl.rel = 'noopener'; hd.appendChild(wl); box.appendChild(hd);
-        var sw = h('div', 'tf-steps'); steps(c).forEach(function (s, i) { sw.appendChild(h('span', i < sx ? 'ok' : i === sx ? 'on' : '', (i < sx ? '✓ ' : (i + 1) + '. ') + s)); }); box.appendChild(sw);
+        gmHero(c, box);
+        var sw = h('div', 'tf-steps'); sw.style.setProperty('--n', steps(c).length); steps(c).forEach(function (s, i) { sw.appendChild(h('span', i < sx ? 'ok' : i === sx ? 'on' : '', (i < sx ? '✓ ' : (i + 1) + '. ') + s)); }); box.appendChild(sw);
         var nx = h('div', 'tf-next'), act = h('div', 'bar2'); box.appendChild(nx);
         function card(t, p, pg) { nx.appendChild(h('h4', null, t)); if (p) nx.appendChild(h('p', null, p)); if (pg != null) { var g = h('div', 'tf-pg'), i = h('i'); i.style.width = Math.round(pg * 100) + '%'; g.appendChild(i); nx.appendChild(g); } nx.appendChild(act); }
-        if (manual(c) && c.status !== 'paused') { manualUI(c, box, nx, act, card, draw, done, close); return; }
+        if (manual(c) && c.status !== 'paused') { manualUI(c, box, nx, act, card, draw, done, close); var lp0 = legsPanel(c); if (lp0) box.appendChild(lp0); return; }
         if (c.status === 'paused') { card('Torneo en pausa', 'Reanúdalo para seguir cargando resultados.'); act.appendChild(btn('Reanudar', function () { c.status = 'active'; done(null, 'Reanudado'); }, 'o')); }
         else if (!st) {
           var p = plan(c.format, c.teamIds.length, c.gcfg ? c.gcfg.n : 1, c.gcfg ? c.gcfg.q : 1, c.legs);
@@ -230,13 +335,12 @@ ADMIN_MOD('comp', function (A) {
             act.appendChild(btn(nl, function () { var r = st.phase === 'groups' ? toKnockout(c) : st.phase === 'league' ? proclaim(c) : advance(c); if (r && r.info) done(null, r.info); else done(r); }, 'o'));
           }
         }
-        if (st && c.format === 'champions' && c.groups) { var sp = MAGNA.champSplit(c.groups[0].teamIds.length); box.appendChild(h('h2', 'x', 'Fase de liga')); box.appendChild(h('p', 'sub', '✓ directo a ' + (sp.direct === 1 ? 'la final' : MAGNA.koName(sp.direct * 2).toLowerCase()) + ' · ▶ play-off' + (sp.out ? ' · sin marca: eliminado' : '')));
-          box.appendChild(table(['#', 'Equipo', 'PJ', 'G', 'P', 'DG', 'Pts'], MAGNA.groupTable(c, c.groups[0]).map(function (r) { return [r.pos <= sp.direct ? r.pos + ' ✓' : r.pos <= sp.direct + sp.playoff ? r.pos + ' ▶' : r.pos, r.team, r.pj, r.g, r.p, r.dg, r.pts]; }))); }
-        else if (st && c.groups) c.groups.forEach(function (g) { var q = c.gcfg.q; box.appendChild(h('h2', 'x', 'Grupo ' + g.name)); box.appendChild(table(['#', 'Equipo', 'PJ', 'G', 'P', 'DG', 'Pts'], MAGNA.groupTable(c, g).map(function (r) { return [r.pos <= q ? r.pos + ' ✓' : r.pos, r.team, r.pj, r.g, r.p, r.dg, r.pts]; }))); });
-        else if (st && c.format === 'round_robin') { box.appendChild(h('h2', 'x', 'Tabla')); box.appendChild(table(['#', 'Equipo', 'PJ', 'G', 'P', 'DG', 'Pts'], MAGNA.groupTable(c, { teamIds: c.teamIds }).map(function (r) { return [r.pos, r.team, r.pj, r.g, r.p, r.dg, r.pts]; }))); }
+        if (st && c.format === 'champions' && c.groups) { var sp = MAGNA.champSplit(c.groups[0].teamIds.length); var tt = gmTable(c, c.groups[0], 'Fase de liga', function (r) { return r.pos <= sp.direct ? 'q' : r.pos <= sp.direct + sp.playoff ? 'po' : 'out'; }); tt.appendChild(h('p', 'sub', '🟩 directo a ' + (sp.direct === 1 ? 'la final' : MAGNA.koName(sp.direct * 2).toLowerCase()) + ' · 🟨 play-off' + (sp.out ? ' · sin color: eliminado' : ''))); box.appendChild(tt); }
+        else if (st && c.groups) c.groups.forEach(function (g) { var q = c.gcfg.q; box.appendChild(gmTable(c, g, 'Grupo ' + g.name, function (r) { return r.pos <= q ? 'q' : ''; })); });
+        else if (st && c.format === 'round_robin') box.appendChild(gmTable(c, { teamIds: c.teamIds }, 'Tabla'));
         var ms = compMatches('tournaments', c).filter(function (m) { return !m.group || !st || st.phase === 'groups'; });
-        if (ms.length) { box.appendChild(h('h2', 'x', st && st.phase !== 'groups' && st.phase !== 'league' && c.groups ? 'Eliminatoria' : 'Partidos (' + ms.length + ')'));
-          box.appendChild(table(['Ronda', 'Partido', 'Resultado'], ms.slice(-40).map(function (m) { return [m.round, MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away), m.status === 'finished' ? m.hs + ' - ' + m.as : m.status === 'cancelled' ? 'Cancelado' : m.status === 'live' ? 'En vivo' : 'Pendiente']; }))); }
+        var bd = gmBoard(c, ms, st && st.phase !== 'groups' && st.phase !== 'league' && c.groups ? 'Eliminatoria' : 'Partidos', null, false, done); if (bd) box.appendChild(bd);
+        var lp = legsPanel(c); if (lp) box.appendChild(lp);
         var mo = h('details', 'tf-more'); mo.appendChild(h('summary', null, 'Más opciones')); var ma = h('div', 'bar2'); mo.appendChild(ma); box.appendChild(mo);
         if (c.status !== 'finished') ma.appendChild(btn('Elegir equipos', function () { pickTeams(c, 'tournament', draw); }));
         if (c.status === 'active') ma.appendChild(btn('Pausar', function () { c.status = 'paused'; done(null, 'En pausa'); }));
@@ -285,17 +389,9 @@ ADMIN_MOD('comp', function (A) {
       if (c.status !== 'finished') act.appendChild(btn('Cerrar torneo', function () { c.status = 'finished'; MAGNA.addNews('tournament_finished', 'Finaliza ' + c.name + '.'); done(null, 'Torneo cerrado'); }, 'o'));
       act.appendChild(btn('Cambiar campeón', function () { c.state = { phase: 'ko' }; done(null, 'Vuelve a la eliminatoria'); }));
     }
-    if (st && c.groups) c.groups.forEach(function (g) { box.appendChild(h('h2', 'x', c.groups.length > 1 ? 'Grupo ' + g.name : 'Tabla de la fase de liga')); box.appendChild(table(['#', 'Equipo', 'PJ', 'G', 'P', 'DG', 'Pts'], MAGNA.groupTable(c, g).map(function (r) { return [r.pos, r.team, r.pj, r.g, r.p, r.dg, r.pts]; }))); });
+    if (st && c.groups) c.groups.forEach(function (g) { box.appendChild(gmTable(c, g, c.groups.length > 1 ? 'Grupo ' + g.name : 'Tabla de la fase de liga')); });
     // lista de partidos por jornada / ronda, con borrar los que aún no se jugaron
-    function list(title, ms, key) {
-      if (!ms.length) return; box.appendChild(h('h2', 'x', title)); var groups = {}, order = [];
-      ms.slice().sort(function (a, b) { return key(a) - key(b) || String(a.at || '').localeCompare(String(b.at || '')); }).forEach(function (m) { var k = m.round || '—'; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(m); });
-      order.forEach(function (k) { var wrap = h('div', 'mj'); wrap.style.cssText = 'margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px';
-        wrap.appendChild(h('b', null, k.replace(/^Liga · /, ''))); groups[k].forEach(function (m) { var r = h('div'); r.style.cssText = 'display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px';
-          var tx = h('span', null, MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away)); tx.style.flex = '1'; r.appendChild(tx);
-          r.appendChild(h('small', null, m.status === 'finished' ? m.hs + ' - ' + m.as : m.status === 'live' ? 'En vivo' : (A.fdate && m.at ? A.fdate(m.at) : 'Sin fecha')));
-          if (m.status === 'scheduled') { var x = btn('✕', function () { confirmBox('¿Borrar este partido?', MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away) + ' (' + k + '). Aún no se ha jugado.', 'Borrar', function () { S().matches = S().matches.filter(function (z) { return z.id !== m.id; }); done(null, 'Partido borrado'); }); }, 'd'); x.title = 'Borrar partido'; x.style.cssText = 'padding:4px 10px;min-height:0'; r.appendChild(x); }
-          wrap.appendChild(r); }); box.appendChild(wrap); }); }
+    function list(title, ms, key) { var bd = gmBoard(c, ms, title, key, true, done); if (bd) box.appendChild(bd); }
     if (st && window.PRED) { var pdb = h('div', 'bar2'); pdb.appendChild(btn('🔮 Predicciones · premios', function () { predDlg(c); })); if (PRED.hasLeague(c) && (!c.state || !c.state.phase || c.state.phase === 'groups' || c.state.phase === 'league')) pdb.appendChild(btn(c.zpClosed ? '🔓 Reabrir predicción de clasificados' : '🔒 Cerrar predicción de clasificados', function () { c.zpClosed = !c.zpClosed; commit(c.zpClosed ? 'Predicción de clasificados cerrada: ya nadie puede cambiarla' : 'Predicción de clasificados abierta otra vez'); }, c.zpClosed ? 'o' : '')); var pl2 = h('a', 'lk', 'Ver página de predicciones ↗'); pl2.href = 'prediccion.html?t=' + c.id; pl2.target = '_blank'; pl2.rel = 'noopener'; pdb.appendChild(pl2); box.appendChild(pdb); }
     list('Jornadas de la fase de grupos', lg, function (m) { return jNo(m) * 100 + String(m.group || '').charCodeAt(0); }); list('Eliminatoria', ko, function (m) { var i = KO_ROUNDS.indexOf(m.round); return i < 0 ? 99 : i; });
     var mo = h('details', 'tf-more'); mo.appendChild(h('summary', null, 'Más opciones')); var ma = h('div', 'bar2'); mo.appendChild(ma); box.appendChild(mo);

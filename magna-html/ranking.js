@@ -20,13 +20,13 @@
 
   // ---------- datos ----------
   function teamRows() {
-    var TL = MAGNA.teamLevels(), rec = {};
+    var rec = {};
     S().teams.forEach(function (t) { rec[t.id] = { pj: 0, w: 0, l: 0, gf: 0, gc: 0 }; });
     S().matches.filter(function (m) { return m.status === 'finished' && m.hs != null && m.as != null; }).concat(MAGNA.histMatches ? MAGNA.histMatches() : []).forEach(function (m) {
       [[m.home, m.hs, m.as], [m.away, m.as, m.hs]].forEach(function (x) { var r = rec[x[0]]; if (!r) return; r.pj++; r.gf += x[1]; r.gc += x[2]; if (x[1] > x[2]) r.w++; else r.l++; }); });
     var PT = MAGNA.teamPoints();
-    return S().teams.map(function (t) { var r = rec[t.id], p = PT[t.id] || { pts: 0 }; return { id: 't' + t.id, t: t, v: p.pts, bd: p, lvl: Math.round(TL.get(t.id)), pj: r.pj, w: r.w, l: r.l, dg: r.gf - r.gc, tro: MAGNA.teamTrophies(t.id).length }; })
-      .sort(function (a, b) { return b.v - a.v || b.lvl - a.lvl || b.w - a.w || b.dg - a.dg || a.t.name.localeCompare(b.t.name); });
+    return S().teams.map(function (t) { var r = rec[t.id], p = PT[t.id] || { pts: 0 }; return { id: 't' + t.id, t: t, v: p.pts, bd: p, pj: r.pj, w: r.w, l: r.l, dg: r.gf - r.gc, tro: MAGNA.teamTrophies(t.id).length }; })
+      .sort(function (a, b) { return b.v - a.v || b.w - a.w || b.dg - a.dg || a.t.name.localeCompare(b.t.name); });
   }
   function playerBase() { var P = MAGNA.playerStats(); return S().players.map(function (p) { var x = P[p.id] || {}; return { id: 'p' + p.id, p: p, media: x.media == null ? 10 : x.media, pj: x.pj || 0, w: x.w || 0, l: x.l || 0, g: x.g || 0, mvp: x.mvp || 0, nota: x.rated ? Math.round(x.sum / x.rated * 10) / 10 : null, titles: (x.titles || []).length, plays: MAGNA.plays(p) }; }); }
   function richFor() { return (richRows || []).map(function (x) { var t = team(x.team_id); if (!t) return null; var bk = Math.max(0, Number(t.budget) || 0); return { id: 't' + t.id, t: t, rich: 1, bits: Number(x.bits) || 0, bucks: bk, pay: Number(x.payroll) || 0, mult: Number(x.mult) || 1, v: (Number(x.bits) || 0) + bk }; }).filter(Boolean)
@@ -216,12 +216,12 @@
     var tx = h('span'); tx.appendChild(document.createTextNode('Comparando a ')); tx.appendChild(h('b', null, cmp.t ? cmp.t.name : cmp.p.name)); tx.appendChild(h('small', null, 'Toca otra fila y pulsa «Comparar con…»')); b.appendChild(tx);
     var x = h('button', null, 'Cancelar'); x.type = 'button'; x.onclick = function () { cmp = null; render(); }; b.appendChild(x); document.body.appendChild(b); }
   addEventListener('keydown', function (e) { if (e.target.closest && e.target.closest('input,select,textarea') || document.querySelector('.ov')) return; var i = TABS.findIndex(function (x) { return x.k === tab; }); if (e.key === 'ArrowRight' && TABS[i + 1]) go(TABS[i + 1].k); else if (e.key === 'ArrowLeft' && TABS[i - 1]) go(TABS[i - 1].k); });
-  function chips(r) { if (r.rich) return ['🪙 ' + fmt(r.bits) + ' Bits', '💵 ' + fmt(r.bucks) + ' Bucks', 'x' + String(r.mult).replace('.', ',')]; if (tab === 'equipos') return [r.pj + ' PJ', (r.dg > 0 ? '+' : '') + r.dg + ' DG', 'Nivel ' + r.lvl].concat(r.tro ? [r.tro + ' 🏆'] : []);
+  function chips(r) { if (r.rich) return ['🪙 ' + fmt(r.bits) + ' Bits', '💵 ' + fmt(r.bucks) + ' Bucks', 'x' + String(r.mult).replace('.', ',')]; if (tab === 'equipos') return [r.pj + ' PJ', (r.dg > 0 ? '+' : '') + r.dg + ' DG'].concat(r.tro ? [r.tro + ' 🏆'] : []);
     if (tab === 'jugadores') { var tr = MAGNA.tierOf(r.media); return [tr.name, r.pj + ' PJ', r.g + ' ⚽', r.mvp + ' ⭐'].concat(r.titles ? [r.titles + ' 🏆'] : []); }
     if (tab === 'goleadores') return [r.pj + ' PJ', (r.pj ? (r.g / r.pj).toFixed(2).replace('.', ',') : '0') + ' por partido'];
     if (tab === 'mvp') return [r.pj + ' PJ', 'Nota ' + (r.nota == null ? '—' : String(r.nota).replace('.', ','))];
     return []; }
-  function stats(r) { if (r.rich) return [[fmt(r.v), 'Riqueza'], [fmt(r.bits), 'Caja (Bits)'], [fmt(r.bucks), 'Bucks'], [fmt(r.pay), 'Sueldos'], ['x' + String(r.mult).replace('.', ','), 'Multiplicador']]; if (r.t) return [[fmt(r.v), 'Puntos'], [r.pj, 'Partidos'], [r.w + '-' + r.l, 'V-D'], [(r.dg > 0 ? '+' : '') + r.dg, 'Dif. goles'], [r.lvl, 'Nivel'], [r.tro || 0, 'Trofeos']];
+  function stats(r) { if (r.rich) return [[fmt(r.v), 'Riqueza'], [fmt(r.bits), 'Caja (Bits)'], [fmt(r.bucks), 'Bucks'], [fmt(r.pay), 'Sueldos'], ['x' + String(r.mult).replace('.', ','), 'Multiplicador']]; if (r.t) return [[fmt(r.v), 'Puntos'], [r.pj, 'Partidos'], [r.w + '-' + r.l, 'V-D'], [(r.dg > 0 ? '+' : '') + r.dg, 'Dif. goles'], [r.tro || 0, 'Trofeos']];
     if (r.b && !r.p) return [[fmt(r.v), 'Bits']]; var x = r.media != null ? r : playerBase().filter(function (y) { return y.p.id === r.p.id; })[0] || {};
     return [[x.media, 'Media'], [x.pj, 'Partidos'], [x.w + '-' + x.l, 'V-D'], [x.g, 'Goles'], [x.mvp, 'MVP'], [x.nota == null ? '—' : String(x.nota).replace('.', ','), 'Nota'], [x.titles, 'Títulos']].concat(MAGNA.ballonCount(r.p.id) ? [[MAGNA.ballonCount(r.p.id), 'Balón de Oro']] : []).concat(r.b ? [[fmt(r.v), 'Bits']] : []); }
   function breakdown(r) {

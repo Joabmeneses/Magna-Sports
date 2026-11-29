@@ -85,6 +85,101 @@
     var sp = h('div', 'ts-stamp'); sp.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="tsCir" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><text><textPath href="#tsCir">TIENDA MAGNA ✦ BITS ✦ ESTILO ✦ </textPath></text></svg>'; sp.appendChild(MAGNA_BIT(30)); r.appendChild(sp);
     s.appendChild(r); return s;
   }
+  // ---------- PROBADOR + DESPLEGABLES: pruébate los cosméticos antes de comprarlos ----------
+  var TRY = null, OPEN = (function () { try { return sessionStorage.getItem('tn_open') || 'color'; } catch (e) { return 'color'; } })();
+  var DR = [['color', '🎨', 'Colores de nombre', 'Tu nombre brilla en todo el sitio'], ['frame', '🖼️', 'Marcos', 'Alrededor de tu foto'], ['plate', '🏷️', 'Placas', 'La portada de tu tarjeta'], ['title', '🔤', 'Títulos', 'Debajo de tu nombre']];
+  function eq0() { return Object.assign({}, (inv && inv.eq) || {}); }
+  function tryEq() { if (!TRY) TRY = eq0(); return TRY; }
+  function bigCard(eq) { var nm = acc ? acc.display_name : 'Tu nombre', pid = acc && acc.player_id, w = h('div', 'tpb-card'), pl = eq.plate && M.item(eq.plate);
+    if (pl && pl.type === 'plate' && window.MAGNA_COS && MAGNA_COS.banner) { var bn = h('div', 'tpb-bn'); MAGNA_COS.banner(bn, pl.style, { lite: true }); if (pl.lv) bn.dataset.plv = pl.lv; w.appendChild(bn); } else w.appendChild(h('div', 'tpb-bn e'));
+    var av = M.tierAv(nm, pid != null ? (MAGNA.playerStats()[pid] || {}).media : 60, 104, pid != null ? pid : undefined), fr = eq.frame && M.item(eq.frame);
+    if (fr && fr.type === 'frame') { av.classList.add('fr-' + fr.style); if (fr.lv) av.dataset.lvi = fr.lv; if (window.MAGNA_COS && MAGNA_COS.deco) MAGNA_COS.deco(av); } var aw = h('div', 'tpb-av'); aw.appendChild(av); w.appendChild(aw);
+    var n = h('span', 'mpn tpb-nm'); n.appendChild(h('span', 'mpn-n', nm)); M.nameStyle(n, eq); var ti = eq.title && M.item(eq.title); if (ti && ti.type === 'title') n.appendChild(h('small', 'mpn-t tr-' + (ti.rarity || 'comun'), ti.name)); w.appendChild(n);
+    return w; }
+  function probador() {
+    var eq = tryEq(), base = eq0(), wrap = h('aside', 'tpb'), hd = h('div', 'tpb-h'); hd.appendChild(h('span', 'tpb-k', '● Probador')); hd.appendChild(h('small', null, 'Toca un cosmético para probártelo'));
+    if (acc) { var bal = h('span', 'tpb-bal'); bal.appendChild(MAGNA_BIT(18)); bal.appendChild(h('b', null, I.fmt(acc.bits))); hd.appendChild(bal); } wrap.appendChild(hd);
+    wrap.appendChild(bigCard(eq));
+    var diff = DR.map(function (d) { return eq[d[0]] && eq[d[0]] !== base[d[0]] ? M.item(eq[d[0]]) : null; }).filter(Boolean).map(function (x) { return SH().filter(function (y) { return y.id === x.id; })[0] || x; });
+    var ls = h('div', 'tpb-ls');
+    if (!diff.length) ls.appendChild(h('p', 'tpb-e', acc ? 'Así te ven ahora. Abre una categoría y pruébate algo.' : 'Abre una categoría y pruébate algo. Para comprar necesitas entrar.'));
+    diff.forEach(function (it) { var r = h('div', 'tpb-r r-' + (it.rarity || 'comun')); r.appendChild(h('i', null, ICO[it.type])); var t = h('div'); t.appendChild(h('b', null, it.name)); t.appendChild(h('small', null, M.KIND[it.type] + (owned(it.id) ? ' · ya es tuyo' : ''))); r.appendChild(t);
+      var x = h('button', 'tpb-x', '✕'); x.type = 'button'; x.title = 'Quitar'; x.onclick = function () { TRY[it.type] = base[it.type] || null; render(); }; r.appendChild(x); r.appendChild(actBtn(it, true)); ls.appendChild(r); });
+    wrap.appendChild(ls);
+    var buy = diff.filter(function (it) { return !owned(it.id) && !it.exclusive; }), tot = buy.reduce(function (a, it) { return a + Number(it.price || 0); }, 0);
+    if (diff.length) { var ft = h('div', 'tpb-ft'); var tt = h('div'); tt.appendChild(h('small', null, buy.length ? 'Total de lo que te probaste' : 'Todo lo que te probaste ya es tuyo')); if (buy.length) tt.appendChild(bits(tot, 20)); ft.appendChild(tt);
+      var rs = h('button', 'tpb-rs', 'Quitar todo'); rs.type = 'button'; rs.onclick = function () { TRY = eq0(); render(); }; ft.appendChild(rs); wrap.appendChild(ft); }
+    return wrap; }
+  function drawers() {
+    var eq = tryEq(), L = forSale(), box = h('div', 'tdw');
+    var extra = [];
+    if (inv && inv.rows && inv.rows.length) extra.push(['own', '🎒', 'Lo mío', 'Lo que ya tienes']);
+    if (Object.keys(WISH).length) extra.push(['wish', '❤', 'Deseos', 'Lo que marcaste con corazón']);
+    extra.push(['excl', '🔒', 'Exclusivos', 'No se compran: se ganan en la cancha']);
+    DR.concat(extra).forEach(function (d, i) {
+      var k = d[0], items = k === 'own' ? SH().filter(function (x) { return owned(x.id) && !x.upg; }) : k === 'wish' ? SH().filter(function (x) { return WISH[x.id]; }) : k === 'excl' ? SH().filter(function (x) { return x.exclusive && x.active !== false && !x.upg; }) : L.filter(function (x) { return x.type === k; });
+      if (!items.length) return; var RO = { comun: 0, rara: 1, epica: 2, legendaria: 3, mitica: 4 }; items.sort(function (a, b) { return (RO[b.rarity] || 0) - (RO[a.rarity] || 0) || a.price - b.price; });
+      var on = OPEN === k, d1 = h('section', 'tdw-i k-' + k + (on ? ' on' : '')); d1.style.setProperty('--i', i);
+      var bar = h('button', 'tdw-b'); bar.type = 'button'; bar.setAttribute('aria-expanded', on);
+      bar.appendChild(h('span', 'tdw-ic', d[1])); var tx = h('span', 'tdw-tx'); tx.appendChild(h('b', null, d[2])); tx.appendChild(h('small', null, d[3])); bar.appendChild(tx);
+      var prv = h('span', 'tdw-pv'); items.slice(0, 4).forEach(function (it) { prv.appendChild(h('i', 'r-' + (it.rarity || 'comun'))); }); bar.appendChild(prv);
+      var cheap = items.filter(function (x) { return !x.exclusive && x.price; }).map(function (x) { return x.price; }); bar.appendChild(h('span', 'tdw-n', items.length + (cheap.length ? ' · desde ' + I.fmt(Math.min.apply(null, cheap)) : '')));
+      bar.appendChild(h('span', 'tdw-ch', '▾'));
+      bar.onclick = function () { OPEN = on ? '' : k; try { sessionStorage.setItem('tn_open', OPEN); } catch (e) {} render(); if (!on) setTimeout(function () { var el = document.querySelector('.tdw-i.k-' + k); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); };
+      d1.appendChild(bar);
+      if (on) { var st = h('div', 'tdw-st');
+        items.forEach(function (it, j) { var tried = eq[it.type] === it.id, c = h('div', 'tdw-c r-' + (it.rarity || 'comun') + (tried ? ' tr' : '') + (owned(it.id) ? ' mine' : '')); c.style.setProperty('--j', j);
+          var art = h('button', 'tdw-art'); art.type = 'button'; art.title = tried ? 'Quitártelo' : 'Probártelo'; art.appendChild(M.cosPreview(it, acc ? acc.display_name : 'Tu nombre', acc && acc.player_id));
+          art.appendChild(h('span', 'tdw-try', tried ? '✓ Puesto' : '👆 Probar'));
+          art.onclick = function () { TRY = tryEq(); TRY[it.type] = tried ? (eq0()[it.type] || null) : it.id; render(); };
+          c.appendChild(art); var tg = tags(it); if (tg.length) { var tw = h('span', 'ts-tgs'); tg.forEach(function (x) { tw.appendChild(x); }); c.appendChild(tw); }
+          var t = h('div', 'tdw-t'); t.appendChild(h('b', null, it.name)); t.appendChild(h('small', null, M.RAR[it.rarity] || 'Común')); c.appendChild(t);
+          var bt = h('div', 'tdw-bt'); if (it.exclusive) bt.appendChild(h('span', 'ts-pr', '🏅 Se gana')); else bt.appendChild(pbits(it, 16)); var inf = h('button', 'tdw-in', 'ⓘ'); inf.type = 'button'; inf.title = 'Ver detalles'; inf.onclick = function () { view(it); }; bt.appendChild(inf); bt.appendChild(actBtn(it, true)); c.appendChild(bt);
+          st.appendChild(c); });
+        d1.appendChild(st); }
+      box.appendChild(d1); });
+    return box; }
+  function shopTop() { var w = h('section', 'tnp'), hd = h('div', 'tnp-h'), t = h('h1'); t.appendChild(document.createTextNode('Pruébatelo ')); t.appendChild(h('span', null, 'antes')); hd.appendChild(h('span', 'tnp-ey', '🛍️ Tienda · Magna Arena')); hd.appendChild(t);
+    hd.appendChild(h('p', null, 'Abre una categoría, toca un cosmético y mira cómo te queda en tu tarjeta. Cuando te guste, lo compras con Bits.')); w.appendChild(hd);
+    var g = h('div', 'tnp-g'); g.appendChild(probador()); g.appendChild(drawers()); w.appendChild(g); return w; }
+  // ---------- portada tipo marcador (como la página de Partidos) ----------
+  function heroX() {
+    var L = forSale(), C = L.filter(function (x) { return x.rarity === 'mitica' || x.rarity === 'legendaria' || x.rarity === 'epica'; }), day = Math.floor(Date.now() / 864e5), next = (day + 1) * 864e5;
+    if (!C.length) C = L; var a = C[day % (C.length || 1)], b2 = C[(day * 7 + 3) % (C.length || 1)]; if (b2 === a) b2 = C[(C.indexOf(a) + 1) % C.length];
+    var w = h('section', 'tsx'); if (!a) return hero();
+    // franja superior: estado + reloj + saldo
+    var top = h('div', 'tsx-top'), tl = h('div', 'tsx-tl'); tl.appendChild(h('span', 'tsx-lv', '● Destacado de hoy')); var ck = h('b', 'tsx-ck', ARENA.until(next)); tl.appendChild(ck); top.appendChild(tl);
+    top.appendChild(h('div', 'tsx-lg', '🛍️ Tienda Magna · ' + L.length + ' cosméticos'));
+    var ac = h('div', 'tsx-ac'); if (acc) { var bal = h('span', 'tsx-bal'); bal.appendChild(MAGNA_BIT(20)); bal.appendChild(h('b', null, I.fmt(acc.bits))); ac.appendChild(bal); }
+    var inb = h('a', 'tsx-ib', acc ? '🎒' : '👤'); inb.href = acc ? 'cuenta.html#inventario' : 'cuenta.html'; inb.title = acc ? 'Mi inventario' : 'Entrar para comprar'; ac.appendChild(inb); top.appendChild(ac); w.appendChild(top);
+    clearInterval(cdT); cdT = setInterval(function () { if (!document.body.contains(ck)) return clearInterval(cdT); if (Date.now() >= next) { clearInterval(cdT); return render(); } ck.textContent = ARENA.until(next); }, 1000);
+    // marcador: dos artículos frente a frente, el precio como número gigante
+    var g = h('div', 'tsx-g');
+    [[a, 'h', 'Destacado'], null, [b2 || a, 'a', 'Tendencia']].forEach(function (x) {
+      if (!x) { var md = h('div', 'tsx-md'); md.appendChild(h('span', 'tsx-vs', 'VS')); g.appendChild(md); return; }
+      var it = x[0], side = h('div', 'tsx-s ' + x[1] + ' r-' + (it.rarity || 'comun')); side.appendChild(h('span', 'tsx-k', x[2]));
+      side.appendChild(h('span', 'tsx-wm', it.name)); var art = h('button', 'tsx-art'); art.type = 'button'; art.setAttribute('aria-label', 'Ver ' + it.name); art.onclick = function () { view(it); };
+      art.appendChild(M.cosPreview(it, acc ? acc.display_name : 'Tu nombre', acc && acc.player_id)); side.appendChild(art);
+      side.appendChild(h('b', 'tsx-nm', it.name)); side.appendChild(h('small', 'tsx-sub', (M.RAR[it.rarity] || 'Común') + ' · ' + M.KIND[it.type]));
+      var pr = h('div', 'tsx-pr'); if (it.price0) pr.appendChild(h('s', null, I.fmt(it.price0))); pr.appendChild(h('strong', null, I.fmt(it.price))); side.appendChild(pr);
+      g.appendChild(side); });
+    w.appendChild(g);
+    // fila de acciones, como "Posición · Apoyar"
+    var inf = h('div', 'tsx-in'); [a, b2 || a].forEach(function (it, i) { var c = h('div', 'tsx-ic ' + (i ? 'a' : 'h')); c.appendChild(h('span', 'tsx-tg', it.price0 ? '🔥 −' + it.off + '%' : (M.RAR[it.rarity] || ''))); var g2 = h('div', 'tsx-bt'); g2.appendChild(heart(it)); g2.appendChild(actBtn(it, true)); c.appendChild(g2); inf.appendChild(c); }); w.appendChild(inf);
+    // cinta tipo "Apuesta ya"
+    var sale = L.filter(function (x) { return x.price0; }), ad = h('a', 'tsx-ad'); ad.href = '#catalogo';
+    ad.appendChild(h('em', null, sale.length ? 'Oferta' : 'Colecciona')); ad.appendChild(h('span', null, sale.length ? sale.length + ' cosméticos con descuento' + (sale[0].saleUntil ? ' · terminan en ' + days(sale[0].saleUntil) : '') : 'Colores, placas, marcos y títulos que se ven en todo el sitio')); ad.appendChild(h('i', null, '→'));
+    ad.onclick = function (e) { e.preventDefault(); var c = document.getElementById('catalogo') || document.querySelector('.ts-s'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }; w.appendChild(ad);
+    // bloques como Goleador / Mejor nota / Goles
+    var Wm = wearMap(), worn = L.slice().sort(function (x, y) { return ((Wm[y.id] || []).length) - ((Wm[x.id] || []).length); })[0], big = sale.slice().sort(function (x, y) { return (y.price0 - y.price) - (x.price0 - x.price); })[0], leg = L.filter(function (x) { return x.rarity === 'legendaria' || x.rarity === 'mitica'; }).length;
+    var tl2 = h('div', 'tsx-tls');
+    function tile(k, ic, v, sub, it) { var d = h(it ? 'button' : 'div', 'tsx-t ' + k); if (it) { d.type = 'button'; d.onclick = function () { view(it); }; } d.appendChild(h('small', null, k === 'wr' ? 'Más usado' : k === 'of' ? 'Mayor descuento' : 'Legendarios y míticos')); d.appendChild(h('i', null, ic)); d.appendChild(h('b', null, v)); d.appendChild(h('span', null, sub)); tl2.appendChild(d); }
+    if (worn) tile('wr', '👥', worn.name, (Wm[worn.id] || []).length ? (Wm[worn.id] || []).length + ' lo llevan puesto' : 'Sé el primero en usarlo', worn);
+    if (big) tile('of', '🔥', big.name, '−' + big.off + '% · ahorras ' + I.fmt(big.price0 - big.price) + ' Bits', big);
+    tile('lg', '💎', String(leg), 'en la tienda ahora');
+    w.appendChild(tl2);
+    return w;
+  }
   function fcard(it, cls, next) {
     var c = h('div', 'ts-f ' + cls + ' r-' + it.rarity), art = h('button', 'art'); art.type = 'button'; art.setAttribute('aria-label', 'Ver ' + it.name); art.onclick = function () { view(it); };
     art.appendChild(M.cosPreview(it, acc ? acc.display_name : 'Tu nombre', acc && acc.player_id));
@@ -316,9 +411,8 @@
   function render() {
     var y = window.scrollY; root.innerHTML = ''; gridEl = null;
     if (!SH().filter(function (x) { return x.active !== false; }).length) { root.appendChild(hero()); var e = h('div', 'tn-emp'); e.style.marginTop = '26px'; e.appendChild(h('b', null, '🛍️ La tienda abre muy pronto')); e.appendChild(h('p', null, 'La administración está preparando los primeros cosméticos.')); root.appendChild(e); return; }
-    root.appendChild(hero()); root.appendChild(band());
-    if (acc && inv) { var me = h('div', 'ts-me'); me.appendChild(h('small', null, 'Así te ven los demás')); me.appendChild(I.card(acc, inv.eq)); root.appendChild(me); }
-    var spc = special(); if (spc) { root.appendChild(spc); if (window.IntersectionObserver) { var spIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('cos-off', !e.isIntersecting); }); }, { rootMargin: '150px 0px' }); [].forEach.call(spc.querySelectorAll('.ts-spc'), function (c) { spIO.observe(c); }); } } root.appendChild(catalog()); var t1 = top(); if (t1) root.appendChild(t1); var t2 = trend(); if (t2) root.appendChild(t2); root.appendChild(cta());
+    root.appendChild(shopTop());
+    var spc = special(); if (spc) { root.appendChild(spc); if (window.IntersectionObserver) { var spIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('cos-off', !e.isIntersecting); }); }, { rootMargin: '150px 0px' }); [].forEach.call(spc.querySelectorAll('.ts-spc'), function (c) { spIO.observe(c); }); } } root.appendChild(cta());
     window.scrollTo(0, y);
   }
   function boot() { render();

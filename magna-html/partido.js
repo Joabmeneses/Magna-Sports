@@ -52,6 +52,7 @@
     s.appendChild(sb);
     var ac = h('div', 'pt-ac'), sh = h('button', 'pt-b o', '🔗 Compartir partido'); sh.type = 'button'; sh.onclick = function () { share(m); }; ac.appendChild(sh); if (window.SHARE_CARD) { var im = h('button', 'pt-b y', '📸 Imagen del partido'); im.type = 'button'; im.onclick = function () { SHARE_CARD.open('match', function () { return cardData(m); }); }; ac.appendChild(im); }
     if (live) { var lv = h('a', 'pt-b r', '📺 Ver en vivo'); lv.href = 'index.html?m=' + m.id; ac.appendChild(lv); }
+    if (m.stream && window.MSTREAM && MSTREAM.ok(m.stream)) { var tv = h('a', 'pt-b r', m.status === 'finished' ? '▶ Ver repetición' : '📺 Transmisión'); tv.href = '#video'; ac.appendChild(tv); }
     if (m.status === 'scheduled') { var ap = h('a', 'pt-b', '🎲 Apostar'); ap.href = 'apuestas.html'; ac.appendChild(ap); }
     var cal = h('a', 'pt-b', '📅 Calendario'); cal.href = 'calendario.html'; ac.appendChild(cal); s.appendChild(ac);
     return s; }
@@ -107,8 +108,8 @@
     var w = h('section', 'pt-s'); w.appendChild(h('h2', 'x', '🔮 Antes del partido'));
     var pb = h('div', 'pt-pr'); pb.style.setProperty('--hc', col(m.home)); pb.style.setProperty('--ac', col(m.away)); var ph = Math.round(P.p * 100);
     pb.appendChild(h('b', null, ph + '%')); var tr = h('div', 'tr'), l = h('i', 'l'), r = h('i', 'r'); l.style.width = ph + '%'; r.style.width = (100 - ph) + '%'; tr.appendChild(l); tr.appendChild(r); pb.appendChild(tr); pb.appendChild(h('b', null, (100 - ph) + '%')); w.appendChild(pb);
-    w.appendChild(h('p', 'em pt-c', 'Probabilidad de ganar según nivel, forma, cara a cara y puntos del ranking.'));
-    var g = h('div', 'pt-pv'); [['Puesto en el ranking', '#' + P.pos.h, '#' + P.pos.a], ['Nivel', P.level.h, P.level.a], ['Últimos 5', P.form.h.s || '—', P.form.a.s || '—'], ['Cara a cara', P.h2h.h + ' victorias', P.h2h.a + ' victorias']].forEach(function (x) { var r2 = h('div', 'pt-r'); r2.appendChild(h('b', null, String(x[1]))); r2.appendChild(h('small', null, x[0])); r2.appendChild(h('b', null, String(x[2]))); g.appendChild(r2); });
+    w.appendChild(h('p', 'em pt-c', 'Probabilidad de ganar según forma reciente, cara a cara, puntos del ranking y ventaja de local.'));
+    var g = h('div', 'pt-pv'); [['Puesto en el ranking', '#' + P.pos.h, '#' + P.pos.a], ['Últimos 5', P.form.h.s || '—', P.form.a.s || '—'], ['Cara a cara', P.h2h.h + ' victorias', P.h2h.a + ' victorias']].forEach(function (x) { var r2 = h('div', 'pt-r'); r2.appendChild(h('b', null, String(x[1]))); r2.appendChild(h('small', null, x[0])); r2.appendChild(h('b', null, String(x[2]))); g.appendChild(r2); });
     w.appendChild(g); return w; }
 
   function others(m) { var L = S().matches.filter(function (x) { return x.id !== m.id && x.status !== 'cancelled' && (x.home === m.home || x.away === m.home || x.home === m.away || x.away === m.away); })
@@ -122,6 +123,7 @@
     if (!m) { var e = h('div', 'pt-emp'); e.appendChild(h('h1', 'x', 'No encontramos ese partido')); e.appendChild(h('p', 'em', 'Puede que se haya borrado o que el enlace esté incompleto.')); var a = h('a', 'pt-b o', 'Ir al calendario'); a.href = 'calendario.html'; e.appendChild(a); root.appendChild(e); return; }
     document.title = nm(m.home) + ' vs ' + nm(m.away) + ' · Magna Arena';
     root.appendChild(hero(m));
+    if (m.stream && window.MSTREAM && MSTREAM.ok(m.stream)) { var vs = h('section', 'pt-s'); vs.id = 'video'; vs.appendChild(h('h2', 'x', m.status === 'finished' ? '▶ Repetición' : m.status === 'live' ? '📺 En vivo' : '📺 Se transmite aquí')); vs.appendChild(MSTREAM.player(m.stream)); vs.style.paddingBottom = '40px'; root.appendChild(vs); }
     var played = m.status === 'live' || m.status === 'finished';
     if (played) { root.appendChild(facts(m)); var st = sets(m); if (st) root.appendChild(st); root.appendChild(lineups(m)); root.appendChild(timeline(m)); }
     else { var pv = preview(m); if (pv) root.appendChild(pv); var st2 = sets(m); if (st2) root.appendChild(st2); root.appendChild(timeline(m)); }

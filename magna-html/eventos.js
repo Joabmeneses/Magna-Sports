@@ -29,7 +29,7 @@
     var hd = h('section', 'ev-h'), tx = h('div'); tx.appendChild(h('div', 'ey', 'Comunidad · Magna Sports')); tx.appendChild(h('h1', null, 'Planes')); tx.appendChild(h('p', null, 'Finales, premiaciones, torneos relámpago y planes de la comunidad. Apúntate, pon la alarma y que no se te pase ninguno.')); hd.appendChild(tx); hd.appendChild(h('div', 'ev-ic', '🎪')); root.appendChild(hd);
     var tk = [], nx = up.filter(function (e) { return !isLive(e, now); })[0], lv = up.filter(function (e) { return isLive(e, now); });
     if (lv.length) tk.push(['En vivo', lv.map(function (e) { return e.title; }).join(' · ')]); if (nx) tk.push(['Próximo', nx.title + ' · ' + rel(tms(nx.at) - now)]);
-    var V = S().ballonVote, BL = MAGNA.ballonList(); if (V && V.id && V.open) tk.push(['Balón de Oro', 'Votación abierta · Edición ' + V.ed]); else if (BL[0]) tk.push(['Último Balón de Oro', (MAGNA.ballonWho(BL[0], 'winner') || '—') + ' · ' + BL[0].ed]);
+    var V = S().ballonVote, BL = MAGNA.ballonList(); if (V && V.id && V.open) tk.push(['Balón de Oro', 'Apoya a tu favorito · Edición ' + V.ed]); else if (BL[0]) tk.push(['Último Balón de Oro', (MAGNA.ballonWho(BL[0], 'winner') || '—') + ' · ' + BL[0].ed]);
     var wk = up.filter(function (e) { return tms(e.at) < now + 7 * 864e5; }).length; tk.push(['Esta semana', wk + (wk === 1 ? ' evento' : ' eventos')]);
     if (window.ARENA) root.appendChild(ARENA.ticker(tk, 'EVENTOS'));
     featured(lv[0] || nx, now); ballon(); agenda(up, now); history(past);
@@ -42,12 +42,12 @@
     c.appendChild(r); s.appendChild(c); }
   function ballon() { var s = sec('Balón de Oro', 'El premio al mejor jugador de cada edición, elegido por la comunidad.'), V = S().ballonVote, L = MAGNA.ballonList(), PS = MAGNA.playerStats(), c = h('div', 'ev-bo ar-sheen'); c.dataset.tilt = '4';
     var bimg = M.trophyImg('Balón de Oro', null, 150, null); if (bimg.tagName === 'IMG') { bimg.classList.add('ev-tro'); c.appendChild(bimg); } else c.appendChild(h('div', 'ev-ball')); var tx = h('div'), open = V && V.id && V.open && !(V.closes && tms(V.closes) < Date.now());
-    if (open) { tx.appendChild(h('div', 'k', '🗳️ Votación abierta')); tx.appendChild(h('h3', null, 'Edición ' + V.ed)); tx.appendChild(h('p', null, (V.nominees || []).length + ' nominados. Un voto por cuenta y puedes cambiarlo hasta que cierre.'));
+    if (open) { tx.appendChild(h('div', 'k', '💛 Apoya a tu favorito')); tx.appendChild(h('h3', null, 'Edición ' + V.ed)); tx.appendChild(h('p', null, (V.nominees || []).length + ' nominados. Muestra a quién quiere la afición; el ganador lo elige la organización.'));
       var nm = h('div', 'ev-noms'); (V.nominees || []).slice(0, 8).forEach(function (pid) { var p = MAGNA.by(S().players, pid); if (p) nm.appendChild(M.tierAv(p.name, (PS[pid] || {}).media, 42, pid)); }); tx.appendChild(nm);
       if (V.closes) { var cm = h('div', 'cdm'); cm.appendChild(document.createTextNode('⏳ Cierra ')); var cb = h('b', null, rel(tms(V.closes) - Date.now())); cb.dataset.cd = tms(V.closes); cm.appendChild(cb); tx.appendChild(cm); }
-      var bb = h('div', 'ev-btns'), a = h('a', 'ev-b go', '🗳️ Votar ahora'); a.href = 'balon.html'; bb.appendChild(a); tx.appendChild(bb); }
-    else { tx.appendChild(h('div', 'k', V && V.id ? '⏳ Votación cerrada' : L.length ? '🏆 Palmarés' : '✨ Muy pronto')); tx.appendChild(h('h3', null, V && V.id ? 'Edición ' + V.ed : L.length ? L.length + (L.length === 1 ? ' edición' : ' ediciones') : 'Primera edición'));
-      tx.appendChild(h('p', null, V && V.id ? 'La votación terminó: la administración proclamará al ganador muy pronto.' : L.length ? 'Mira a todos los ganadores y quién tiene más Balones de Oro.' : 'Cuando la administración abra la votación, la verás aquí.'));
+      var bb = h('div', 'ev-btns'), a = h('a', 'ev-b go', '💛 Apoyar ahora'); a.href = 'balon.html'; bb.appendChild(a); tx.appendChild(bb); }
+    else { tx.appendChild(h('div', 'k', V && V.id ? '⏳ Apoyo cerrado' : L.length ? '🏆 Palmarés' : '✨ Muy pronto')); tx.appendChild(h('h3', null, V && V.id ? 'Edición ' + V.ed : L.length ? L.length + (L.length === 1 ? ' edición' : ' ediciones') : 'Primera edición'));
+      tx.appendChild(h('p', null, V && V.id ? 'El apoyo terminó: la organización anunciará al ganador muy pronto.' : L.length ? 'Mira a todos los ganadores y quién tiene más Balones de Oro.' : 'Cuando se anuncien los nominados, podrás apoyar a tu favorito aquí.'));
       var bb2 = h('div', 'ev-btns'), a2 = h('a', 'ev-b go', '🏆 Ver palmarés'); a2.href = 'balon.html'; bb2.appendChild(a2); tx.appendChild(bb2); }
     c.appendChild(tx);
     if (L[0]) { var w = h('div', 'win'), wn = MAGNA.ballonWho(L[0], 'winner') || '—'; w.appendChild(M.tierAv(wn, L[0].winner != null ? (PS[L[0].winner] || {}).media : 60, 84, L[0].winner != null ? L[0].winner : undefined)); var d = h('div'), nb = h('b'); nb.appendChild(L[0].winner != null && MAGNA.by(S().players, L[0].winner) ? M.pn(wn, L[0].winner) : document.createTextNode(wn)); d.appendChild(nb); d.appendChild(h('small', null, 'Último ganador · Edición ' + L[0].ed)); w.appendChild(d); c.appendChild(w); }

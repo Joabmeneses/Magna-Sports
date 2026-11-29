@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
 <title>Magna Arena · Apuestas</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{--bg:#0a0d18;--fg:#f1f3fb;--muted:#9aa0b8;--line:#1b2030;--blue:#3b4bff;--orange:#ff5a36;--purple:#8b5cf6;--green:#2ee59d;--red:#ff4d5e;--card:#0f1326;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f5fb;--fg:#0a0d18;--muted:#5a6078;--line:#dcdfec;--card:#fff;color-scheme:light}}
@@ -276,8 +276,134 @@ nav a{font:500 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transfo
 body:has(#sbar.show) .mlv{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}body:has(#sov.show) .mlv{display:none!important}
 @media(max-width:560px){.ck .mt:nth-child(odd),.ck .mt:nth-child(even){rotate:0deg}.pk-o{font-size:38px}}
 </style>
+<style id="ap-es">
+/* ===== Apuestas con la estética de la página de Partidos (morado, lima, bloques rectos, sombras duras) ===== */
+html body.apx{--ink:#0c0716;--coal:#170d2c;--panel:#1d1236;--pur:#8b5cf6;--pur2:#6d3fe0;--lime:#c6ff1a;--paper:#f2f2ee;--mut:#b9aee0;--red:#ff3b30;--muted:#b9aee0;--fg:#f2f2ee;--line:#3b2568;
+  --dots:radial-gradient(rgba(255,255,255,.12) 1.2px,transparent 1.4px) 0 0/22px 22px;--stripes:repeating-linear-gradient(-62deg,rgba(255,255,255,.05) 0 2px,transparent 2px 20px);
+  background:var(--coal)!important;background-image:none!important;color:var(--paper)}
+html body.apx:before,html body.apx:after{display:none!important}
+html body.apx .mono{font-family:"Space Mono",monospace!important}
+/* portada tipo marcador */
+html body.apx main>section.top{position:relative;isolation:isolate;overflow:hidden;margin-top:22px;padding:clamp(22px,4vw,40px)!important;background:var(--panel)!important;border-bottom:4px solid var(--lime);color:#fff!important}
+html body.apx main>section.top:before{content:"";position:absolute;inset:0;z-index:-2;background:var(--stripes),var(--dots),linear-gradient(115deg,var(--pur) 0 60%,var(--pur2) 60% 100%)}
+html body.apx main>section.top:after{content:"APUESTAS";position:absolute;right:-1%;bottom:-16%;z-index:-1;font:italic 400 clamp(110px,18vw,250px)/1 "Archivo Black",sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.12);white-space:nowrap;pointer-events:none}
+html body.apx .top .tag{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:var(--red);color:#fff!important;font:700 12px/1 "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;transform:none}
+html body.apx .top .tag .lv{background:#fff}
+html body.apx .top h1{margin:16px 0 12px;font:italic 400 clamp(56px,10vw,120px)/.88 "Archivo Black",sans-serif!important;letter-spacing:-.02em;text-transform:uppercase;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:6px 6px 0 var(--ink)}
+html body.apx .top .sub{color:#ece6ff!important;font-size:16px;max-width:600px}
+html body.apx .top .sub b{background:var(--lime);color:var(--ink)!important;padding:0 5px;font-weight:800}
+html body.apx .ap-q{margin:20px 0 6px}
+html body.apx .ap-q button{border:0;border-radius:0;padding:14px 20px;background:var(--lime);color:var(--ink);font:700 13px "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;box-shadow:6px 6px 0 var(--ink);transform:none}
+html body.apx .ap-q button:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+html body.apx .ap-q span{color:#ece6ff!important;font:700 12px "Space Mono",monospace;letter-spacing:.04em}
+html body.apx .chips{padding:18px 0 2px;gap:8px}
+html body.apx .chip{border:0!important;border-radius:0!important;background:var(--ink)!important;color:var(--paper)!important;font:700 11px "Space Mono",monospace!important;letter-spacing:.1em;text-transform:uppercase;padding:10px 14px!important;box-shadow:none!important;transform:none!important}
+html body.apx .chip.on{background:var(--lime)!important;color:var(--ink)!important}
+html body.apx .chip i{border-radius:0}
+/* tarjetas de partido */
+html body.apx .cards{gap:18px;padding-top:24px}
+html body.apx .mt{position:relative;isolation:isolate;background:var(--panel)!important;color:var(--paper);border:0!important;border-top:6px solid var(--lc)!important;border-radius:0!important;box-shadow:6px 6px 0 var(--ink)!important;rotate:0deg!important;padding:18px 18px 16px}
+html body.apx .mt:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--dots),linear-gradient(180deg,color-mix(in srgb,var(--lc) 22%,transparent),transparent 55%)}
+html body.apx .mt:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)!important}
+html body.apx .mt.live{border-top-color:var(--red)!important}
+html body.apx .mt .ball{opacity:.05;color:#fff}
+html body.apx .mt .lg{color:var(--mut);font:700 11px "Space Mono",monospace;letter-spacing:.12em}
+html body.apx .mt .lg .dot{border-radius:0;width:9px;height:9px}
+html body.apx .mt .st{border-radius:0;background:var(--ink);color:var(--lime);font:700 10px "Space Mono",monospace;letter-spacing:.12em;transform:none}
+html body.apx .mt .st.lv{background:var(--red);color:#fff;border:0}
+html body.apx .mt .tm{padding:6px 0}html body.apx .mt .tm+.tm{border-top:2px solid rgba(255,255,255,.08);padding-top:12px}
+html body.apx .mt .cr{width:42px;height:42px;border:0;box-shadow:4px 4px 0 var(--ink)}
+html body.apx .mt .nm{font:400 clamp(20px,4.6vw,28px)/1 "Archivo Black",sans-serif;font-style:normal;text-transform:uppercase;color:#fff;text-shadow:none}
+html body.apx .mt .sc{font:italic 400 40px/1 "Archivo Black",sans-serif;color:#fff;text-shadow:3px 3px 0 var(--pur)}
+html body.apx .mt .tm.win .nm{background:var(--lime);color:var(--ink);padding:0 6px}
+html body.apx .mt.fin .tm:not(.win){opacity:.4}
+html body.apx .mt .pl{color:var(--mut);font:700 10px "Space Mono",monospace;letter-spacing:.1em}
+html body.apx .mt .pb{height:10px;border:2px solid var(--ink);border-radius:0;background:var(--ink)}
+html body.apx .mt .pb .pbh{background:var(--pur)}html body.apx .mt .pb .pba{background:var(--lime)}
+html body.apx .mt .od{gap:10px}
+html body.apx .mt .ob{border:0;border-radius:0;box-shadow:5px 5px 0 var(--ink);padding:10px 14px 12px;transform:none}
+html body.apx .mt .ob.h{background:var(--stripes),var(--pur)}
+html body.apx .mt .ob.a{background:var(--stripes),var(--lime);color:var(--ink)}
+html body.apx .mt .ob small{font:700 10px "Space Mono",monospace;letter-spacing:.14em}
+html body.apx .mt .ob b{font:italic 400 clamp(28px,6.5vw,38px)/1.05 "Archivo Black",sans-serif;text-shadow:3px 3px 0 rgba(12,7,22,.45)}
+html body.apx .mt .ob.a b{text-shadow:none}
+html body.apx .mt .ob:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+html body.apx .mt .ob.sel{background:#fff!important;color:var(--ink);box-shadow:0 0 0 3px var(--lime),5px 5px 0 var(--ink)!important;transform:none}
+html body.apx .mt .ob.sel b{text-shadow:none}html body.apx .mt .ob.sel::after{background:var(--ink);color:var(--lime);border-radius:0}
+html body.apx .mt .ob:disabled{background:repeating-linear-gradient(-45deg,#2a2040 0 8px,#231936 8px 16px)!important;color:var(--mut);box-shadow:none;filter:none;opacity:1}
+html body.apx .mt .ob:disabled b{text-shadow:none;font-size:22px}
+html body.apx .mt .anb,html body.apx .wb-h{border:0!important;border-radius:0!important;background:var(--ink)!important;color:var(--paper)!important;font:700 11px "Space Mono",monospace!important;letter-spacing:.1em;text-transform:uppercase;padding:11px 12px!important}
+html body.apx .mt .anb:hover,html body.apx .wb-h:hover{background:#000!important;color:var(--lime)!important}
+html body.apx .mt .an{border-radius:0;background:rgba(12,7,22,.6);border:0;color:var(--paper)}
+html body.apx .wb-0{color:var(--mut);font:700 10px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+html body.apx .wb-bar{border-radius:0}html body.apx .wb-bar .h{background:var(--pur)}html body.apx .wb-bar .a{background:var(--lime);color:var(--ink)}
+html body.apx .wb-c{border-radius:0;background:rgba(12,7,22,.6);border:0}
+html body.apx .mkb{border:0;border-radius:0;background:var(--ink);color:var(--lime);font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;box-shadow:none;padding:11px 12px;border-left:4px solid var(--lime)}
+html body.apx .mkb small{color:var(--mut);opacity:1;font:700 10px "Space Mono",monospace}
+html body.apx .mkb:hover{background:#000;box-shadow:none;transform:none}
+/* mis apuestas */
+html body.apx h2#minet{font:400 clamp(30px,5vw,48px)/1 "Archivo Black",sans-serif;font-style:normal;text-transform:uppercase;color:#fff;margin-top:46px}
+html body.apx h2#minet em{border:0;border-radius:0;background:var(--lime);color:var(--ink);font:700 13px "Space Mono",monospace}
+html body.apx .empty{border:2px dashed rgba(255,255,255,.18);border-radius:0;color:var(--mut);font:700 12px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+html body.apx .bt{background:var(--panel);color:var(--paper);border:0;border-left:6px solid var(--pur);border-radius:0;box-shadow:6px 6px 0 var(--ink)}
+html body.apx .bt.pkc{border-left-color:var(--lime);background-image:none}
+html body.apx .bt .lg,html body.apx .bt .bs,html body.apx .bt .bt-n{color:var(--mut)}
+html body.apx .bt .cp{border:0;border-radius:0}html body.apx .bt .co{border:0;border-radius:0;background:var(--lime);color:var(--ink);box-shadow:4px 4px 0 var(--ink);font:700 12px "Space Mono",monospace;text-transform:uppercase}
+html body.apx .pk-r{background:rgba(12,7,22,.6);border:0;border-radius:0;color:var(--paper)}html body.apx .pk-r small{color:var(--mut)}html body.apx .pk-r i{background:#2a2040;color:#fff}
+html body.apx .note{color:var(--mut)}html body.apx .note button{color:var(--lime)}
+/* barra y hoja del boleto */
+html body.apx #sbar{background:var(--lime);color:var(--ink);border:0;border-radius:0;box-shadow:6px 6px 0 var(--ink)}
+html body.apx #sbar small{font-family:"Space Mono",monospace}
+html body.apx #sbar b{font:400 18px "Archivo Black",sans-serif}
+html body.apx #sbar.pk{background:var(--pur);color:#fff;text-shadow:none}
+html body.apx .sh{background:var(--panel);background-image:var(--dots);color:var(--paper);border:0;border-top:6px solid var(--lime);border-radius:0;box-shadow:0 -10px 50px rgba(0,0,0,.6)}
+html body.apx .shh b{font:400 24px "Archivo Black",sans-serif;font-style:italic;text-transform:uppercase}
+html body.apx .sh .xb{border:0;border-radius:0;background:var(--ink);color:#fff}
+html body.apx .apm button{border:0;border-radius:0;background:var(--ink);color:var(--paper);font:700 12px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;box-shadow:none}
+html body.apx .apm button.on{background:var(--lime);color:var(--ink);transform:none;box-shadow:4px 4px 0 var(--pur)}
+html body.apx .md-h,html body.apx .mks .mk-i,html body.apx .mks .mk-n,html body.apx .mks .mk-ld{color:var(--mut)}
+html body.apx .si{background:rgba(12,7,22,.6);border:0;border-left:4px solid var(--pur);border-radius:0;box-shadow:none;color:var(--paper)}
+html body.apx .si-h{color:var(--mut)}html body.apx .so{background:var(--lime);color:var(--ink);border-radius:0}
+html body.apx .si-s input{border:2px solid rgba(255,255,255,.2);border-radius:0;background:var(--ink);color:#fff}
+html body.apx .si-s button{border:0;border-radius:0;background:#2a2040;color:#fff}
+html body.apx .si-w{color:var(--mut)}html body.apx .si-w b{color:var(--lime)}
+html body.apx .pk{border:0;border-radius:0;background:var(--stripes),var(--pur);box-shadow:6px 6px 0 var(--ink)}
+html body.apx .pk-g,html body.apx .pk-pay{border:0;border-radius:0}
+html body.apx .pk-need{border:0;border-radius:0;background:var(--lime)}
+html body.apx .sfoot{background:var(--panel);border-top:2px solid var(--ink)}
+html body.apx .tot{color:var(--mut)}html body.apx .tot b{color:#fff}
+html body.apx .go{border:0;border-radius:0;background:var(--lime);color:var(--ink);box-shadow:6px 6px 0 var(--ink);font:700 15px "Space Mono",monospace;letter-spacing:.12em;font-style:normal}
+html body.apx .go:disabled{background:#2a2040;color:var(--mut);box-shadow:none}
+html body.apx .dis{color:var(--mut)}
+html body.apx .mk-h small{color:var(--mut)}
+html body.apx .mk-c,html body.apx .mk-p{border:0;border-radius:0;background:rgba(12,7,22,.6);color:var(--paper);box-shadow:none}
+html body.apx .mk-c.h{background:color-mix(in srgb,var(--pur) 25%,var(--ink))}html body.apx .mk-c.a{background:color-mix(in srgb,var(--lime) 14%,var(--ink))}
+html body.apx .mk-c small{color:var(--mut)}html body.apx .mk-c em,html body.apx .mk-p em{border-radius:0;background:var(--lime);color:var(--ink)}
+html body.apx .mk-c.sel,html body.apx .mk-p.sel{background:#fff;color:var(--ink)}html body.apx .mk-c.sel em,html body.apx .mk-p.sel em{background:var(--ink);color:var(--lime)}
+html body.apx #toast{border-radius:0;background:var(--lime);color:var(--ink);font:700 12px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;box-shadow:6px 6px 0 var(--ink)}
+html body.apx #accb{border:0!important;border-radius:0!important;background:var(--ink)!important;color:var(--paper)!important;border-left:4px solid var(--lime)!important;font:700 12px "Space Mono",monospace!important;letter-spacing:.04em}html body.apx #accb a{color:var(--lime)!important;text-decoration:none!important;text-transform:uppercase;letter-spacing:.1em}html body.apx #accb *{color:inherit}
+/* fondos de los banners de la portada y sin marcador */
+html body.apx .mt .sc,html body.apx .mt .ball{display:none!important}
+html body.apx .mt[data-comp]{background-color:var(--ink)!important}
+html body.apx .mt[data-comp]:before{background:linear-gradient(180deg,rgba(12,7,22,.35) 0,rgba(12,7,22,.72) 45%,rgba(20,11,40,.96) 72%),var(--bn) center 30%/cover no-repeat}
+html body.apx .mt[data-comp="champions"]{--bn:url("img/bn-champions-sm.webp")}
+html body.apx .mt[data-comp="starnova"]{--bn:url("img/bn-starnova-sm.webp")}
+html body.apx .mt[data-comp="omega"]{--bn:url("img/bn-omega-sm.webp")}
+html body.apx .mt[data-comp="amistoso"]{--bn:url("img/bn-amistoso-sm.webp")}html body.apx .mt[data-comp="mundial"]{--bn:url("img/bn-mundial-sm.webp")}html body.apx .mt[data-comp="liga"]{--bn:url("img/bn-liga-sm.webp")}
+@media(min-width:900px){html body.apx .mt[data-comp="champions"]{--bn:url("img/bn-champions.webp")}html body.apx .mt[data-comp="starnova"]{--bn:url("img/bn-starnova.webp")}html body.apx .mt[data-comp="omega"]{--bn:url("img/bn-omega.webp")}html body.apx .mt[data-comp="amistoso"]{--bn:url("img/bn-amistoso.webp")}html body.apx .mt[data-comp="mundial"]{--bn:url("img/bn-mundial.webp")}html body.apx .mt[data-comp="liga"]{--bn:url("img/bn-liga.webp")}}
+html body.apx .mt[data-comp] .nm{text-shadow:3px 3px 0 var(--ink)}html body.apx .mt[data-comp] .lg{color:#fff}
+/* equipos en una sola línea: Local | Visitante */
+html body.apx .mt .tms{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:10px 0 6px}
+html body.apx .mt .tms .tm{padding:0!important;border:0!important;min-width:0;gap:10px}
+html body.apx .mt .tms .tm+.vsx+.tm{flex-direction:row-reverse;text-align:right}
+html body.apx .mt .tms .nm{font-size:clamp(17px,2.2vw,26px);overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body.apx .mt .vsx{width:4px;height:38px;background:var(--lime);box-shadow:3px 3px 0 var(--ink);transform:skewX(-14deg)}
+@media(max-width:560px){html body.apx .mt .tms{gap:8px}html body.apx .mt .tms .cr{width:34px;height:34px}html body.apx .mt .tms .nm{font-size:16px}}
+html body.apx .an-b{border-radius:0!important;background:var(--lime)!important}html body.apx .an-b i{border-radius:0!important;background:var(--pur)!important}html body.apx .an-l span{border-radius:0}html body.apx .an-f i{border-radius:0}
+@media(max-width:560px){html body.apx .mt .ob b{font-size:28px}}
+</style>
 </head>
-<body class="ac ck">
+<body class="ac apx">
 <header>
 <div class="wrap hd">
 <div class="logo x"><i></i>Magna Arena</div>
@@ -334,11 +460,11 @@ function anal(m,box){var v=m.an;if(!v)return;function el(t,c,x){var e=document.c
  row('Forma reciente',frm(v.form.h),frm(v.form.a),v.parts.forma);
  var fp=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')};
  row('Ranking de equipos',el('span',null,'#'+v.pos.h+' · '+fp(v.points.h)+' pts'),el('span',null,'#'+v.pos.a+' · '+fp(v.points.a)+' pts'),v.parts.ranking);
- row('Nivel',el('span',null,String(v.level.h)),el('span',null,String(v.level.a)),v.parts.nivel);
+
  box.appendChild(el('p','an-n','Las cuotas se calculan con estos datos y la ventaja de jugar de local. Durante el partido cambian con el marcador y el tiempo.'))}
 function team(m,k){return'<div class="tm"><span class="cr">'+IMG(k?m.ai:m.hi,k?m.a:m.h)+'</span><b class="x nm">'+(k?m.a:m.h)+'</b><span class="sc x"></span></div>'}
-MS.forEach(function(m){var a=document.createElement('article');a.className='mt'+(m.live?' live':'');a.dataset.i=m.i;a.style.setProperty('--lc',m.c);
- a.innerHTML='<svg class="ball" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M50 30l17 12-6 20H39l-6-20z" fill="currentColor"/><path d="M50 30V6M67 42l24-8M61 62l14 20M39 62L25 82M33 42L9 34"/></svg><div class="mt-top"><span class="lg mono"><i class="dot"></i>'+m.lg+'</span><span class="st mono"></span></div>'+team(m,0)+team(m,1)+'<div><div class="pl mono"><span class="p0"></span><span>Probabilidad</span><span class="p1"></span></div><div class="pb"><i class="pbh"></i><i class="pba"></i></div></div><div class="od"><button class="ob h" data-s="0"><small>Local</small><b>—</b><span class="tr"></span></button><button class="ob a" data-s="1"><small>Visitante</small><b>—</b><span class="tr"></span></button></div><button class="mkb" type="button">🎯 Marcador, goleador y MVP <small>para tu parley</small></button><button class="anb" type="button" aria-expanded="false">📊 Por qué estas cuotas</button><div class="an" hidden></div><div class="wb"></div>';
+MS.forEach(function(m){var a=document.createElement('article');a.className='mt'+(m.live?' live':'');a.dataset.i=m.i;var kd=/champions/i.test(m.lg)?'champions':/(star|super)\s*nova/i.test(m.lg)?'starnova':/omega/i.test(m.lg)?'omega':/amistos/i.test(m.lg)?'amistoso':/mundial/i.test(m.lg)?'mundial':(MAGNA.by(MAGNA.S.matches,m.id)||{}).type==='league'?'liga':'';if(kd)a.dataset.comp=kd;a.style.setProperty('--lc',m.c);
+ a.innerHTML='<svg class="ball" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M50 30l17 12-6 20H39l-6-20z" fill="currentColor"/><path d="M50 30V6M67 42l24-8M61 62l14 20M39 62L25 82M33 42L9 34"/></svg><div class="mt-top"><span class="lg mono"><i class="dot"></i>'+m.lg+'</span><span class="st mono"></span></div><div class="tms">'+team(m,0)+'<i class="vsx" aria-hidden="true"></i>'+team(m,1)+'</div><div><div class="pl mono"><span class="p0"></span><span>Probabilidad</span><span class="p1"></span></div><div class="pb"><i class="pbh"></i><i class="pba"></i></div></div><div class="od"><button class="ob h" data-s="0"><small>Local</small><b>—</b><span class="tr"></span></button><button class="ob a" data-s="1"><small>Visitante</small><b>—</b><span class="tr"></span></button></div><button class="mkb" type="button">🎯 Marcador, goleador y MVP <small>para tu parley</small></button><button class="anb" type="button" aria-expanded="false">📊 Por qué estas cuotas</button><div class="an" hidden></div><div class="wb"></div>';
  $('.mkb',a).addEventListener('click',function(){mkOpen(m)});
  var ab=$('.anb',a),ap=$('.an',a);ab.addEventListener('click',function(){var o=ap.hidden;if(o&&!ap.childNodes.length)anal(m,ap);ap.hidden=!o;ab.setAttribute('aria-expanded',o);ab.textContent=o?'Ocultar análisis':'📊 Por qué estas cuotas'});
  $('#cards').appendChild(a);cards.push(a)});

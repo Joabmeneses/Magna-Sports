@@ -4,7 +4,7 @@
 window.MagnaPoster = (function () {
   var W = 1080, H = 1350, INK = '#0c0716', ASH = '#2b1852', CON = '#8b5cf6', LIME = '#c6ff1a', PAPER = '#f2f2ee', MUT = '#b9aee0', RED = '#ff3b30', PP = '#cdb8ff', PL = '#e9ffad';
   var FB = '"Archivo Black", Archivo, "Arial Black", sans-serif', FM = '"Space Mono", "Courier New", monospace';
-  var BG = { champions: 'img/bn-champions.webp', starnova: 'img/bn-starnova.webp', omega: 'img/bn-omega.webp', amistoso: 'img/bn-amistoso.webp' };
+  var BG = { champions: 'img/bn-champions.webp', starnova: 'img/bn-starnova.webp', omega: 'img/bn-omega.webp', amistoso: 'img/bn-amistoso.webp', mundial: 'img/bn-mundial.webp', liga: 'img/bn-liga.webp' };
   var NOISE = null;
 
   function load(u) { return new Promise(function (ok) { if (!u) return ok(null); var i = new Image(); if (/^https?:/.test(u) && u.indexOf(location.origin) !== 0) i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }); }

@@ -14,7 +14,7 @@ window.HUB = (function () {
     return dd > 0 ? 'en ' + dd + ' d ' + (h % 24) + ' h' : h > 0 ? 'en ' + h + ' h ' + (m % 60) + ' min' : 'en ' + Math.max(1, m) + ' min'; }
   function ago(at) { var d = Date.now() - when(at); if (isNaN(d)) return ''; var m = Math.floor(d / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24); return d < 0 ? '' : dd > 0 ? 'hace ' + dd + ' d' : h > 0 ? 'hace ' + h + ' h' : 'hace ' + Math.max(1, m) + ' min'; }
   function fmt(n) { return Number(n || 0).toLocaleString('es-CO'); }
-  function tick() { document.querySelectorAll('[data-at]').forEach(function (x) { x.textContent = (x.dataset.pre || '') + left(x.dataset.at); }); }
+  function tick() { document.querySelectorAll('[data-at]:not(.nw-cd)').forEach(function (x) { x.textContent = (x.dataset.pre || '') + left(x.dataset.at); }); }
   setInterval(tick, 30000);
   var first = true;
   function countUp(b, v, txt) { if (RM || !first || typeof v !== 'number') { b.textContent = txt || String(v); return; } var t0 = performance.now(); (function st(t) { var k = Math.min(1, (t - t0) / 900), n = Math.round(v * (1 - Math.pow(1 - k, 3))); b.textContent = txt && k === 1 ? txt : fmt(n); if (k < 1) requestAnimationFrame(st); })(t0); }

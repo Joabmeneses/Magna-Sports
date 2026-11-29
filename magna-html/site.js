@@ -10,7 +10,8 @@ var M = (function () {
     else { var im = document.createElement('img'); im.alt = ''; im.src = u; im.onerror = function () { im.remove(); c.textContent = name.slice(0, 2).toUpperCase(); }; c.appendChild(im); }
     return c;
   }
-  function fdt(s) { return s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleString('es', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Sin fecha'; }
+  var FDT = null; try { FDT = new Intl.DateTimeFormat('es', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+  function fdt(s) { if (!s) return 'Sin fecha'; var d = new Date(s.replace(' ', 'T') + 'Z'); return FDT ? FDT.format(d) : d.toLocaleString('es'); }
   function modal(build) {
     var ov = h('div', 'ov'), b = h('div', 'md'); function close() { ov.remove(); document.removeEventListener('keydown', k); } function k(e) { if (e.key === 'Escape') close(); }
     ov.onclick = function (e) { if (e.target === ov) close(); }; document.addEventListener('keydown', k);

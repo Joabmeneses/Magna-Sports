@@ -160,7 +160,8 @@ a.mpn[class*="pl-"]:hover{filter:brightness(1.15);transform:translateY(-1px)}
 
 body:not(.adm-body) .tav[data-pid]{cursor:pointer}
 /* fuera de pantalla: animaciones en pausa (cos.js) */
-.cos-off,.cos-off *,.cos-off:before,.cos-off:after,.cos-off *:before,.cos-off *:after{animation-play-state:paused!important}
+/* fuera de pantalla o fuera del presupuesto: sin animación (no solo en pausa), así el navegador suelta sus capas gráficas */
+.cos-off,.cos-off *,.cos-off:before,.cos-off:after,.cos-off *:before,.cos-off *:after{animation-name:none!important}
 @media(prefers-reduced-motion:reduce){.mpn-t,.mpn-n,.mpn[class*="pl-"],.mpn[class*="pl-"]:before,.mpn[class*="pl-"]:after,[class*="fr-"],[class*="fr-"]:before,[class*="fr-"]:after{animation:none!important}}
 
 /* ===================== MÍTICOS: lo más caro de la tienda ===================== */
@@ -627,7 +628,7 @@ body:not(.adm-body) .tav[data-pid]{cursor:pointer}
 .fr-blackmatter.frm[data-lv="3"]{box-shadow:0 0 .5em rgba(255,30,30,.45)}
 .fr-blackmatter.fxs:before{display:none!important}.fr-blackmatter.fxs:after{animation:frSpin 20s linear infinite!important}
 /* pausa fuera de pantalla: gana sobre reglas de marcos con !important */
-.cos-off:not(#zq),.cos-off:not(#zq):before,.cos-off:not(#zq):after,.cos-off:not(#zq) *,.cos-off:not(#zq) *:before,.cos-off:not(#zq) *:after{animation-play-state:paused!important}
+.cos-off:not(#zq),.cos-off:not(#zq):before,.cos-off:not(#zq):after,.cos-off:not(#zq) *,.cos-off:not(#zq) *:before,.cos-off:not(#zq) *:after{animation-name:none!important}
 /* ===================== GARRA SANGRIENTA (3 niveles) =====================
    La mano está DETRÁS del avatar (el avatar descansa en la palma): asoman los dedos, el pulgar y la muñeca.
    Los dedos se doblan solos (animación dentro del SVG). */
@@ -920,8 +921,8 @@ body:not(.adm-body) .tav[data-pid]{cursor:pointer}
    los colores y pasa la luz del escáner. Se lee en fondo claro y oscuro. La fuente se carga sola (cos.js). */
 .c-punk .mpn-n{font-family:"Rubik Dirt","Arial Black",Impact,sans-serif;font-weight:400;font-style:normal;letter-spacing:.02em;padding:0 .12em;color:#fbf8f0;-webkit-text-stroke:.03em #0d0d10;paint-order:stroke fill;text-shadow:.06em .04em 0 rgba(255,42,85,.85),-.05em -.02em 0 rgba(34,224,255,.8);animation:pkGlitch 3s steps(1) infinite}
 .mpn.c-punk:not([class*="pl-"]){position:relative;overflow:hidden}
-.mpn.c-punk:not([class*="pl-"]):after{content:"";position:absolute;top:0;bottom:0;left:0;width:.35em;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(198,255,26,.75),rgba(255,255,255,.9),rgba(198,255,26,.75),transparent);mix-blend-mode:screen;opacity:0;animation:pkScan 3s linear infinite}
-@keyframes pkScan{0%,60%{left:-.5em;opacity:0}62%,88%{opacity:1}90%,100%{left:100%;opacity:0}}
+.mpn.c-punk:not([class*="pl-"]):after{content:"";position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none;background:linear-gradient(90deg,transparent 0 45%,rgba(198,255,26,.55) 48%,rgba(255,255,255,.75) 50%,rgba(198,255,26,.55) 52%,transparent 55% 100%);opacity:0;transform:translateX(-55%);animation:pkScan 3s linear infinite}
+@keyframes pkScan{0%,60%{transform:translateX(-55%);opacity:0}62%,88%{opacity:1}90%,100%{transform:translateX(55%);opacity:0}}
 @keyframes pkGlitch{0%,62%,100%{transform:none;text-shadow:.06em .04em 0 rgba(255,42,85,.85),-.05em -.02em 0 rgba(34,224,255,.8)}
   64%{transform:translateX(.04em) skewX(-6deg);text-shadow:.16em .02em 0 rgba(255,42,85,.9),-.14em -.03em 0 rgba(34,224,255,.85)}
   67%{transform:translateX(-.05em);text-shadow:-.12em .05em 0 rgba(255,42,85,.9),.12em -.04em 0 rgba(34,224,255,.85)}
@@ -933,7 +934,7 @@ body:not(.adm-body) .tav[data-pid]{cursor:pointer}
    tinte de oro fundido y filo dorado; cada 4 s un destello de oro recorre el nombre. Si el nombre no lleva placa,
    le suben brasas por encima. La fuente se carga sola (cos.js). */
 .c-dragoneterno .mpn-n{font-family:"Cinzel Decorative","Cinzel",Georgia,serif;font-weight:900;font-style:normal;font-size:.85em;line-height:1.25;letter-spacing:0;padding:0 .06em;color:transparent;background:linear-gradient(100deg,transparent 0 42%,rgba(255,250,220,.95) 48%,#fff 50%,rgba(255,250,220,.95) 52%,transparent 58% 100%) 130% 0/300% 100% no-repeat,url("fx/placa-ouro-lava.webp") 0 0/2.6em 2.6em repeat,linear-gradient(180deg,rgba(255,214,90,.62) 15%,rgba(255,120,30,.45) 55%,rgba(150,30,0,.25) 85%),url("fx/placa-ouro-escamas.webp") center/2.2em 2.2em repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.025em #ffd25a;paint-order:stroke fill;filter:drop-shadow(0 0 .1em rgba(255,120,20,.85)) drop-shadow(0 .06em 0 #2a0800);animation:deName 4s linear infinite}
-@keyframes deName{0%{background-position:130% 0,0 0,0 0,center}55%{background-position:130% 0,0 -1.3em,0 0,center}80%{background-position:-30% 0,0 -1.9em,0 0,center}100%{background-position:-30% 0,0 -2.6em,0 0,center}}
+@keyframes deName{0%,55%{background-position:130% 0,0 0,0 0,center}80%,100%{background-position:-30% 0,0 0,0 0,center}}
 .mpn.c-dragoneterno:not([class*="pl-"]){position:relative;isolation:isolate}
 .mpn.c-dragoneterno:not([class*="pl-"]):after{content:"";position:absolute;left:0;right:0;bottom:50%;height:1.1em;pointer-events:none;background:radial-gradient(circle,#fff3c4 0 .03em,#ff8a1f .06em,transparent .09em) .2em 100%/1.5em 1.1em repeat-x,radial-gradient(circle,#ffd25a 0 .025em,#ff4d00 .05em,transparent .08em) .9em 100%/2.1em 1.1em repeat-x;opacity:0;animation:mtEmber 2.6s linear infinite}
 @keyframes mtEmber{0%{opacity:0;transform:translateY(.5em)}20%{opacity:1}100%{opacity:0;transform:translateY(-.4em)}}
@@ -943,3 +944,6 @@ body:not(.adm-body) .tav[data-pid]{cursor:pointer}
 .c-dragoneterno .mpn-n>i{font-style:normal;display:inline-block;white-space:pre;color:transparent;background:linear-gradient(100deg,transparent 0 42%,rgba(255,250,220,.95) 48%,#fff 50%,rgba(255,250,220,.95) 52%,transparent 58% 100%) 130% 0/300% 100% no-repeat,url("fx/placa-ouro-lava.webp") 0 0/2.6em 2.6em repeat,linear-gradient(180deg,rgba(255,214,90,.62) 15%,rgba(255,120,30,.45) 55%,rgba(150,30,0,.25) 85%),url("fx/placa-ouro-escamas.webp") center/2.2em 2.2em repeat;-webkit-background-clip:text;background-clip:text;transform-origin:50% 80%;animation:deName 4s linear infinite,deWave 4s ease-in-out infinite;animation-delay:calc(var(--i,0) * .07s)}
 @keyframes deWave{0%,58%,76%,100%{transform:none;-webkit-text-stroke-color:#ffd25a}66%{transform:translateY(-.14em) scale(1.16) rotate(-4deg);-webkit-text-stroke-color:#fff6d8}71%{transform:translateY(.02em) scale(.97);-webkit-text-stroke-color:#ffb020}}
 @media(prefers-reduced-motion:reduce){.c-dragoneterno .mpn-n,.c-dragoneterno .mpn-n>i,.mpn.c-dragoneterno:after{animation:none}}
+
+/* placas en tarjetas y listas: menos partículas y sin sombra por partícula (cada una era una capa gráfica) */
+.pbn-lite .pbp{filter:none!important}

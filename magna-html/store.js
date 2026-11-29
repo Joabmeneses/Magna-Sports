@@ -134,20 +134,20 @@ var MAGNA = (function () {
   var TCOL = ['#ff9d00', '#8b5cf6', '#4ade80', '#f472b6', '#a3e635', '#22d3ee', '#c9c7a6', '#2ee59d', '#fb7185', '#60a5fa'];
   function teamColor(tid) { var i = S.teams.map(function (t) { return t.id; }).indexOf(tid); return TCOL[(i < 0 ? 0 : i) % TCOL.length]; }
   // ---------- previa de un partido: lo que pesa en las cuotas de las apuestas ----------
-  // Nivel (resultados contra rivales fuertes o débiles), forma reciente (últimos 5), cara a cara (incluye el historial) y puntos de ranking.
+  // Forma reciente (últimos 5), cara a cara (incluye el historial), puntos de ranking y ventaja de local. (El nivel de equipo ya no se usa.)
   function matchPreview(m) {
-    var H = m.home, A = m.away, TL = teamLevels(), PT = teamPoints();
+    var H = m.home, A = m.away, PT = teamPoints();
     var played = histMatches().concat(S.matches.filter(function (x) { return x.status === 'finished' && x.hs != null && x.as != null && x.hs !== x.as && x.id !== m.id; })).sort(byTime).reverse();
     function won(x, t) { return x.home === t ? x.hs > x.as : x.as > x.hs; }
     function form(t) { var l = played.filter(function (x) { return x.home === t || x.away === t; }).slice(0, 5); return { s: l.map(function (x) { return won(x, t) ? 'V' : 'D'; }).join(''), w: l.length ? l.filter(function (x) { return won(x, t); }).length / l.length : 0.5, n: l.length }; }
     var fh = form(H), fa = form(A), meet = played.filter(function (x) { return (x.home === H && x.away === A) || (x.home === A && x.away === H); }), wh = meet.filter(function (x) { return won(x, H); }).length, wa = meet.length - wh;
-    var eh = TL.get(H), ea = TL.get(A), ph = (PT[H] || {}).pts || 0, pa = (PT[A] || {}).pts || 0;
-    var rk = S.teams.map(function (t) { return { id: t.id, p: (PT[t.id] || {}).pts || 0, l: TL.get(t.id) }; }).sort(function (a, b) { return b.p - a.p || b.l - a.l; }).map(function (x) { return x.id; });
-    var parts = { casa: 0.15, nivel: (eh - ea) * 0.004, forma: (fh.w - fa.w) * 0.9, h2h: meet.length ? (wh - wa) / (meet.length + 2) * 1.2 : 0, ranking: (ph - pa) / Math.max(ph + pa, 50000) * 0.8 };
-    var L = Math.max(-2.4, Math.min(2.4, parts.casa + parts.nivel + parts.forma + parts.h2h + parts.ranking));
+    var ph = (PT[H] || {}).pts || 0, pa = (PT[A] || {}).pts || 0;
+    var rk = S.teams.map(function (t) { return { id: t.id, p: (PT[t.id] || {}).pts || 0 }; }).sort(function (a, b) { return b.p - a.p; }).map(function (x) { return x.id; });
+    var parts = { casa: 0.15, forma: (fh.w - fa.w) * 0.9, h2h: meet.length ? (wh - wa) / (meet.length + 2) * 1.2 : 0, ranking: (ph - pa) / Math.max(ph + pa, 50000) * 0.8 };
+    var L = Math.max(-2.4, Math.min(2.4, parts.casa + parts.forma + parts.h2h + parts.ranking));
     return { sd: Math.round(L / 2 * 1000) / 1000, p: 1 / (1 + Math.exp(-L)), parts: parts,
       h2h: { n: meet.length, h: wh, a: wa, last: meet.slice(0, 5).map(function (x) { return { at: x.at, h: x.home === H ? x.hs : x.as, a: x.home === H ? x.as : x.hs, hist: !!x.hist }; }) },
-      form: { h: fh, a: fa }, level: { h: Math.round(eh), a: Math.round(ea) }, points: { h: ph, a: pa }, pos: { h: rk.indexOf(H) + 1, a: rk.indexOf(A) + 1, of: rk.length } };
+      form: { h: fh, a: fa }, points: { h: ph, a: pa }, pos: { h: rk.indexOf(H) + 1, a: rk.indexOf(A) + 1, of: rk.length } };
   }
   // ---------- puntos del ranking de equipos ----------
   // Liga 15.000 · Champions 35.000 · Mundial 50.000 · otro torneo 25.000 (por victoria) · amistoso 5.000 (gane o pierda).
