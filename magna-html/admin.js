@@ -9,7 +9,7 @@
       if (tab === 'vivo' && LIVE != null) { var lm = MAGNA.by(S().matches, LIVE); if (lm) pre = MAGNA.teamName(lm.home) + ' vs ' + MAGNA.teamName(lm.away) + ': '; }
       alog(sec, pre + m); } catch (e) {} }
   function toast(m, bad) { if (!bad) toastLog(m); var box = document.getElementById('toasts'), t = h('div', 'ts' + (bad ? ' bad' : ''), m); while (box.children.length >= 2) box.firstChild.remove(); box.appendChild(t); setTimeout(function () { t.remove(); }, bad ? 4200 : 2600); }
-  function commit(msg) { if (!MAGNA.save()) toast('No se pudo guardar en este navegador (¿modo privado?).', true); else if (msg) toast(msg); render(); banner(); if (window.ADMIN_EXCL) ADMIN_EXCL(); }
+  function commit(msg) { if (!MAGNA.save()) toast('No se pudo guardar en este navegador (¿modo privado?).', true); else if (msg) toast(msg); render(); banner(); if (window.ADMIN_EXCL) ADMIN_EXCL(); try { document.dispatchEvent(new Event('adm:commit')); } catch (e) {} }
   function nk(s) { return String(s).normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase(); }
   function okName(s, min, max) { var t = String(s || '').normalize('NFKC').trim().replace(/\s+/g, ' '); return t.length >= min && t.length <= max && !/[<>\u0000-\u0008]/.test(t) ? t : null; }
   function table(cols, rows) { var w = h('div', 'pn tw'), tb = h('table'), th = h('tr'); cols.forEach(function (c) { th.appendChild(h('th', null, c)); }); tb.appendChild(th);
@@ -337,7 +337,7 @@
         if (warn.length) confirmBox('¿Cambiar el rol de ' + p.name + '?', warn.join(' '), 'Cambiar rol', apply); else apply(); }; w.appendChild(b); });
     return w; }
   var PQ = '', PSORT = 'media', PFLAG = '';
-  var PICO = { copy: '<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" fill="none" stroke="currentColor" stroke-width="2"/>',
+  var PICO = { tv: '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" fill="none" stroke="currentColor" stroke-width="2"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
     gift: '<rect x="3" y="9" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 .5 6-1.5S14 5 12 9z" fill="none" stroke="currentColor" stroke-width="2"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
@@ -527,6 +527,7 @@
       else {
         if (m.status !== 'finished' || m.live) { var lv = ibtn('play', m.status === 'live' ? 'Consola en vivo' : m.status === 'scheduled' ? 'Narrar en vivo' : 'Minuto a minuto', function () { LIVE = m.id; go('vivo'); }, 'go' + (m.status === 'live' ? ' hot' : '')); ft.appendChild(lv); }
         ft.appendChild(ibtn('score', 'Resultado', function () { resultDlg(m); }));
+        ft.appendChild(ibtn('tv', m.stream ? (m.status === 'finished' ? 'Repetición' : 'Transmisión ✓') : 'Transmisión', function () { streamDlg(m); }, m.stream ? 'go' : ''));
         ft.appendChild(ibtn('cal', m.at ? 'Fecha' : 'Poner fecha', function () { matchDlg(m); }, m.at ? '' : 'warn'));
         ft.appendChild(ibtn('sets', 'Sets' + (m.sets && m.sets.length ? ' · ' + m.sets.length : ''), function () { setsDlg(m); }));
         if (m.status === 'finished') ft.appendChild(ibtn('img', 'Imagen', function () { shareDlg(m); }));
@@ -594,6 +595,26 @@
       b.appendChild(f);
     });
   }
+  // enlace de transmisión (YouTube, Twitch o Kick) de un partido
+  function streamDlg(m) {
+    dialog('📺 Transmisión: ' + MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away), function (b, close) {
+      b.appendChild(h('p', 'sub', m.status === 'finished' ? 'Pega el enlace de la repetición (o del directo ya terminado). Se verá en la ficha del partido y en Transmisiones.' : 'Pega el enlace de YouTube, Twitch o Kick. Cuando el partido esté en vivo, el reproductor sale debajo del marcador en Partidos.'));
+      var l = h('label', 'f', 'Enlace'), i = h('input', 'in'); i.placeholder = 'https://youtube.com/live/…  ·  twitch.tv/tucanal  ·  kick.com/tucanal'; i.value = m.stream || ''; l.appendChild(i); b.appendChild(l);
+      var pv = h('div'); pv.style.marginTop = '10px'; b.appendChild(pv); var err = h('p', 'err'); b.appendChild(err);
+      function prev() { pv.innerHTML = ''; var s = window.MSTREAM && MSTREAM.parse(i.value); if (!i.value.trim()) return; if (!s) { pv.appendChild(h('p', 'hint', '⚠️ No reconozco el enlace. Usa uno de YouTube, Twitch o Kick.')); return; } pv.appendChild(h('p', 'hint', '✓ ' + s.n + ' · así se verá:')); pv.appendChild(MSTREAM.player(i.value)); }
+      var tm = null; i.oninput = function () { clearTimeout(tm); tm = setTimeout(prev, 500); }; prev();
+      var ou = location.href.replace(/admin\.html.*$/, 'overlay.html?m=' + m.id), ob = h('div', 'box'); ob.style.cssText = 'margin-top:34px;padding:12px;border-left:4px solid #c6ff1a';
+      ob.appendChild(h('b', null, '🎬 Marcador para OBS / Streamlabs')); ob.appendChild(h('p', 'hint', 'Agrega una «Fuente de navegador» de 1920×1080 con este enlace. Se actualiza solo con lo que cargues en la consola en vivo.'));
+      var oi = h('input', 'in'); oi.readOnly = true; oi.value = ou; ob.appendChild(oi); var orow = h('div', 'bar2'); orow.appendChild(btn('Copiar enlace', function () { oi.select(); try { navigator.clipboard.writeText(ou); toast('Enlace copiado'); } catch (e) { document.execCommand('copy'); } }, 'o'));
+      var ol = h('a', 'lk', 'Ver marcador ↗'); ol.href = ou; ol.target = '_blank'; orow.appendChild(ol); ob.appendChild(orow); b.appendChild(ob);
+      var ann = h('label', 'f'); ann.style.cssText = 'display:flex;gap:8px;align-items:center;margin-top:16px'; var cb = h('input'); cb.type = 'checkbox'; cb.checked = !m.stream && m.status !== 'finished'; ann.appendChild(cb); ann.appendChild(document.createTextNode('Avisar en Noticias que hay transmisión')); b.appendChild(ann);
+      var r = h('div', 'row'); r.appendChild(btn('Cancelar', close));
+      if (m.stream) r.appendChild(btn('Quitar enlace', function () { delete m.stream; close(); commit('Transmisión quitada'); }, 'd'));
+      r.appendChild(btn('Guardar', function () { var v = i.value.trim(); if (!v) { err.textContent = 'Pega un enlace.'; return; } if (!(window.MSTREAM && MSTREAM.ok(v))) { err.textContent = 'Ese enlace no es de YouTube, Twitch o Kick.'; return; }
+        m.stream = /^https?:/i.test(v) ? v : 'https://' + v; if (cb.checked) MAGNA.addNews('announcement', '📺 ' + (m.status === 'live' ? 'En vivo ahora: ' : m.status === 'finished' ? 'Ya está la repetición de ' : 'Se transmite: ') + MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away) + '. Míralo en Magna Arena.');
+        close(); commit('Transmisión guardada'); }, 'o')); b.appendChild(r); i.focus();
+    });
+  }
   function resultDlg(m) {
     ask('Resultado: ' + MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away), [{ k: 'h', label: MAGNA.teamName(m.home), type: 'number', value: m.hs == null ? '' : m.hs, min: 0, max: 99 }, { k: 'a', label: MAGNA.teamName(m.away), type: 'number', value: m.as == null ? '' : m.as, min: 0, max: 99 }], function (v) {
       var x = Number(v.h), y = Number(v.a); if (v.h === '' || v.a === '' || !Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x > 99 || y > 99) return 'El marcador debe ser un entero entre 0 y 99.'; if (x === y) return 'No existen los empates: un equipo debe ganar.';
@@ -621,6 +642,7 @@
   // ---------- iconos ----------
   var IC = {
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
     live: '<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7"/>',
     league: '<path d="M4 6h16M4 12h16M4 18h10"/>',
     cup: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>',
@@ -702,10 +724,11 @@
   var TABS = [
     { id: 'resumen', g: 'Inicio', l: 'Resumen', i: 'home', c: '#ff7a2f', f: homeV, d: 'Todo tu sitio de un vistazo: lo que está en vivo, lo próximo y accesos a cada página.' },
     { id: 'vivo', g: 'Inicio', l: 'En vivo', i: 'live', c: '#ff4d6d', f: liveV, d: 'Narra el partido: goles, modos, cambios, notas y celebraciones. Atajos: Q gol local · P gol visitante · S cambio · Z deshacer.', p: 'index.html', ct: function () { return liveMatches().length; } },
+    { id: 'stream', g: 'Inicio', l: 'Consola de streaming', i: 'tv', c: '#c6ff1a', f: streamV, d: 'Maneja la transmisión de OBS: escenas, transiciones, casters, mensajes, draft y pausa técnica, con vista previa de lo que ve el público.', p: 'overlay.html' },
     { id: 'partidos', g: 'Competición', l: 'Partidos', i: 'cal', c: '#32d583', f: matchesV, d: 'Programa partidos, cambia fechas y registra resultados.', p: 'calendario.html', ct: function () { var p = pendingReqs().length; return p || S().matches.filter(function (m) { return m.status === 'scheduled'; }).length; }, dim: function () { return !pendingReqs().length; } },
     { id: 'ligas', g: 'Competición', l: 'Ligas', i: 'league', c: '#4cc3ff', f: function (b) { compV(b, 'leagues'); }, d: 'Crea ligas, inscribe equipos y sigue la clasificación.', p: 'ligas.html' },
     { id: 'torneos', g: 'Competición', l: 'Torneos y Mundial', i: 'cup', c: '#ffc53d', f: function (b) { compV(b, 'tournaments'); }, d: 'Eliminatorias, Champions, todos contra todos o formato Mundial con fase de grupos.', p: 'mundial.html' },
-    { id: 'balon', g: 'Competición', l: 'Balón de Oro', i: 'ball', c: '#ffd23f', f: balonV, d: 'Registra los ganadores de cada edición o abre una votación para que la comunidad elija al mejor jugador.', p: 'balon.html', ct: function () { return S().ballonVote ? 1 : 0; } },
+    { id: 'balon', g: 'Competición', l: 'Balón de Oro', i: 'ball', c: '#ffd23f', f: balonV, d: 'Registra los ganadores de cada edición o abre el apoyo de la afición a los nominados (tú eliges al ganador).', p: 'balon.html', ct: function () { return S().ballonVote ? 1 : 0; } },
     { id: 'historial', g: 'Competición', l: 'Historial', i: 'league', c: '#9b8cff', f: histV, d: 'Torneos anteriores al sitio: marcadores y campeones. Ajustan el nivel de los equipos y los títulos de los jugadores.', p: 'competiciones.html' },
     { id: 'equipos', g: 'Comunidad', l: 'Equipos', i: 'shield', c: '#b07cff', f: teamsV, d: 'Equipos, escudos, plantillas y trofeos.', p: 'equipos.html' },
     { id: 'jugadores', g: 'Comunidad', l: 'Jugadores y roles', i: 'user', c: '#4cc3ff', f: playersV, d: 'Personas de la comunidad y su rol: Jugador, Coach y jugador o Solo coach. Al registrar a alguien se crea su cuenta con un código fijo de 6 dígitos.', p: 'mercado.html' },
@@ -722,10 +745,10 @@
   function go(t) { if (t === 'datos') t = 'respaldo'; if (t === 'registro' && tab !== 'registro') RLOG = null; if (!TABS.some(function (x) { return x.id === t; })) t = 'resumen'; tab = t; document.body.classList.remove('nv-open'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   window.ADMIN_GO = go;
   // ---------- secciones que se cargan al abrirlas (admin-<módulo>.js): el panel abre más rápido ----------
-  var MODDEF = {}, MODS = {}, MODV = '2611141600', MODOF = { vivo: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
+  var MODDEF = {}, MODS = {}, MODV = '2611281605', MODOF = { vivo: 'live', stream: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
   window.ADMIN_MOD = function (n, f) { MODDEF[n] = f; };
   var $ = {}; Object.defineProperties($, { ACCS: { get: function () { return ACCS; }, set: function (v) { ACCS = v; } }, BKK: { get: function () { return BKK; }, set: function (v) { BKK = v; } }, EVC: { get: function () { return EVC; }, set: function (v) { EVC = v; } }, EVK: { get: function () { return EVK; }, set: function (v) { EVK = v; } }, INV: { get: function () { return INV; }, set: function (v) { INV = v; } }, LIVE: { get: function () { return LIVE; }, set: function (v) { LIVE = v; } }, MF: { get: function () { return MF; }, set: function (v) { MF = v; } }, NEXT: { get: function () { return NEXT; }, set: function (v) { NEXT = v; } }, ST: { get: function () { return ST; }, set: function (v) { ST = v; } }, TF: { get: function () { return TF; }, set: function (v) { TF = v; } }, TICK: { get: function () { return TICK; }, set: function (v) { TICK = v; } }, UNDO: { get: function () { return UNDO; }, set: function (v) { UNDO = v; } }, exBusy: { get: function () { return exBusy; }, set: function (v) { exBusy = v; } }, tab: { get: function () { return tab; }, set: function (v) { tab = v; } } });
-  function modApi() { return { $: $, S: S, ibtn: ibtn, ppSum: ppSum, ppChips: ppChips, ppSearch: ppSearch, stack: stack, ask: ask, banner: banner, btn: btn, by: by, closesDlg: closesDlg, commit: commit, compName: compName, confirmBox: confirmBox, dialog: dialog, evRpc: evRpc, fdate: fdate, go: go, h: h, loadAccs: loadAccs, nk: nk, okName: okName, render: render, rr: rr, setsDlg: setsDlg, shareDlg: shareDlg, showCode: showCode, table: table, toLocal: toLocal, toUtc: toUtc, toast: toast }; }
+  function modApi() { return { $: $, S: S, ibtn: ibtn, ppSum: ppSum, ppChips: ppChips, ppSearch: ppSearch, stack: stack, ask: ask, banner: banner, btn: btn, by: by, closesDlg: closesDlg, commit: commit, compName: compName, confirmBox: confirmBox, dialog: dialog, evRpc: evRpc, fdate: fdate, go: go, h: h, loadAccs: loadAccs, nk: nk, okName: okName, render: render, rr: rr, setsDlg: setsDlg, shareDlg: shareDlg, showCode: showCode, table: table, resultDlg: resultDlg, matchDlg: matchDlg, streamDlg: streamDlg, toLocal: toLocal, toUtc: toUtc, toast: toast }; }
   function modLoad(n) { if (MODS[n]) return MODS[n];
     MODS[n] = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'admin-' + n + '.js?v=' + MODV; sc.async = true;
       sc.onload = function () { if (!MODDEF[n]) { delete MODS[n]; return ko(new Error('módulo vacío')); } try { ok(MODDEF[n](modApi())); } catch (e) { delete MODS[n]; ko(e); } };
@@ -738,6 +761,7 @@
       if (!isView) return toast('No se pudo cargar: ' + e.message, true); b.innerHTML = ''; var x = h('div', 'mod-ld err'); x.appendChild(h('b', null, 'No se pudo abrir esta sección')); x.appendChild(h('p', 'hint', 'Revisa tu conexión e inténtalo de nuevo.')); x.appendChild(btn('Reintentar', function () { render(); }, 'o')); b.appendChild(x); }); }
   function modPrefetch(n) { if (n && !MODS[n]) modLoad(n).then(function (m) { MODS[n].done = m; }, function () {}); }
   function liveV() { modRun('live', 'liveV', arguments); }
+  function streamV() { modRun('live', 'streamV', arguments); }
   function compV() { modRun('comp', 'compV', arguments); }
   function balonV() { modRun('balon', 'balonV', arguments); }
   function histV() { modRun('hist', 'histV', arguments); }

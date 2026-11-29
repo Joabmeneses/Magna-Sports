@@ -761,6 +761,8 @@ html body.es .others .mc[data-comp] .mc-top{background-size:cover!important;back
 html body.es .others .mc[data-comp="champions"] .mc-top{background:linear-gradient(rgba(20,10,70,.45),rgba(20,10,70,.65)),url("img/bn-champions-sm.webp") center/cover!important}
 html body.es .others .mc[data-comp="starnova"] .mc-top{background:linear-gradient(rgba(40,15,90,.4),rgba(40,15,90,.6)),url("img/bn-starnova-sm.webp") center/cover!important}
 html body.es .others .mc[data-comp="omega"] .mc-top{background:linear-gradient(rgba(70,10,0,.35),rgba(60,5,10,.6)),url("img/bn-omega-sm.webp") center/cover!important}
+html body.es .others .mc[data-comp="mundial"] .mc-top{background:linear-gradient(rgba(10,30,100,.3),rgba(10,25,90,.6)),url("img/bn-mundial-sm.webp") center/cover!important}
+html body.es .others .mc[data-comp="liga"] .mc-top{background:linear-gradient(rgba(20,15,90,.3),rgba(20,10,80,.6)),url("img/bn-liga-sm.webp") center/cover!important}
 html body.es .others .mc[data-comp="amistoso"] .mc-top{background:linear-gradient(rgba(10,40,90,.3),rgba(10,40,90,.55)),url("img/bn-amistoso-sm.webp") center/cover!important}
 html body.es .others .mc-top>*{position:relative;z-index:1}
 html body.es .others .mc-st{background:var(--es-lime)!important;color:var(--es-ink)!important;padding:4px 10px!important;transform:rotate(-2deg)!important;box-shadow:3px 3px 0 var(--es-ink);font-size:12px!important}
@@ -800,3 +802,69 @@ html body.es .others .mc:not(.up) .mc-n{font-size:52px!important;text-shadow:3px
 html body.es .others .mc:not(.up) .mc-p.w .mc-n{animation:mcWin 1.4s ease-in-out infinite}
 @keyframes mcWin{50%{transform:scale(1.12) rotate(-4deg)}}
 html body.es .others{padding-left:14px!important}
+
+/* ===== fondo especial: Mundial ===== */
+html body.es .banner[data-comp="mundial"] .bn-grid{background:var(--es-ink) url("img/bn-mundial-sm.webp") center 40%/cover no-repeat!important}
+@media (min-width:641px){html body.es .banner[data-comp="mundial"] .bn-grid{background-image:url("img/bn-mundial.webp")!important}}
+html body.es .banner[data-comp="mundial"] .bn-grid>.bt:first-child{background:linear-gradient(to top,rgba(139,92,246,.78),rgba(60,30,140,.25) 75%)!important;box-shadow:inset 0 -6px 0 var(--es-con)}
+html body.es .banner[data-comp="mundial"] .bn-grid>.bt:last-child{background:linear-gradient(to top,rgba(110,150,10,.7),rgba(20,40,80,.2) 75%)!important;box-shadow:inset 0 -6px 0 var(--es-lime)}
+html body.es .banner[data-comp="mundial"] .bt b.x,html body.es .banner[data-comp="mundial"] .bt .form:before{color:#fff!important;text-shadow:2px 2px 0 var(--es-ink)!important;opacity:1}
+html body.es .banner[data-comp="mundial"] .sc span{color:#fff!important}
+html body.es .banner[data-comp="mundial"] .sc span[data-g="h"]{text-shadow:6px 6px 0 var(--es-con),3px 3px 0 var(--es-ink)!important}
+html body.es .banner[data-comp="mundial"] .sc span[data-g="a"]{text-shadow:6px 6px 0 var(--es-lime),3px 3px 0 var(--es-ink)!important}
+html body.es .banner[data-comp="mundial"] .es-wm{-webkit-text-stroke:2px rgba(255,255,255,.22)}
+html body.es .banner[data-comp="mundial"] .bt .form>*{border-color:#fff!important}
+html body.es .banner[data-comp="mundial"] .bn-top{background:linear-gradient(90deg,#0b1f6b,#1f4fd1 50%,#0b1f6b) !important}
+html body.es .banner[data-comp="mundial"] .bn-top>#bLg{color:#ffd9b8!important}
+html body.es .banner[data-comp="mundial"] .bn-top>#bLg:before{content:"🔥 ";color:var(--es-lime)}
+html body.es .banner[data-comp="mundial"] .bn-grid>.bt:first-child{background:linear-gradient(to top,rgba(110,50,220,.7),rgba(60,20,120,.05) 70%)!important}
+html body.es .banner[data-comp="mundial"] .bn-grid>.bt:last-child{background:linear-gradient(to top,rgba(150,200,0,.45),rgba(40,10,0,.05) 60%)!important}
+
+/* ===== fondo especial: Ligas ===== */
+html body.es .banner[data-comp="liga"] .bn-grid{background:var(--es-ink) url("img/bn-liga-sm.webp") center 40%/cover no-repeat!important}
+@media (min-width:641px){html body.es .banner[data-comp="liga"] .bn-grid{background-image:url("img/bn-liga.webp")!important}}
+html body.es .banner[data-comp="liga"] .bn-grid>.bt:first-child{background:linear-gradient(to top,rgba(139,92,246,.78),rgba(60,30,140,.25) 75%)!important;box-shadow:inset 0 -6px 0 var(--es-con)}
+html body.es .banner[data-comp="liga"] .bn-grid>.bt:last-child{background:linear-gradient(to top,rgba(110,150,10,.7),rgba(20,40,80,.2) 75%)!important;box-shadow:inset 0 -6px 0 var(--es-lime)}
+html body.es .banner[data-comp="liga"] .bt b.x,html body.es .banner[data-comp="liga"] .bt .form:before{color:#fff!important;text-shadow:2px 2px 0 var(--es-ink)!important;opacity:1}
+html body.es .banner[data-comp="liga"] .sc span{color:#fff!important}
+html body.es .banner[data-comp="liga"] .sc span[data-g="h"]{text-shadow:6px 6px 0 var(--es-con),3px 3px 0 var(--es-ink)!important}
+html body.es .banner[data-comp="liga"] .sc span[data-g="a"]{text-shadow:6px 6px 0 var(--es-lime),3px 3px 0 var(--es-ink)!important}
+html body.es .banner[data-comp="liga"] .es-wm{-webkit-text-stroke:2px rgba(255,255,255,.22)}
+html body.es .banner[data-comp="liga"] .bt .form>*{border-color:#fff!important}
+html body.es .banner[data-comp="liga"] .bn-top{background:linear-gradient(90deg,#1a1470,#5b2fc0 50%,#8a3a10) !important}
+html body.es .banner[data-comp="liga"] .bn-top>#bLg{color:#ffd9b8!important}
+html body.es .banner[data-comp="liga"] .bn-top>#bLg:before{content:"🔥 ";color:var(--es-lime)}
+html body.es .banner[data-comp="liga"] .bn-grid>.bt:first-child{background:linear-gradient(to top,rgba(110,50,220,.7),rgba(60,20,120,.05) 70%)!important}
+html body.es .banner[data-comp="liga"] .bn-grid>.bt:last-child{background:linear-gradient(to top,rgba(150,200,0,.45),rgba(40,10,0,.05) 60%)!important}
+
+/* ===== transmisión ===== */
+html body.es .es-tv{margin-left:6px;padding:7px 12px;border:0;background:#c6ff1a;color:#0c0716;font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #0c0716;white-space:nowrap}
+html body.es .es-tv.on{background:#fff}
+html body.es #marcador[data-tv] .es-tv:not(.on){background:#ff3b30;color:#fff;animation:esTv 1.4s infinite}@keyframes esTv{50%{box-shadow:3px 3px 0 #0c0716,0 0 0 6px rgba(255,59,48,.25)}}
+html body.es .es-stream{margin:18px auto 40px;max-width:1100px}
+html body.es .es-sth{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+html body.es .es-sth b{padding:7px 10px;background:#ff3b30;color:#fff;font:700 11px "Space Mono",monospace;letter-spacing:.12em}
+html body.es .es-sth span{font:400 16px "Archivo Black",sans-serif;text-transform:uppercase;color:#fff}
+/* transmisión dentro del banner: el video reemplaza al marcador grande mientras el partido está en vivo */
+html body.es #marcador.es-tvon .bn-grid,html body.es #marcador.es-tvon .es-info{display:none!important}
+html body.es #marcador .es-stream.in{margin:0;max-width:none;padding:16px clamp(12px,3vw,28px) 22px;position:relative;z-index:2;animation:esTvIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes esTvIn{from{opacity:0;transform:scale(.97)}}
+html body.es #marcador .es-stream.in .es-sth{justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+html body.es #marcador .es-stream.in .es-sth b{box-shadow:3px 3px 0 #0c0716}
+html body.es .es-msc{display:flex;align-items:center;gap:0;background:#0c0716;box-shadow:4px 4px 0 #c6ff1a;min-width:0}
+html body.es .es-msc .es-mn{font:400 clamp(12px,1.6vw,16px) "Archivo Black",sans-serif;text-transform:uppercase;color:#fff;padding:8px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+html body.es .es-msc .es-mg{font:400 clamp(15px,2vw,20px) "Archivo Black",sans-serif;font-style:normal;color:#0c0716;background:#c6ff1a;padding:6px 14px;white-space:nowrap}
+html body.es #marcador .es-stream.in .mst-pl{max-width:960px;margin:0 auto;box-shadow:8px 8px 0 #0c0716;outline:3px solid #0c0716}
+html body.es #marcador .es-stream.in .mst-out{position:static;display:block;text-align:right;max-width:960px;margin:10px auto 0}
+html body.es #marcador.es-tvon .es-tv.on{background:#c6ff1a;color:#0c0716}
+@media (max-width:600px){html body.es #marcador .es-stream.in .es-sth{justify-content:center}html body.es .es-msc .es-mn{max-width:28vw;padding:7px 9px}}
+
+/* espectadores en vivo */
+html body.es .es-vw{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#0c0716;color:#fff;font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;box-shadow:3px 3px 0 rgba(12,7,22,.6);white-space:nowrap}
+html body.es .es-vw[hidden]{display:none}
+html body.es .es-vw i{width:14px;height:9px;border-radius:50%/60%;background:#c6ff1a;position:relative;flex:none}
+html body.es .es-vw i:after{content:"";position:absolute;left:4px;top:2px;width:5px;height:5px;border-radius:50%;background:#0c0716;animation:esEye 4s infinite}
+@keyframes esEye{0%,40%,100%{transform:none}50%,70%{transform:translateX(2px)}80%{transform:translateX(-2px)}}
+html body.es .es-vw b{font:400 13px "Archivo Black",sans-serif;letter-spacing:0;color:#c6ff1a}
+html body.es .es-vw.es-bump{animation:esVw .6s}
+@keyframes esVw{30%{transform:scale(1.18)}}

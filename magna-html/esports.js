@@ -6,6 +6,7 @@
   var B, top, prog, fan, last = { h: null, a: null };
   function $(s, r) { return (r || document).querySelector(s); }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function isLeague(tx, mid) { var M = window.MAGNA, S = M && M.S; if (!S) return false; if (mid != null && M.by) { var sm = M.by(S.matches, mid); if (sm) return sm.type === 'league'; } return (S.leagues || []).some(function (l) { return l.name && tx.indexOf(l.name) >= 0; }); }
   function cur() { var bn = window.MAGNA_BN; if (!bn || !bn.M) return null; return bn.M[typeof bn.cur === 'function' ? bn.cur() : 0] || null; }
   function st(e, v) { if (e && e.textContent !== v) e.textContent = v; }
   function num(e) { return e ? (parseInt(e.textContent, 10) || 0) : 0; }
@@ -68,7 +69,7 @@
   }
 
   function deco() {
-    var lg = $('#bLg'), mc = cur(), tx = (lg ? lg.textContent : '') + ' ' + (mc && mc.lg || ''), kd = /champions/i.test(tx) ? 'champions' : /(star|super)\s*nova/i.test(tx) ? 'starnova' : /omega/i.test(tx) ? 'omega' : /amistos/i.test(tx) ? 'amistoso' : ''; if ((B.getAttribute('data-comp') || '') !== kd) { if (kd) B.setAttribute('data-comp', kd); else B.removeAttribute('data-comp'); }
+    var lg = $('#bLg'), mc = cur(), tx = (lg ? lg.textContent : '') + ' ' + (mc && mc.lg || ''), kd = /champions/i.test(tx) ? 'champions' : /(star|super)\s*nova/i.test(tx) ? 'starnova' : /omega/i.test(tx) ? 'omega' : /amistos/i.test(tx) ? 'amistoso' : /mundial/i.test(tx) ? 'mundial' : isLeague(tx, mc && mc.mid) ? 'liga' : ''; if ((B.getAttribute('data-comp') || '') !== kd) { if (kd) B.setAttribute('data-comp', kd); else B.removeAttribute('data-comp'); }
     var T = B.querySelectorAll('.bn-grid>.bt'), n = [$('#bN1'), $('#bN2')], m = cur(), md = $('.es-min', B), c = $('#clk');
     [].forEach.call(T, function (t, i) { var w = $('.es-wm', t), v = n[i] ? n[i].textContent : ''; if (w && w.textContent !== v) { w.textContent = v; t.classList.remove('es-in'); void t.offsetWidth; t.classList.add('es-in'); } });
     if (md) { var mm = /(\d+):/.exec(c ? c.textContent : ''); st(md, m && m.fin ? 'FINAL' : m && m.live ? (mm ? (+mm[1] + 1 > 90 ? '90+' : (+mm[1] + 1)) + '\u2019' : 'VIVO') : 'VS'); }
@@ -111,10 +112,43 @@
   }); }
   // miniaturas de partidos: torneo (para su fondo), número de tarjeta e inclinación alterna
   function cards() { var o = document.getElementById('otros'); if (!o) return; [].forEach.call(o.querySelectorAll('.mc'), function (c, i) {
-    var t = (c.querySelector('.mc-cat span') || {}).textContent || '', k = /champions/i.test(t) ? 'champions' : /(star|super)\s*nova/i.test(t) ? 'starnova' : /omega/i.test(t) ? 'omega' : /amistos/i.test(t) ? 'amistoso' : '';
+    var t = (c.querySelector('.mc-cat span') || {}).textContent || '', k = /champions/i.test(t) ? 'champions' : /(star|super)\s*nova/i.test(t) ? 'starnova' : /omega/i.test(t) ? 'omega' : /amistos/i.test(t) ? 'amistoso' : /mundial/i.test(t) ? 'mundial' : isLeague(t) ? 'liga' : '';
     if ((c.getAttribute('data-comp') || '') !== k) { if (k) c.setAttribute('data-comp', k); else c.removeAttribute('data-comp'); }
     if (!c.style.getPropertyValue('--i')) { c.style.setProperty('--i', i); c.style.setProperty('--tilt', (i % 2 ? 1.2 : -1.2) + 'deg'); } }); }
-  function all() { lead(); clock(); fanBar(); deco(); names(); cards(); }
+  // transmisión del partido: si el partido del banner está EN VIVO y tiene transmisión, el video reemplaza al marcador grande
+  // (queda arriba la franja con el reloj y abajo un marcador compacto). El botón de la franja alterna entre video y marcador.
+  var stOpen = null, stPl = null, stOff = null;
+  function stream() {
+    if (!window.MSTREAM || !B) return; var m = cur(), M = window.MAGNA, sm = m && M && M.S && M.by ? M.by(M.S.matches, m.mid) : null, url = sm && sm.stream && sm.status !== 'cancelled' ? sm.stream : null, s = url && MSTREAM.parse(url), live = !!(s && sm.status === 'live');
+    if (stPl && !B.contains(stPl)) stPl = null;
+    var bt = $('.es-tv', B), row = $('.es-tl', B); B.toggleAttribute('data-tv', live);
+    if (!s) { if (bt) bt.remove(); if (stPl) { stPl.remove(); stPl = null; } stOpen = null; B.classList.remove('es-tvon'); return; }
+    if (live && stOff !== url && stOpen !== url && !stPl) stOpen = url; // en vivo: se abre solo (salvo que la persona haya elegido ver el marcador)
+    if (!bt && row) { bt = el('button', 'es-tv'); bt.type = 'button'; bt.onclick = function (e) { e.stopPropagation(); var u = bt.dataset.u; if (stOpen === u) { stOpen = null; stOff = u; } else { stOpen = u; stOff = null; } stream(); B.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; row.appendChild(bt); }
+    var on = stOpen === url;
+    if (bt) { bt.dataset.u = url; bt.textContent = on ? '📊 Ver marcador' : sm.status === 'live' ? '📺 Ver transmisión' : sm.status === 'finished' ? '▶ Ver repetición' : '📺 Se transmite aquí'; bt.classList.toggle('on', on); }
+    if (!on && stPl) { stPl.remove(); stPl = null; }
+    B.classList.toggle('es-tvon', on);
+    if (on && (!stPl || stPl.dataset.u !== url)) {
+      if (stPl) stPl.remove(); stPl = el('section', 'es-stream in'); stPl.dataset.u = url;
+      var hd = el('div', 'es-sth'); hd.appendChild(el('b', null, (sm.status === 'live' ? '● EN VIVO · ' : sm.status === 'finished' ? 'REPETICIÓN · ' : '') + s.n));
+      var sc = el('div', 'es-msc'); sc.appendChild(el('span', 'es-mn es-mh')); sc.appendChild(el('em', 'es-mg')); sc.appendChild(el('span', 'es-mn es-ma')); hd.appendChild(sc);
+      stPl.appendChild(hd); stPl.appendChild(MSTREAM.player(url));
+      var top = $('.bn-top', B), inn = $('.bn-in', B) || B; if (top && top.parentNode === inn) inn.insertBefore(stPl, top.nextSibling); else inn.insertBefore(stPl, inn.firstChild);
+    }
+    if (stPl) { var g = function (k) { var x = B.querySelector('.sc [data-g="' + k + '"]'); return x ? x.textContent.trim() : ''; }; st($('.es-mh', stPl), m.h || ''); st($('.es-ma', stPl), m.a || ''); st($('.es-mg', stPl), (g('h') || '0') + ' – ' + (g('a') || '0')); }
+  }
+  // espectadores en vivo: el banner de un partido EN VIVO cuenta a quien lo está viendo y muestra el total
+  var vwMid = null, vwOff = null, vwN = 0;
+  function vwSet(n) { var up = n > vwN; vwN = n; [].forEach.call(B.querySelectorAll('.es-vw'), function (c) { c.hidden = !n; st($('b', c), window.MAGNA_VIEW.fmt(n)); st($('span', c), n === 1 ? 'viendo' : 'viendo'); if (up) bump(c); }); }
+  function vwChip() { var c = el('span', 'es-vw'); c.hidden = !vwN; c.appendChild(el('i')); c.appendChild(el('b', null, vwN ? window.MAGNA_VIEW.fmt(vwN) : '')); c.appendChild(el('span', null, 'viendo')); c.title = 'Personas viendo este partido en la página'; return c; }
+  function viewers() {
+    if (!window.MAGNA_VIEW || !B) return; var m = cur(), M = window.MAGNA, sm = m && M && M.S && M.by ? M.by(M.S.matches, m.mid) : null, mid = sm && sm.status === 'live' ? sm.id : null, row = $('.es-tl', B);
+    if (mid !== vwMid) { if (vwMid != null) { MAGNA_VIEW.leave(vwMid); if (vwOff) vwOff(); vwOff = null; } vwMid = mid; vwN = 0; if (mid != null) { MAGNA_VIEW.join(mid); vwOff = MAGNA_VIEW.watch(mid, vwSet); } }
+    var c = $('.es-tl .es-vw', B); if (mid == null) { [].forEach.call(B.querySelectorAll('.es-vw'), function (x) { x.remove(); }); return; }
+    if (!c && row) row.insertBefore(vwChip(), $('.es-tv', row));
+  }
+  function all() { lead(); clock(); fanBar(); deco(); names(); cards(); stream(); viewers(); }
 
   // imágenes para descargar/compartir (marcador y alineación); match-poster.js se carga al pedirlas
   var LP = null;
@@ -141,5 +175,6 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.addEventListener('resize', function () { if (B) names(); });
+  window.addEventListener('load', function () { if (B) viewers(); }); // viewers.js carga después de este archivo
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (B) { [].forEach.call(B.querySelectorAll('.bn-grid>.bt b.x'), function (b) { b._t = null; }); names(); } });
 })();
