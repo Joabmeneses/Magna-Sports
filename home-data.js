@@ -35,7 +35,7 @@
   var HOLD = 5 * 60e3;
   function endMs(m) { return Date.parse(String(m.ended || m.at || '').replace(' ', 'T') + 'Z'); }
   // a los 5 minutos de terminar un partido, el banner se recarga para mostrar el próximo
-  function switchAt(ms) { if (!ms || switchAt.ms === ms) return; switchAt.ms = ms; clearTimeout(switchAt.t); switchAt.t = setTimeout(function () { location.reload(); }, Math.max(1000, ms - Date.now() + 1500)); }
+  function switchAt(ms) { if (!ms || switchAt.ms === ms) return; switchAt.ms = ms; clearTimeout(switchAt.t); var d = ms - Date.now() + 1500; if (d > 864e5) return; /* más de un día (fecha mal puesta): setTimeout se desborda y recargaría en bucle */ switchAt.t = setTimeout(function () { location.reload(); }, Math.max(1000, d)); }
   window.addEventListener('magna:update', function (e) { var prev = e.detail && e.detail.prev; if (!prev || !prev.matches) return;
     MAGNA.S.matches.forEach(function (m) { var p = MAGNA.by(prev.matches, m.id); if (p && p.status !== 'finished' && m.status === 'finished') { var t = endMs(m); switchAt((isNaN(t) || Date.now() - t > HOLD ? Date.now() : t) + HOLD); } }); });
   var data = build(); if (window.__HOME_SWITCH) switchAt(window.__HOME_SWITCH); window.__HOME_N = data.length; window.MAGNA_HOME = function () { return data; };

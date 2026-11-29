@@ -642,6 +642,7 @@
   // ---------- iconos ----------
   var IC = {
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
     live: '<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7"/>',
     league: '<path d="M4 6h16M4 12h16M4 18h10"/>',
     cup: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>',
@@ -723,6 +724,7 @@
   var TABS = [
     { id: 'resumen', g: 'Inicio', l: 'Resumen', i: 'home', c: '#ff7a2f', f: homeV, d: 'Todo tu sitio de un vistazo: lo que está en vivo, lo próximo y accesos a cada página.' },
     { id: 'vivo', g: 'Inicio', l: 'En vivo', i: 'live', c: '#ff4d6d', f: liveV, d: 'Narra el partido: goles, modos, cambios, notas y celebraciones. Atajos: Q gol local · P gol visitante · S cambio · Z deshacer.', p: 'index.html', ct: function () { return liveMatches().length; } },
+    { id: 'stream', g: 'Inicio', l: 'Consola de streaming', i: 'tv', c: '#c6ff1a', f: streamV, d: 'Maneja la transmisión de OBS: escenas, transiciones, casters, mensajes, draft y pausa técnica, con vista previa de lo que ve el público.', p: 'overlay.html' },
     { id: 'partidos', g: 'Competición', l: 'Partidos', i: 'cal', c: '#32d583', f: matchesV, d: 'Programa partidos, cambia fechas y registra resultados.', p: 'calendario.html', ct: function () { var p = pendingReqs().length; return p || S().matches.filter(function (m) { return m.status === 'scheduled'; }).length; }, dim: function () { return !pendingReqs().length; } },
     { id: 'ligas', g: 'Competición', l: 'Ligas', i: 'league', c: '#4cc3ff', f: function (b) { compV(b, 'leagues'); }, d: 'Crea ligas, inscribe equipos y sigue la clasificación.', p: 'ligas.html' },
     { id: 'torneos', g: 'Competición', l: 'Torneos y Mundial', i: 'cup', c: '#ffc53d', f: function (b) { compV(b, 'tournaments'); }, d: 'Eliminatorias, Champions, todos contra todos o formato Mundial con fase de grupos.', p: 'mundial.html' },
@@ -743,7 +745,7 @@
   function go(t) { if (t === 'datos') t = 'respaldo'; if (t === 'registro' && tab !== 'registro') RLOG = null; if (!TABS.some(function (x) { return x.id === t; })) t = 'resumen'; tab = t; document.body.classList.remove('nv-open'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   window.ADMIN_GO = go;
   // ---------- secciones que se cargan al abrirlas (admin-<módulo>.js): el panel abre más rápido ----------
-  var MODDEF = {}, MODS = {}, MODV = '2611141600', MODOF = { vivo: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
+  var MODDEF = {}, MODS = {}, MODV = '2611281605', MODOF = { vivo: 'live', stream: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
   window.ADMIN_MOD = function (n, f) { MODDEF[n] = f; };
   var $ = {}; Object.defineProperties($, { ACCS: { get: function () { return ACCS; }, set: function (v) { ACCS = v; } }, BKK: { get: function () { return BKK; }, set: function (v) { BKK = v; } }, EVC: { get: function () { return EVC; }, set: function (v) { EVC = v; } }, EVK: { get: function () { return EVK; }, set: function (v) { EVK = v; } }, INV: { get: function () { return INV; }, set: function (v) { INV = v; } }, LIVE: { get: function () { return LIVE; }, set: function (v) { LIVE = v; } }, MF: { get: function () { return MF; }, set: function (v) { MF = v; } }, NEXT: { get: function () { return NEXT; }, set: function (v) { NEXT = v; } }, ST: { get: function () { return ST; }, set: function (v) { ST = v; } }, TF: { get: function () { return TF; }, set: function (v) { TF = v; } }, TICK: { get: function () { return TICK; }, set: function (v) { TICK = v; } }, UNDO: { get: function () { return UNDO; }, set: function (v) { UNDO = v; } }, exBusy: { get: function () { return exBusy; }, set: function (v) { exBusy = v; } }, tab: { get: function () { return tab; }, set: function (v) { tab = v; } } });
   function modApi() { return { $: $, S: S, ibtn: ibtn, ppSum: ppSum, ppChips: ppChips, ppSearch: ppSearch, stack: stack, ask: ask, banner: banner, btn: btn, by: by, closesDlg: closesDlg, commit: commit, compName: compName, confirmBox: confirmBox, dialog: dialog, evRpc: evRpc, fdate: fdate, go: go, h: h, loadAccs: loadAccs, nk: nk, okName: okName, render: render, rr: rr, setsDlg: setsDlg, shareDlg: shareDlg, showCode: showCode, table: table, resultDlg: resultDlg, matchDlg: matchDlg, streamDlg: streamDlg, toLocal: toLocal, toUtc: toUtc, toast: toast }; }
@@ -759,6 +761,7 @@
       if (!isView) return toast('No se pudo cargar: ' + e.message, true); b.innerHTML = ''; var x = h('div', 'mod-ld err'); x.appendChild(h('b', null, 'No se pudo abrir esta sección')); x.appendChild(h('p', 'hint', 'Revisa tu conexión e inténtalo de nuevo.')); x.appendChild(btn('Reintentar', function () { render(); }, 'o')); b.appendChild(x); }); }
   function modPrefetch(n) { if (n && !MODS[n]) modLoad(n).then(function (m) { MODS[n].done = m; }, function () {}); }
   function liveV() { modRun('live', 'liveV', arguments); }
+  function streamV() { modRun('live', 'streamV', arguments); }
   function compV() { modRun('comp', 'compV', arguments); }
   function balonV() { modRun('balon', 'balonV', arguments); }
   function histV() { modRun('hist', 'histV', arguments); }

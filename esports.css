@@ -845,3 +845,26 @@ html body.es .es-stream{margin:18px auto 40px;max-width:1100px}
 html body.es .es-sth{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 html body.es .es-sth b{padding:7px 10px;background:#ff3b30;color:#fff;font:700 11px "Space Mono",monospace;letter-spacing:.12em}
 html body.es .es-sth span{font:400 16px "Archivo Black",sans-serif;text-transform:uppercase;color:#fff}
+/* transmisión dentro del banner: el video reemplaza al marcador grande mientras el partido está en vivo */
+html body.es #marcador.es-tvon .bn-grid,html body.es #marcador.es-tvon .es-info{display:none!important}
+html body.es #marcador .es-stream.in{margin:0;max-width:none;padding:16px clamp(12px,3vw,28px) 22px;position:relative;z-index:2;animation:esTvIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes esTvIn{from{opacity:0;transform:scale(.97)}}
+html body.es #marcador .es-stream.in .es-sth{justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+html body.es #marcador .es-stream.in .es-sth b{box-shadow:3px 3px 0 #0c0716}
+html body.es .es-msc{display:flex;align-items:center;gap:0;background:#0c0716;box-shadow:4px 4px 0 #c6ff1a;min-width:0}
+html body.es .es-msc .es-mn{font:400 clamp(12px,1.6vw,16px) "Archivo Black",sans-serif;text-transform:uppercase;color:#fff;padding:8px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+html body.es .es-msc .es-mg{font:400 clamp(15px,2vw,20px) "Archivo Black",sans-serif;font-style:normal;color:#0c0716;background:#c6ff1a;padding:6px 14px;white-space:nowrap}
+html body.es #marcador .es-stream.in .mst-pl{max-width:960px;margin:0 auto;box-shadow:8px 8px 0 #0c0716;outline:3px solid #0c0716}
+html body.es #marcador .es-stream.in .mst-out{position:static;display:block;text-align:right;max-width:960px;margin:10px auto 0}
+html body.es #marcador.es-tvon .es-tv.on{background:#c6ff1a;color:#0c0716}
+@media (max-width:600px){html body.es #marcador .es-stream.in .es-sth{justify-content:center}html body.es .es-msc .es-mn{max-width:28vw;padding:7px 9px}}
+
+/* espectadores en vivo */
+html body.es .es-vw{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#0c0716;color:#fff;font:700 11px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;box-shadow:3px 3px 0 rgba(12,7,22,.6);white-space:nowrap}
+html body.es .es-vw[hidden]{display:none}
+html body.es .es-vw i{width:14px;height:9px;border-radius:50%/60%;background:#c6ff1a;position:relative;flex:none}
+html body.es .es-vw i:after{content:"";position:absolute;left:4px;top:2px;width:5px;height:5px;border-radius:50%;background:#0c0716;animation:esEye 4s infinite}
+@keyframes esEye{0%,40%,100%{transform:none}50%,70%{transform:translateX(2px)}80%{transform:translateX(-2px)}}
+html body.es .es-vw b{font:400 13px "Archivo Black",sans-serif;letter-spacing:0;color:#c6ff1a}
+html body.es .es-vw.es-bump{animation:esVw .6s}
+@keyframes esVw{30%{transform:scale(1.18)}}
