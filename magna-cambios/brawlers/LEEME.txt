@@ -1,3 +1,0 @@
-Pon aqui las imagenes de los brawlers en formato .webp, con el nombre en minusculas y guiones:
-spike.webp, el-primo.webp, mr-p.webp, 8-bit.webp, larry-y-lawrie.webp, jae-yong.webp
-Si no hay imagen, el draft muestra la inicial del brawler.
