@@ -27,7 +27,7 @@ window.ADMIN_DASH = function (b, A) {
   gl.appendChild(h('p', null, live.length ? '¡Hay ' + (live.length === 1 ? 'un partido' : live.length + ' partidos') + ' en vivo! La comunidad está mirando.' : sch.length ? 'Tienes ' + sch.length + (sch.length === 1 ? ' partido programado' : ' partidos programados') + '. Todo listo para la próxima jornada.' : 'Todo tranquilo. ¿Programamos el próximo partido?'));
   gr.appendChild(gl);
   var ga = h('div', 'nx-ga');
-  [['plus', 'Programar partido', function () { A.form('match'); }, 'o'], ['news', 'Noticia', function () { window.__newsOpenEditor = true; A.go('noticias'); }, ''], ['gift', 'Regalar', function () { A.go('regalos'); }, '']].forEach(function (x) { var bb = h('button', 'nx-qb ' + x[3]); bb.type = 'button'; bb.appendChild(A.icon(x[0])); bb.appendChild(h('span', null, x[1])); bb.onclick = x[2]; ga.appendChild(bb); });
+  [['plus', 'Programar partido', function () { A.form('match'); }, 'o'], ['news', 'Noticia', function () { window.__newsOpenEditor = true; A.go('noticias'); }, ''], ['gift', 'Regalar', function () { A.go('regalos'); }, ''], (function () { var ms = MAGNA.marketState(); return ['bag', ms.open ? 'Mercado abierto' : ms.scheduled ? 'Mercado programado' : 'Abrir mercado', function () { A.go('mercado'); }, 'mk' + (ms.open ? ' on' : '')]; })()].forEach(function (x) { var bb = h('button', 'nx-qb ' + x[3]); bb.type = 'button'; bb.appendChild(A.icon(x[0])); bb.appendChild(h('span', null, x[1])); bb.onclick = x[2]; ga.appendChild(bb); });
   gr.appendChild(ga); b.appendChild(gr);
   var row0 = h('div', 'nx-row');
   // 1) partido destacado

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest?v=9c894469"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=76ba40c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
+<title>Magna Arena · Guía del mercado</title><meta name="description" content="Cómo funciona el mercado de fichajes de Magna Arena: valor de mercado, zona Leyenda, subastas, ofertas, contraofertas, préstamos, cláusulas, comisión y reglas para coaches, jugadores y administración."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Space+Mono:wght@400;700&display=swap"><link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="mercado.css">
+<style>
+/* Guía del mercado: mismo lenguaje que Fichajes (papel crema para las fichas de cada mecánica) */
+.gm{--pp:#f3eee2;--pk:#160c28;--pm:#6d6188;--pl:#d4cab5;padding-bottom:40px}
+.gm-h{margin:28px 0 8px}
+.gm-h>span{display:inline-block;margin-bottom:12px;padding:4px 9px;background:var(--lime);color:var(--ink);font:700 11px var(--fm);letter-spacing:.14em;text-transform:uppercase}
+.gm-h h1{margin:0;font:900 clamp(46px,9vw,96px)/.88 var(--fh);text-transform:uppercase}
+.gm-h h1 em{font-style:normal;color:var(--lime)}
+.gm-h p{max-width:62ch;margin:14px 0 0;color:var(--mut);font-size:16px;line-height:1.55}
+.gm-toc{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
+.gm-toc a{padding:9px 12px;border:2px solid var(--line);color:var(--paper);font:700 11px var(--fm);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.gm-toc a:hover{border-color:var(--lime);color:var(--lime)}
+.gm section{scroll-margin-top:110px}
+.gm h2.mk-s{margin-top:44px}
+.gm .lead{max-width:68ch;margin:0 0 14px;color:var(--mut);font-size:15px;line-height:1.6}
+.gm .lead b{color:var(--paper)}
+.gm-kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.gm-kp div{padding:14px 16px;background:var(--ash2)}
+.gm-kp b{display:block;font:900 26px/1 var(--fh);color:var(--lime)}
+.gm-kp span{display:block;margin-top:8px;font:400 12px/1.45 var(--fm);color:var(--mut)}
+.gm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.gm-c{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 18px 16px;background:var(--pp);color:var(--pk);box-shadow:inset 0 5px 0 var(--kc,var(--lime))}
+.gm-c .n{position:absolute;top:14px;right:14px;font:700 10px var(--fm);letter-spacing:.1em;color:var(--pm)}
+.gm-c h3{margin:6px 0 0;font:900 22px/1.05 var(--fh);text-transform:uppercase}
+.gm-c .who{align-self:flex-start;padding:3px 8px;background:var(--pk);color:var(--pp);font:700 9px var(--fm);letter-spacing:.1em;text-transform:uppercase}
+.gm-c p{margin:0;font-size:14px;line-height:1.5}
+.gm-c ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5}
+.gm-c ol li+li{margin-top:4px}
+.gm-c .ex{margin-top:auto;padding:10px 12px;background:#fbf8f0;border:1px dashed var(--pl);font:400 12px/1.5 var(--fm);color:var(--pk)}
+.gm-c .ex b{font-weight:700}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.gm-tw{overflow-x:auto;margin:0 0 6px}
+.gm-tbl th,.gm-tbl td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.gm-tbl th{font:700 10px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.gm-tbl td b{font:900 15px var(--fh)}
+.gm-tbl tr td:first-child{box-shadow:inset 4px 0 0 var(--c,transparent)}
+.gm-steps{counter-reset:s;display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.gm-steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px 12px 0;background:var(--ash2)}
+.gm-steps li:before{content:counter(s);display:grid;place-items:center;height:100%;min-height:40px;background:var(--ink);font:900 18px var(--fh);color:var(--lime)}
+.gm-steps b{display:block;font-size:15px}
+.gm-steps span{display:block;margin-top:3px;color:var(--mut);font-size:14px;line-height:1.5}
+.gm-faq{display:grid;gap:4px}
+.gm-faq details{background:var(--ash2)}
+.gm-faq summary{padding:14px 16px;cursor:pointer;font-weight:700;list-style:none}
+.gm-faq summary::-webkit-details-marker{display:none}
+.gm-faq summary:before{content:"+";display:inline-block;width:22px;color:var(--lime);font:900 18px var(--fh)}
+.gm-faq details[open] summary:before{content:"–"}
+.gm-faq p{margin:0;padding:0 16px 16px 38px;color:var(--mut);line-height:1.55}
+.gm-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+@media (max-width:640px){.gm-cards{grid-template-columns:1fr}.gm-c h3{font-size:20px}}
+</style>
+</head>
+<body class="mkp"><header class="top" id="top"></header><script src="nav.js"></script>
+<main class="wrap gm" id="gm"></main>
+<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js" defer></script><script src="accounts.js" defer></script><script src="live.js" defer></script><script src="site.js"></script>
+<script>
+'use strict';
+// La guía lee las reglas vigentes del mercado, así los números siempre coinciden con lo que aplica la base de datos.
+(function () {
+  var h = M.h, app = document.getElementById('gm');
+  function fmt(n) { return String(Math.round(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function x(n) { return String(n).replace('.', ','); }
+  function rich(tag, cls, html) { var e = h(tag, cls); e.innerHTML = html; return e; }
+  function sec(id, title, lead) { var s = h('section'); s.id = id; var t = h('h2', 'mk-s', title); s.appendChild(t); if (lead) s.appendChild(rich('p', 'lead', lead)); app.appendChild(s); return s; }
+  function card(n, title, who, color, text, steps, ex) { var c = h('article', 'gm-c'); c.style.setProperty('--kc', color); c.appendChild(h('span', 'n', 'Nº ' + String(n).padStart(2, '0'))); c.appendChild(h('span', 'who', who)); c.appendChild(h('h3', null, title)); c.appendChild(rich('p', null, text)); if (steps) { var ol = h('ol'); steps.forEach(function (s0) { ol.appendChild(rich('li', null, s0)); }); c.appendChild(ol); } if (ex) c.appendChild(rich('div', 'ex', ex)); return c; }
+  function draw() {
+    var R = MAGNA.mRules(), ms = MAGNA.marketState(), oro = MAGNA.mPrice(60), plata = MAGNA.mPrice(45), cl = MAGNA.mNice(plata * R.clauseX), fee = Math.floor(1000 * R.fee / 100), sc = MAGNA.mScale(), auto = typeof R.priceX !== 'number', F = MAGNA.mFmt;
+    app.innerHTML = '';
+    var hd = h('header', 'gm-h'); hd.appendChild(h('span', null, 'Magna Arena · Guía'));
+    hd.appendChild(rich('h1', null, 'Cómo funciona<br><em>el mercado</em>'));
+    hd.appendChild(h('p', null, 'Todo lo que necesitas para fichar, vender y negociar: las seis formas de conseguir un jugador, cómo se vende, qué decide el jugador y las reglas de cada ventana. Los números de esta guía son los que están vigentes ahora.'));
+    var toc = h('nav', 'gm-toc'); [['basico', 'Lo básico'], ['valor', 'El valor'], ['leyenda', 'Zona Leyenda'], ['fichar', 'Seis formas de fichar'], ['vender', 'Vender'], ['bucks', 'Bucks apartados'], ['jugador', 'Si eres jugador'], ['admin', 'Si eres admin'], ['faq', 'Preguntas']].forEach(function (k) { var a = h('a', null, k[1]); a.href = '#' + k[0]; toc.appendChild(a); }); hd.appendChild(toc);
+    app.appendChild(hd);
+
+    // ---------- lo básico ----------
+    var s1 = sec('basico', 'Lo básico', 'El mercado solo funciona cuando la administración lo abre: hoy está <b>' + (ms.open ? 'abierto' + (ms.closes ? ' hasta el ' + M.fdt(ms.closes) : '') : ms.scheduled ? 'programado para el ' + M.fdt(ms.opens) : 'cerrado') + '</b>. Cada periodo en que está abierto es una <b>ventana de fichajes</b>. Los fichajes se pagan con <b>Bucks</b>, una moneda ficticia que gana cada equipo al jugar partidos oficiales.');
+    var kp = h('div', 'gm-kp');
+    [['4', 'Jugadores máximo por equipo, contando a los que tienes prestados afuera.'], [R.minSquad > 0 ? String(R.minSquad) : 'Sin mínimo', R.minSquad > 0 ? 'Jugadores mínimo: con ' + R.minSquad + ' no puedes vender, liberar ni prestar a nadie.' : 'No hay mínimo de plantilla para vender.'], [R.maxSigns > 0 ? String(R.maxSigns) : 'Sin límite', 'Fichajes por equipo en cada ventana (cualquier forma de fichar cuenta).'], [R.fee + ' %', 'Comisión del mercado en cada venta entre equipos: el vendedor recibe el resto.'], ['Tu nivel', 'Solo puedes fichar jugadores de tu nivel de fichajes o de uno inferior.']].forEach(function (k) { var d = h('div'); d.appendChild(h('b', null, k[0])); d.appendChild(h('span', null, k[1])); kp.appendChild(d); }); s1.appendChild(kp);
+
+    // ---------- el valor ----------
+    var sv = sec('valor', 'El valor de un jugador', 'Como en el fútbol real, el precio no lo pone nadie a mano: el sistema calcula el <b>valor de mercado</b> de cada jugador y lo actualiza solo. Parte de su <b>media</b> y la ajusta con siete cosas:');
+    var vk = h('div', 'gm-kp');
+    [['Media', 'La base: media × media ÷ 10. En la zona Leyenda cada punto por encima de 100 multiplica por 1,15.'], ['Forma', 'Sus últimos 5 partidos: en racha vale hasta +20 %; si viene mal, hasta −20 %.'], ['Rol', 'Titular +5 %, suplente −8 %.'], ['Experiencia', 'Con menos de 3 partidos −15 %; con menos de 8, −7 %.'], ['Prestigio', 'Títulos, MVP y Balón de Oro: hasta +25 %.'], ['Contrato', 'Si le quedan menos de 3 meses −10 %; menos de 1 mes −20 %.'], ['Demanda', '+8 % por cada equipo que lo busca con una oferta o una puja (hasta +30 %).']].forEach(function (k) { var d = h('div'); d.appendChild(h('b', null, k[0])); d.appendChild(h('span', null, k[1])); vk.appendChild(d); }); sv.appendChild(vk);
+    sv.appendChild(rich('p', 'lead', '<br>Todos los factores juntos mueven el valor entre 0,6 y 1,6 veces la base. Los valores se redondean como en el fútbol (340 mil, 1,21 M). En el catálogo cada jugador muestra su <b>tendencia</b> (↑ sube, ↓ baja) y en su ficha el <b>desglose</b> de por qué vale eso.'));
+    sv.appendChild(rich('p', 'lead', '<b>La escala de precios</b> ' + (auto ? 'es automática: hace que un Oro de media 60 cueste cerca del 30 % de lo que tiene un equipo promedio. Se calcula con la plata que hay en la liga y se congela cada vez que abre el mercado, así no cambia mientras se negocia. Hoy es <b>×' + fmt(sc) + '</b>.' : 'la fijó la administración en <b>×' + x(sc) + '</b>.') + ' Los <b>Bucks que paga cada partido</b> se multiplican por la misma escala: una victoria paga ' + F(MAGNA.mNice(300 * sc)) + ' Bucks y una derrota ' + F(MAGNA.mNice(100 * sc)) + ' (antes del bono por puntos y competición).'));
+    s1.appendChild(rich('p', 'lead', '<br>Cada nivel tiene un rango de media. Esta es la base de valor de cada rango (sin forma, rol ni demanda). La <b>cláusula de rescisión</b> es ' + x(R.clauseX) + ' veces el valor del jugador (×' + Math.max(3, R.clauseX) + ' si es leyenda).'));
+    var tw = h('div', 'gm-tw'), tb = h('table', 'gm-tbl'), tr0 = h('tr'); ['Nivel', 'Media', 'Valor base', 'Cláusula'].forEach(function (c) { tr0.appendChild(h('th', null, c)); }); var th = h('thead'); th.appendChild(tr0); tb.appendChild(th); var tbd = h('tbody');
+    MAGNA.TIERS.forEach(function (t, i) { var nx = MAGNA.TIERS[i + 1], lo = t[2] || 10, hi = nx ? nx[2] - 1 : 113, cx = t[0] === 'leyenda' ? Math.max(3, R.clauseX) : R.clauseX, r = h('tr'); r.style.setProperty('--c', t[3]); var n0 = h('td'); n0.appendChild(h('b', null, t[1])); r.appendChild(n0); r.appendChild(h('td', null, lo + ' a ' + hi)); r.appendChild(h('td', null, F(MAGNA.mPrice(lo)) + ' – ' + F(MAGNA.mPrice(hi)))); r.appendChild(h('td', null, F(MAGNA.mNice(MAGNA.mPrice(lo) * cx)) + ' – ' + F(MAGNA.mNice(MAGNA.mPrice(hi) * cx)))); tbd.appendChild(r); });
+    tb.appendChild(tbd); tw.appendChild(tb); s1.appendChild(tw);
+    app.appendChild(sv);
+    // ---------- zona leyenda ----------
+    var sl = sec('leyenda', 'Zona Leyenda (101 a 113)', 'La media va de <b>10 a 113</b>. Con el rendimiento un jugador llega hasta 100. Desde 95, sus <b>logros</b> le suman puntos: 2 por cada título, 5 por cada Balón de Oro, 1 por cada 3 MVP y 2 si lleva una racha de 5 victorias. Así puede pasar de 100 y entrar a la zona Leyenda, donde cambian las reglas:');
+    var lg = h('div', 'gm-cards');
+    lg.appendChild(card(1, 'Su valor se dispara', 'Leyenda', '#ff4fd8', 'Cada punto por encima de 100 multiplica su valor base por 1,15: un 105 vale el doble que un 100 y un 113 vale unas 6 veces más.'));
+    lg.appendChild(card(2, 'Solo para equipos Élite', 'Leyenda', '#ff4fd8', 'Solo pueden ficharlo equipos con nivel de fichajes Élite, y cada equipo puede tener <b>máximo una</b> leyenda.'));
+    lg.appendChild(card(3, 'Reglas propias', 'Leyenda', '#ff4fd8', 'No hay «Fichar ya»: una leyenda libre solo se consigue en subasta, que dura el doble (' + (R.auctionH * 2) + ' h). Su cláusula es <b>×' + Math.max(3, R.clauseX) + '</b>, y la leyenda siempre decide si acepta el traspaso.'));
+    lg.appendChild(card(4, 'Se nota en todo el sitio', 'Leyenda', '#ff4fd8', 'Tiene color y brillo propios en el catálogo, el ranking y su perfil, y cuando alguien alcanza la zona Leyenda sale una noticia.'));
+    sl.appendChild(lg);
+
+    // ---------- seis formas de fichar ----------
+    var s2 = sec('fichar', 'Seis formas de fichar', 'Todo se hace desde <b>Mi equipo → Mercado</b>, en el catálogo. Cada jugador trae los botones que le corresponden según esté libre, en venta o en otro equipo.');
+    var g = h('div', 'gm-cards');
+    g.appendChild(card(1, 'Subasta', 'Agentes libres', '#ff7a2f', 'Por un jugador sin equipo no gana el primero que llega: se puja.', ['La primera puja abre la subasta. La mínima es su valor de mercado.', 'Dura <b>' + R.auctionH + ' horas</b>. Cada puja nueva debe subir al menos un 5 %.', 'Si alguien puja en los <b>últimos 10 minutos</b>, la subasta se alarga 10 minutos más.', 'Gana la puja más alta. Si ese equipo ya no puede (plantilla llena, sin Bucks), gana la siguiente.'], 'Abres con <b>' + F(plata) + '</b> por un Plata. Otro equipo puja ' + F(MAGNA.mNice(plata * 1.06)) + '. Tú subes a ' + F(MAGNA.mNice(plata * 1.2)) + ' y nadie más puja: es tuyo.'));
+    g.appendChild(card(2, 'Fichar ya', 'Agentes libres', '#2ee59d', 'Si no quieres esperar la subasta, te lo llevas de inmediato pagando <b>' + x(R.buyNowX) + ' veces su valor</b>. Si había una subasta abierta, se cancela.', ['Solo se puede mientras la puja más alta no haya llegado a ese precio.'], 'Plata de valor ' + F(plata) + ': lo fichas ya por <b>' + F(MAGNA.mNice(plata * R.buyNowX)) + '</b>. Las leyendas no se pueden fichar así.'));
+    g.appendChild(card(3, 'Comprar en venta', 'Lista de transferibles', '#ffd23f', 'Algunos coaches ponen jugadores en venta con un precio. El primero que lo pague se lo lleva, sin esperar respuesta.', ['Cada ficha muestra si el precio está por encima o por debajo de su valor.', 'Las gangas (10 % o más por debajo) se marcan en verde.']));
+    g.appendChild(card(4, 'Oferta y contraoferta', 'Jugadores con equipo', '#8b5cf6', 'Le ofreces Bucks al coach dueño del jugador. Él decide.', ['Envías tu oferta. Vence a las <b>' + R.offerH + ' horas</b>.', 'El otro coach la <b>acepta</b>, la <b>rechaza</b> o <b>pide más</b> (una sola contraoferta).', 'Si pide más, tú decides: pagas lo que pide o te retiras.'], 'Ofreces ' + F(MAGNA.mNice(plata * 0.9)) + '. Te piden ' + F(MAGNA.mNice(plata * 1.3)) + '. Pagas eso: el vendedor recibe ' + F(MAGNA.mNice(plata * 1.3) - Math.floor(MAGNA.mNice(plata * 1.3) * R.fee / 100)) + ' y el mercado se queda con ' + F(Math.floor(MAGNA.mNice(plata * 1.3) * R.fee / 100)) + '.'));
+    g.appendChild(card(5, 'Préstamo', 'Jugadores con equipo', '#4cc3ff', 'Pides a un jugador por unos partidos y después vuelve solo a su equipo.', ['Eliges cuántos <b>partidos oficiales</b> (1 a 20) y cuánto pagas (puede ser 0).', 'El coach dueño acepta, rechaza o pide más, como una oferta.', 'Los amistosos no cuentan. Al jugar los partidos acordados, vuelve solo.', 'Mientras dure ocupa un cupo en las dos plantillas, y nadie lo puede vender.']));
+    g.appendChild(card(6, 'Cláusula de rescisión', 'Jugadores con equipo', '#ff3b30', 'Pagas su cláusula (' + x(R.clauseX) + ' veces su valor) y el jugador se viene <b>aunque su coach no quiera</b>.', ['El DT no tiene cláusula.', 'No se puede pagar si su equipo quedaría con menos de ' + (R.minSquad || 1) + ' jugadores.'], 'Un Plata de valor ' + F(plata) + ' tiene cláusula de <b>' + F(cl) + '</b>.'));
+    s2.appendChild(g);
+
+    // ---------- vender ----------
+    var s3 = sec('vender', 'Vender y liberar', 'Desde <b>Mi equipo → Plantilla</b>.');
+    var st = h('ol', 'gm-steps');
+    [['Poner en venta', 'Eliges el precio. El primer coach que lo pague se lo lleva. Puedes cambiarlo o quitarlo cuando quieras.'], ['Responder ofertas', 'En la pestaña Ofertas aceptas, rechazas o pides más. También ahí llegan las de préstamo.'], ['Liberar', 'El jugador queda como agente libre y recuperas la mitad de su valor. No paga comisión.'], ['La comisión', 'En cada venta entre equipos el mercado se queda con el ' + R.fee + ' %: si vendes en 1.000, recibes ' + fmt(1000 - fee) + '. Sirve para que los Bucks no se acumulen sin fin.'], ['Liberar devuelve la mitad', 'Recuperas la mitad de su valor de mercado de ese momento.'], ['El mínimo', R.minSquad > 0 ? 'Con ' + R.minSquad + ' jugadores no puedes vender, liberar ni prestar a nadie, y nadie puede pagar sus cláusulas. Ficha primero.' : 'Esta temporada no hay mínimo de plantilla.']].forEach(function (k) { var li = h('li'), d = h('div'); d.appendChild(h('b', null, k[0])); d.appendChild(h('span', null, k[1])); li.appendChild(d); st.appendChild(li); });
+    s3.appendChild(st);
+
+    // ---------- bucks apartados ----------
+    sec('bucks', 'Bucks apartados', 'Tus ofertas activas y las subastas que vas ganando <b>apartan</b> esos Bucks: no se descuentan, pero no los puedes usar en otra cosa mientras sigan activas. Por eso en tu panel ves <b>Bucks libres</b> y <b>apartados</b>. Si te superan en una subasta, retiras la oferta, te la rechazan o vence, esos Bucks vuelven a estar libres. Cuando el mercado cierra, todas las ofertas vencen y las subastas abiertas se anulan.');
+
+    // ---------- jugador ----------
+    sec('jugador', 'Si eres jugador', R.consent ? 'Cuando un equipo cierra tu traspaso (ganó tu subasta, te compró, aceptaron su oferta, pagó tu cláusula o te pidió a préstamo), <b>tú decides</b>. Te llega un aviso y en <b>Mi cuenta</b> aparece el traspaso con dos botones: <b>Acepto ir</b> o <b>No quiero</b>. Tienes <b>' + R.consentH + ' horas</b>; si no respondes, se acepta solo. Si dices que no, el equipo comprador recupera todos sus Bucks y tú te quedas donde estabas. Esto aplica a los jugadores que tienen cuenta en el sitio.' : 'Esta temporada la administración apagó esta regla: los traspasos se hacen de una vez, sin esperar la respuesta del jugador.');
+
+    // ---------- admin ----------
+    var s6 = sec('admin', 'Si eres admin', 'En el panel, en <b>Mercado de fichajes</b> (también hay un botón en el Resumen):');
+    var st2 = h('ol', 'gm-steps');
+    [['Abrir', 'Por 24 horas, 3 días, 1 semana, 2 semanas o sin fecha de cierre.'], ['Programar', 'Elige cuándo abre y cuándo cierra, y el mercado se abre y se cierra solo.'], ['Extender o cerrar', 'Suma 24 horas, cambia o quita la fecha de cierre, o ciérralo ya. Al cerrar, las ofertas vencen y las subastas se anulan.'], ['Ajustar las reglas', 'Escala de precios (automática o fija), cláusula, comisión, fichajes por ventana, mínimo de plantilla, duración de subastas, fichar ya, vencimiento de ofertas y si el jugador decide. La escala automática se congela cada vez que abres el mercado.'], ['Vigilar', 'Ofertas activas, subastas, traspasos que esperan al jugador y jugadores en venta, con botones para anular.']].forEach(function (k) { var li = h('li'), d = h('div'); d.appendChild(h('b', null, k[0])); d.appendChild(h('span', null, k[1])); li.appendChild(d); st2.appendChild(li); });
+    s6.appendChild(st2);
+
+    // ---------- preguntas ----------
+    var s7 = sec('faq', 'Preguntas frecuentes'), fq = h('div', 'gm-faq');
+    [['¿Por qué no me deja fichar?', 'Revisa cuatro cosas: que el mercado esté abierto, que tengas un cupo libre (máximo 4), que no hayas hecho ya tus ' + (R.maxSigns || 'muchos') + ' fichajes de la ventana y que te alcancen los Bucks libres (no los apartados). El botón te dice el motivo si lo dejas presionado o pasas el mouse.'],
+     ['¿Por qué no puedo vender a nadie?', R.minSquad > 0 ? 'Porque tu plantilla está en el mínimo de ' + R.minSquad + ' jugadores. Ficha primero a alguien y después podrás vender.' : 'Revisa que el jugador no esté prestado ni esperando un traspaso.'],
+     ['Gané una subasta pero el jugador no aparece en mi equipo', 'Si tiene cuenta, está decidiendo: tiene ' + R.consentH + ' horas para aceptar. Tus Bucks ya se descontaron y quedan guardados; si dice que no, te los devolvemos completos.'],
+     ['¿Qué pasa con mis ofertas si cierra el mercado?', 'Vencen todas y los Bucks apartados vuelven a estar libres. Las subastas abiertas se anulan.'],
+     ['¿Un préstamo cuenta como fichaje?', 'Sí: cuenta para el equipo que recibe al jugador y ocupa un cupo en las dos plantillas mientras dura.'],
+     ['¿Puedo pagar la cláusula del DT?', 'No. El DT no tiene cláusula y no se puede vender.'], ['¿Por qué cambió el valor de un jugador?', 'Porque cambió su media, su forma, su rol o cuántos equipos lo buscan. Toca su nombre en el catálogo para ver el desglose.'], ['¿Cómo llega alguien a la zona Leyenda?', 'Con media de 95 o más, sumando logros: títulos, Balón de Oro, MVP y rachas de victorias. Sin logros, el tope es 100.']].forEach(function (k) { var d = h('details'), s0 = h('summary', null, k[0]); d.appendChild(s0); d.appendChild(h('p', null, k[1])); fq.appendChild(d); });
+    s7.appendChild(fq);
+    var cta = h('div', 'gm-cta'), a1 = h('a', 'mk-btn l', 'Ir al catálogo de fichajes →'), a2 = h('a', 'mk-btn', 'Mi equipo'); a1.href = 'mercado.html'; a2.href = 'mi-equipo.html#mercado'; cta.appendChild(a1); cta.appendChild(a2); app.appendChild(cta);
+    app.appendChild(h('p', 'foot', 'Magna Sports es una comunidad independiente y gratuita. No es una plataforma oficial de Supercell ni está afiliada a ella. Los Bits y los Bucks son monedas ficticias sin valor real.'));
+    if (location.hash) { var tg = document.getElementById(location.hash.slice(1)); if (tg) setTimeout(function () { tg.scrollIntoView(); }, 50); }
+  }
+  draw(); var rt = null; window.addEventListener('magna:update', function () { clearTimeout(rt); rt = setTimeout(draw, 400); });
+})();
+</script>
+<script src="mov.js" defer></script>
+</body></html>

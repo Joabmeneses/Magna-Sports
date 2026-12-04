@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest?v=9c894469"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=76ba40c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
 <title>Magna Arena · Inicio</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
@@ -324,8 +324,8 @@ body,.card,.mc,header{transition:background-color .4s,color .4s,border-color .4s
 var st=document.createElement('style');st.textContent='html.emb body{background:transparent!important;padding:0!important;min-height:0!important}html.emb body:before,html.emb body:after{display:none!important}html.emb header.mn,html.emb .mn-tz,html.emb .mv-dots,html.emb .mv-slw,html.emb .mlv,html.emb .mn-legal,html.emb .mv-up,html.emb .mv-pg,html.emb #otros,html.emb .vac,html.emb .hero.mob,html.emb .desk,html.emb footer,html.emb .pwa-b,html.emb .mn-ins{display:none!important}html.emb main.wrap{padding-top:0!important;margin-top:0!important}html.emb #marcador{margin-top:0!important}';document.head.appendChild(st);
 var last=0;function post(){var h=Math.ceil(document.querySelector('main')?document.querySelector('main').getBoundingClientRect().bottom+window.scrollY+8:document.body.scrollHeight);if(Math.abs(h-last)>2){last=h;try{parent.postMessage({magnaEmbed:h},'*')}catch(e){}}}
 setInterval(post,400);addEventListener('load',post);})();</script>
-</head>
-<body class="ac es">
+<link rel="stylesheet" href="tv.css?v=4"></head>
+<body class="tv ac es">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="stk" viewBox="0 0 100 100"><path d="M50 10c-18 0-30 14-30 34v8h60v-8C80 24 68 10 50 10z" fill="#141a3d"/><ellipse cx="50" cy="52" rx="22" ry="17" fill="#ffb36b"/><path d="M36 46h28" stroke="#141a3d" stroke-width="4" stroke-linecap="round"/><path d="M50 92C30 78 26 66 36 62c6-2 12 2 14 6 2-4 8-8 14-6 10 4 6 16-14 30z" fill="currentColor"/><path d="M38 14l6 8 6-10 6 10 6-8-2 12H40z" fill="currentColor"/></symbol>
 <symbol id="smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8 14.5c1 1.6 2.4 2.3 4 2.3s3-.7 4-2.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
@@ -585,5 +585,5 @@ if(!RM&&'IntersectionObserver' in window){var io=new IntersectionObserver(functi
  $$('.hero .meta,.hero h1,.hero p,.hero .cta,.hero .vs,.banner,.desk .card,.mc,.note').forEach(function(e,i){if(e.offsetParent===null)return;e.classList.add('rv');e.style.transitionDelay=(i%5)*70+'ms';io.observe(e)})}
 })();
 </script>
-<style>body.is-adm .demo{display:flex}</style><script>(function(){/* los botones de prueba solo los ve la administración */function go(){if(!window.MAGNA_SB)return;MAGNA_SB().then(function(c){return c.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(!s||s.user.is_anonymous)return;return c.rpc('is_admin').then(function(x){if(x&&x.data===true)document.body.classList.add('is-adm')})})}).catch(function(){})}if(document.readyState==='complete')go();else addEventListener('load',go)})();</script></body>
+<style>body.is-adm .demo{display:flex}</style><script>(function(){/* los botones de prueba solo los ve la administración */function go(){if(!window.MAGNA_SB)return;MAGNA_SB().then(function(c){return c.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(!s||s.user.is_anonymous)return;return c.rpc('is_admin').then(function(x){if(x&&x.data===true)document.body.classList.add('is-adm')})})}).catch(function(){})}if(document.readyState==='complete')go();else addEventListener('load',go)})();</script><script src="tv.js"></script></body>
 </html>

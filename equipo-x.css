@@ -1,0 +1,85 @@
+/* Perfil del equipo · revista abierta (equipo-x.js). Portada a todo lo ancho y dos páginas con el escudo en el pliegue. */
+html body.tv.tp.ex{--ink:#0a090d;--pap:#f1eef7;--mut:#948dab;--pu:#7c4dff;--pu2:#a98bff;--pu3:#2b1a5e;--rd:#ff5a6a;--line:rgba(241,238,247,.1);--hd:"Archivo",system-ui,sans-serif;--mono:"JetBrains Mono","Space Mono",ui-monospace,monospace;overflow-x:clip}
+html body.tv.tp.ex main.tp-w{max-width:1240px!important;padding-left:max(18px,env(safe-area-inset-left,0px))!important;padding-right:max(18px,env(safe-area-inset-right,0px))!important}
+/* ---------- portada: póster con el nombre cruzando la imagen ---------- */
+html body.tv.tp.ex .tp-cv{height:clamp(300px,40vw,470px)!important;clip-path:none!important;border-radius:0!important;margin:14px 0 0!important;
+  background:radial-gradient(60% 90% at 78% 30%,color-mix(in srgb,var(--tc) 70%,transparent),transparent 65%),radial-gradient(50% 60% at 15% 100%,rgba(255,90,106,.25),transparent 70%),linear-gradient(135deg,#2b1a5e,#120c26 60%,#0a090d)!important}
+html body.tv.tp.ex .tp-cv:before{background:repeating-linear-gradient(-62deg,rgba(255,255,255,.06) 0 1px,transparent 1px 22px)!important;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000)!important;mask-image:linear-gradient(90deg,transparent 30%,#000)!important}
+html body.tv.tp.ex .tp-cv:after{content:"Edición 2026 — Magna Arena"!important;inset:18px auto auto 22px!important;padding-right:0!important;background:none!important;font:700 10px var(--mono)!important;letter-spacing:.22em;color:rgba(241,238,247,.7)}
+html body.tv.tp.ex .tp-wm{-webkit-text-stroke:1.5px rgba(241,238,247,.16)!important;bottom:-4%!important}
+html body.tv.tp.ex .tp-cvb{top:auto!important;bottom:16px!important;left:auto!important;right:18px!important;gap:8px!important}
+html body.tv.tp.ex .tp-hd{margin-top:clamp(-240px,-17vw,-150px)!important;padding:0 22px!important;align-items:flex-end!important}
+html body.tv.tp.ex .tp-av{display:none!important}
+html body.tv.tp.ex .tp-nm h1{font-size:clamp(84px,14vw,200px)!important;line-height:.78!important;text-shadow:6px 6px 0 var(--pu),12px 12px 0 rgba(0,0,0,.5)!important}
+html body.tv.tp.ex .tp-nm h1:after{content:"."!important}
+html body.tv.tp.ex .tp-nm p{margin-top:16px!important;font-size:12px!important;color:var(--pap)!important;background:var(--ink);display:inline-block;padding:7px 12px}
+html body.tv.tp.ex .tp-nm p:before{display:none!important}
+html body.tv.tp.ex .tp-fl{align-self:flex-end;border-radius:999px!important;padding:12px 22px!important;box-shadow:5px 5px 0 var(--pu)!important}
+html body.tv.tp.ex .tp-ms{margin:26px 0 0!important}
+/* ---------- la revista abierta ---------- */
+html body.tv.tp.ex .ex-sp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:36px 0 10px;border:1px solid var(--line);box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+html body.tv.tp.ex .ex-sp:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:80px;margin-left:-40px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.45) 48%,rgba(255,255,255,.05) 50%,rgba(0,0,0,.35) 52%,transparent);z-index:3}
+html body.tv.tp.ex .ex-l,html body.tv.tp.ex .ex-r{position:relative;min-width:0;padding:34px 44px 40px}
+html body.tv.tp.ex .ex-l{background:linear-gradient(180deg,#0e0b18,#0a090d)}
+html body.tv.tp.ex .ex-r{background:linear-gradient(180deg,#1a1440,#120d2c 60%,#0e0a22)}
+/* pestaña vertical de página, como «INDIE | 4» */
+html body.tv.tp.ex .ex-pg{position:absolute;top:26px;writing-mode:vertical-rl;padding:12px 7px;background:var(--pap);color:var(--ink);font:800 10px var(--mono);letter-spacing:.3em;text-transform:uppercase;border-radius:999px}
+html body.tv.tp.ex .ex-pg.l{left:10px;transform:rotate(180deg)}
+html body.tv.tp.ex .ex-pg.r{right:10px}
+/* escudo grande en el pliegue */
+html body.tv.tp.ex .ex-big{position:absolute;left:50%;top:-74px;z-index:4;width:150px;height:150px;margin-left:-75px;pointer-events:none}
+html body.tv.tp.ex .ex-bc,html body.tv.tp.ex .ex-bc .cr{width:150px!important;height:150px!important;border-radius:28px!important;font:900 60px var(--hd)!important;font-stretch:70%!important}
+html body.tv.tp.ex .ex-bc{transform:rotate(-6deg);box-shadow:0 0 0 5px var(--pap),12px 12px 0 var(--pu),0 30px 60px -10px rgba(0,0,0,.8)!important;overflow:hidden;animation:exBob 4.5s ease-in-out infinite;background:var(--tc,#7c4dff)}
+@keyframes exBob{50%{transform:rotate(-3deg) translateY(-8px)}}
+/* ficha: el recuadro «sinopsis» */
+html body.tv.tp.ex .ex-fi{position:relative;margin:6px 0 22px;padding:16px 18px 6px;background:linear-gradient(160deg,#2b1a5e,#1a1238);border-left:4px solid var(--pu2)}
+html body.tv.tp.ex .ex-lb{display:inline-block;margin-bottom:6px;padding:4px 10px;background:var(--pap);color:var(--ink);font:800 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase}
+html body.tv.tp.ex .ex-fi .tp-st{grid-template-columns:repeat(2,1fr)!important;margin:6px 0 0!important;border:0!important}
+html body.tv.tp.ex .ex-fi .tp-st>div{border-left:0!important;padding:10px 0 12px!important;border-top:1px solid var(--line)!important}
+html body.tv.tp.ex .ex-fi .tp-st>div:nth-child(-n+2){border-top:0!important}
+html body.tv.tp.ex .ex-fi .tp-st b{font-size:clamp(44px,4.6vw,64px)!important}
+html body.tv.tp.ex .ex-l .tp-hl{margin:0 0 10px!important}
+/* títulos dentro de la revista */
+html body.tv.tp.ex .ex-sp .tp-sh{margin:34px 0 14px!important;padding-top:0!important;border-top:0!important}
+html body.tv.tp.ex .ex-sp .tp-sh:before{display:none!important}
+html body.tv.tp.ex .ex-sp .tp-sh h2{margin-top:0!important;font-size:clamp(40px,4.4vw,60px)!important;position:relative;padding-bottom:8px}
+html body.tv.tp.ex .ex-sp .tp-sh h2:before{content:"";position:absolute;left:0;bottom:0;width:44px;height:3px;background:var(--rd)}
+html body.tv.tp.ex .ex-sp .tp-sh small{font-size:9.5px!important}
+/* jugadores: 2×2 pósters */
+html body.tv.tp.ex .ex-jg .tp-pl{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important;gap:14px!important}
+html body.tv.tp.ex .ex-jg .tp-p{width:auto!important;min-width:0!important;height:240px!important}
+/* página 02: partidos como «banda sonora», estadísticas como «requisitos» */
+html body.tv.tp.ex .ex-pt .tp-mt{border-top:0!important;display:grid;gap:10px}
+html body.tv.tp.ex .ex-pt .tp-m{background:rgba(10,9,13,.55)!important;border:1px solid var(--line)!important;padding:14px 14px!important}
+html body.tv.tp.ex .ex-pt .tp-m:hover{border-color:var(--pu2)!important}
+html body.tv.tp.ex .ex-pt .tp-go{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--pap);color:var(--ink)!important;font:800 10px var(--mono)!important}
+html body.tv.tp.ex .ex-pt .tp-more{border-radius:999px!important;background:var(--pap)!important;color:var(--ink)!important;border:0!important;box-shadow:4px 4px 0 var(--pu)!important}
+html body.tv.tp.ex .ex-es .tp-gr{grid-template-columns:1fr!important;border-top:0!important}
+html body.tv.tp.ex .ex-es .tp-g{display:flex!important;align-items:baseline;justify-content:space-between;gap:14px;border-left:0!important;padding:10px 0!important;border-bottom:1px dashed rgba(241,238,247,.18)!important}
+html body.tv.tp.ex .ex-es .tp-g:before{content:"•";color:var(--pu2);font:900 18px var(--hd);margin-right:-4px}
+html body.tv.tp.ex .ex-es .tp-g b{order:2;font-size:clamp(36px,3.6vw,48px)!important}
+html body.tv.tp.ex .ex-es .tp-g span{order:1;flex:1;margin:0!important;font-size:11px!important;color:var(--pap)!important}
+html body.tv.tp.ex .ex-es .tp-g .tp-fm{order:3}
+html body.tv.tp.ex .ex-es .tp-cp{margin-top:22px}
+html body.tv.tp.ex .ex-es .tp-cp:before{content:"Compite en";display:block;margin-bottom:8px;font:800 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--pap)}
+html body.tv.tp.ex .ex-es .tp-c{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border-bottom:0!important;padding:8px 0!important}
+html body.tv.tp.ex .ex-es .tp-c:after{content:"Ver ↗";padding:8px 16px;border-radius:999px;background:var(--pap);color:var(--ink);font:800 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;box-shadow:3px 3px 0 var(--pu);grid-column:3;grid-row:1/3}
+html body.tv.tp.ex .ex-es .tp-c i{grid-row:1/3;width:34px!important;height:34px!important;border-radius:50%!important;background:var(--pu)!important}
+html body.tv.tp.ex .ex-es .tp-c b{grid-column:2;font-size:20px!important}
+html body.tv.tp.ex .ex-es .tp-c span{grid-column:2}
+html body.tv.tp.ex .ex-vt .tp-sh h2{font-size:clamp(36px,3.8vw,52px)!important}
+/* celular: las páginas una debajo de la otra */
+@media (max-width:860px){
+  html body.tv.tp.ex .ex-sp{grid-template-columns:1fr}
+  html body.tv.tp.ex .ex-sp:after{display:none}
+  html body.tv.tp.ex .ex-l,html body.tv.tp.ex .ex-r{padding:30px 20px 34px 44px}
+  html body.tv.tp.ex .ex-pg.r{left:10px;right:auto;transform:rotate(180deg)}
+  html body.tv.tp.ex .ex-big{left:auto;right:14px;top:-60px;width:110px;height:110px;margin-left:0}
+  html body.tv.tp.ex .ex-bc,html body.tv.tp.ex .ex-bc .cr{width:110px!important;height:110px!important;font-size:44px!important}
+  html body.tv.tp.ex .tp-hd{margin-top:-120px!important;padding:0 12px!important}
+  html body.tv.tp.ex .tp-nm h1{font-size:clamp(64px,18vw,110px)!important}
+}
+@media (max-width:480px){html body.tv.tp.ex .ex-jg .tp-p{height:200px!important}html body.tv.tp.ex .ex-jg .tp-p em{font-size:70px!important}}
+html body.tv.tp.ex .tp-nm h1:after,html body.tv.tp.ex .tp-sh h2:after{background:none!important;width:auto!important;height:auto!important;position:static!important;display:inline!important;border:0!important;box-shadow:none!important;transform:none!important;margin:0!important;padding:0!important}
+html body.tv.tp.ex .tp-cvb{top:16px!important;bottom:auto!important}
+html body.tv.tp.ex .tp-cv:after{inset:auto auto 18px 22px!important}

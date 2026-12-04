@@ -65,11 +65,13 @@ ADMIN_MOD('live', function (A) {
     var nb = h('button', 'gnone' + (cur === null ? ' on' : '')); nb.type = 'button'; nb.textContent = noneLabel; nb.onclick = function () { onPick(null); }; pk.appendChild(nb);
     return pk;
   }
+  function quickGoal(m, side, pid) { CELE = { id: m.id, side: side, who: pid ? MAGNA.playerName(pid) : null, t: Date.now() }; liveAct(m, function () { if (side === 'a') m.as = (m.as || 0) + 1; else m.hs = (m.hs || 0) + 1; addEv(m, { k: 'goal', side: side, player: pid || null, score: m.hs + '-' + m.as }); }, pid ? '¡Gol de ' + MAGNA.playerName(pid) + '!' : '¡Gol registrado!'); }
+  var LTAB = {};
   function goalDlg(m, side) {
     var tid = side === 'a' ? m.away : m.home;
     dialog('⚽ Gol de ' + MAGNA.teamName(tid), function (b, close) {
       b.appendChild(h('p', 'sub', '¿Quién anotó? Toca al goleador: suma el gol al marcador y a sus estadísticas.'));
-      b.appendChild(scorerPick(m, side, undefined, function (pid) { close(); CELE = { id: m.id, side: side, who: pid ? MAGNA.playerName(pid) : null, t: Date.now() }; liveAct(m, function () { if (side === 'a') m.as = (m.as || 0) + 1; else m.hs = (m.hs || 0) + 1; addEv(m, { k: 'goal', side: side, player: pid || null, score: m.hs + '-' + m.as }); }, pid ? '¡Gol de ' + MAGNA.playerName(pid) + '!' : '¡Gol registrado!'); }, 'Gol sin goleador (lo eliges después)'));
+      b.appendChild(scorerPick(m, side, undefined, function (pid) { close(); quickGoal(m, side, pid); }, 'Gol sin goleador (lo eliges después)'));
     });
   }
   function scorerEdit(m, ev) {
@@ -197,13 +199,87 @@ ADMIN_MOD('live', function (A) {
     var ICO = { start: '▶', goal: '⚽', mode: '🎮', set: '✔', sub: '⇄', ht: '⏸', resume: '▶', end: '🏁', note: '💬' };
     (L.ev || []).slice().reverse().forEach(function (e) { var r = h('div', 'ev' + (e.k === 'goal' ? ' goal' : e.k === 'note' ? ' note' : '')); r.appendChild(h('span', 'mn', e.min ? e.min + "'" : '')); r.appendChild(h('span', 'ic', ICO[e.k] || '•')); var et = h('span', null, MAGNA.eventText(m, e)); r.appendChild(et); r.appendChild(h('time', null, (e.at || '').slice(11, 16))); if (e.k === 'goal') { var eb = h('button', 'evx', e.player ? '✎ Goleador' : '+ Elegir goleador'); eb.type = 'button'; eb.title = 'Elegir o cambiar quién anotó'; eb.onclick = function () { scorerEdit(m, e); }; et.appendChild(eb); } tl.appendChild(r); });
     if (!(L.ev || []).length) tl.appendChild(h('p', 'hint', 'Aquí aparecerá cada acción del partido.'));
-    tlw.appendChild(tl); con.appendChild(tlw); wrap.appendChild(con); b.appendChild(wrap);
+    tlw.appendChild(tl); con.appendChild(tlw); wrap.appendChild(con);
+    // panel nuevo: columna derecha con minuto a minuto, transmisión y valoraciones (sala de control)
+    if (document.body.classList.contains('mn')) mnLayout(m, L, live, fin, con, wrap, tlw, typeof tvg !== 'undefined' ? tvg : null, typeof vg !== 'undefined' ? vg : null, cgM);
+    b.appendChild(wrap);
     if (live) b.appendChild(h('p', 'lv-keys', '⌨️ Atajos: Q gol local · P gol visitante · S cambio · Z deshacer · N siguiente paso'));
     if (CELE && CELE.id === m.id && Date.now() - CELE.t < 4000) { var c0 = CELE; CELE = null; var ov = h('div', 'lv-cele'), tc = MAGNA.teamColor(c0.side === 'a' ? m.away : m.home); ov.style.setProperty('--tc', tc);
       for (var q = 0; q < 16; q++) { var cf = h('i'); cf.style.setProperty('--x', (Math.cos(q / 16 * 6.283) * (120 + (q % 3) * 40)).toFixed(0) + 'px'); cf.style.setProperty('--y', (Math.sin(q / 16 * 6.283) * (90 + (q % 4) * 25)).toFixed(0) + 'px'); cf.style.background = ['#ffc53d', '#ff6b2c', '#32d583', '#ff5fa2', '#4cc3ff', tc][q % 6]; ov.appendChild(cf); }
       var cb2 = h('div', 'lv-cb'); cb2.appendChild(h('b', null, '¡GOOOL!')); cb2.appendChild(h('span', null, MAGNA.teamName(c0.side === 'a' ? m.away : m.home) + (c0.who ? ' · ' + c0.who : ''))); cb2.appendChild(h('em', null, (m.hs || 0) + ' - ' + (m.as || 0))); ov.appendChild(cb2); con.appendChild(ov); setTimeout(function () { ov.remove(); }, 1900); }
   }
   // pulso del partido: goles, cambios, nota media y candidato a MVP
+  // ---------- panel nuevo: gol en un toque, pestañas, barra del pulgar en el celular ----------
+  // notas de los jugadores (panel nuevo): deslizador, color por nota, goles, MVP y sugerencia automática
+  function rtColor(v) { return v == null ? 'var(--dim)' : v < 5 ? '#ff5d6c' : v < 6.5 ? '#f5b84a' : v < 8 ? '#9be15d' : '#c6ff1a'; }
+  function rtWord(v) { return v == null ? 'Sin nota' : v < 4 ? 'Muy flojo' : v < 5.5 ? 'Flojo' : v < 6.5 ? 'Normal' : v < 7.5 ? 'Bien' : v < 8.5 ? 'Muy bien' : v < 9.5 ? 'Crack' : 'Leyenda'; }
+  function ratingsMN(m, L, fin) {
+    var R = (m.live && m.live.ratings) || {}, w = h('div', 'cg rt'), goals = {}, subIn = {};
+    (L.ev || []).forEach(function (e) { if (e.k === 'goal' && e.player) goals[e.player] = (goals[e.player] || 0) + 1; if (e.k === 'sub' && e.in) subIn[e.in] = 1; });
+    var hd = h('div', 'rt-h'), ht = h('div'); ht.appendChild(h('h4', null, 'Notas de los jugadores')); ht.appendChild(h('small', null, 'Desliza o usa − / +. Sin nota cuenta como 6. Toca ⭐ para elegir al MVP.')); hd.appendChild(ht);
+    var acts = h('div', 'rt-acts'); acts.appendChild(btn('✨ Sugerir notas', function () { liveAct(m, function () { var l = ensureLive(m); l.ratings = l.ratings || {}; var won = (m.hs || 0) === (m.as || 0) ? null : (m.hs || 0) > (m.as || 0) ? 'h' : 'a';
+        [['h', m.home], ['a', m.away]].forEach(function (sd) { ids(sd).forEach(function (pid) { if (l.ratings[pid] != null) return; var v = 6 + Math.min(3, (goals[pid] || 0) * 1.5) + (won ? (won === sd[0] ? 0.5 : -0.5) : 0); if (String(l.mvp) === String(pid)) v = Math.max(v, 8.5); l.ratings[pid] = Math.max(1, Math.min(10, Math.round(v * 2) / 2)); }); }); }, 'Notas sugeridas: ajústalas si quieres'); }, 'sm'));
+    var anyR = Object.keys(R).length; if (anyR) acts.appendChild(btn('Borrar notas', function () { confirmBox('¿Borrar todas las notas?', 'Las notas de este partido vuelven a quedar vacías (cuentan como 6).', 'Borrar', function () { liveAct(m, function () { ensureLive(m).ratings = {}; }, 'Notas borradas'); }); }, 'sm d'));
+    hd.appendChild(acts); w.appendChild(hd);
+    function ids(sd) { var x = ((L.lineup && L.lineup[sd[0]]) || []).slice(); (L.ev || []).forEach(function (e) { if (e.k === 'sub' && e.side === sd[0] && e.in && x.indexOf(e.in) < 0) x.push(e.in); }); if (!x.length) x = squadOf(sd[1]).map(function (p) { return p.id; }); return x; }
+    function set(pid, nv) { liveAct(m, function () { var l = ensureLive(m); l.ratings = l.ratings || {}; if (nv == null) delete l.ratings[pid]; else l.ratings[pid] = nv; }); }
+    var grid = h('div', 'rt-g');
+    [['h', m.home], ['a', m.away]].forEach(function (sd) { var col = h('div', 'rt-col'), tc = MAGNA.teamColor(sd[1]); col.style.setProperty('--tc', tc); var list = ids(sd).map(function (id) { return by(S().players, id); }).filter(Boolean);
+      var avg = list.length ? list.reduce(function (a, p) { return a + (R[p.id] == null ? 6 : R[p.id]); }, 0) / list.length : null;
+      var th = h('div', 'rt-th'); th.appendChild(M.crest(sd[1], MAGNA.teamName(sd[1]), 26)); th.appendChild(h('b', null, MAGNA.teamName(sd[1]))); var av = h('em', null, avg == null ? '—' : avg.toFixed(1).replace('.', ',')); av.style.color = rtColor(avg); av.title = 'Nota media del equipo'; th.appendChild(av); col.appendChild(th);
+      if (!list.length) col.appendChild(h('p', 'hint', 'Sin jugadores registrados.'));
+      list.forEach(function (p) { var v = R[p.id], c = h('div', 'rt-c' + (v == null ? ' empty' : '') + (String(L.mvp) === String(p.id) ? ' mvp' : '')); c.style.setProperty('--rc', rtColor(v));
+        var top = h('div', 'rt-top'), avt = h('span', 'rt-av', p.name.slice(0, 2).toUpperCase()); top.appendChild(avt);
+        var nm = h('div', 'rt-nm'); nm.appendChild(h('b', null, p.name)); var tags = h('span', 'rt-tags'); if (goals[p.id]) tags.appendChild(h('i', 'g', '⚽ ' + goals[p.id])); if (subIn[p.id]) tags.appendChild(h('i', null, '⇄ Entró')); var wd = h('i', 'w', rtWord(v)); tags.appendChild(wd); nm.appendChild(tags); top.appendChild(nm);
+        var star = h('button', 'rt-star' + (String(L.mvp) === String(p.id) ? ' on' : ''), '★'); star.type = 'button'; star.title = String(L.mvp) === String(p.id) ? 'Quitar MVP' : 'Elegir MVP'; star.setAttribute('aria-label', star.title + ': ' + p.name);
+        star.onclick = function () { var on = String(L.mvp) === String(p.id); liveAct(m, function () { ensureLive(m).mvp = on ? null : p.id; if (!on) MAGNA.addNews('mvp', 'MVP de ' + MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away) + ': ' + p.name + '.'); }, on ? 'MVP quitado' : '⭐ MVP: ' + p.name); }; top.appendChild(star);
+        var val = h('strong', 'rt-v', v == null ? '—' : String(v).replace('.', ',')); top.appendChild(val); c.appendChild(top);
+        var row = h('div', 'rt-row'), mi = h('button', 'rt-pm', '−'), pl = h('button', 'rt-pm', '+'), rg = h('input', 'rt-rg'); mi.type = pl.type = 'button'; mi.setAttribute('aria-label', 'Bajar nota de ' + p.name); pl.setAttribute('aria-label', 'Subir nota de ' + p.name);
+        rg.type = 'range'; rg.min = 1; rg.max = 10; rg.step = 0.5; rg.value = v == null ? 6 : v; rg.setAttribute('aria-label', 'Nota de ' + p.name); rg.style.setProperty('--p', ((Number(rg.value) - 1) / 9 * 100) + '%');
+        rg.oninput = function () { var x = Number(rg.value); val.textContent = String(x).replace('.', ','); wd.textContent = rtWord(x); c.style.setProperty('--rc', rtColor(x)); c.classList.remove('empty'); rg.style.setProperty('--p', ((x - 1) / 9 * 100) + '%'); };
+        rg.onchange = function () { set(p.id, Number(rg.value)); };
+        mi.onclick = function () { set(p.id, Math.max(1, (v == null ? 6 : v) - 0.5)); }; pl.onclick = function () { set(p.id, Math.min(10, (v == null ? 6 : v) + 0.5)); };
+        row.appendChild(mi); row.appendChild(rg); row.appendChild(pl); c.appendChild(row); col.appendChild(c); });
+      grid.appendChild(col); });
+    w.appendChild(grid);
+    return w;
+  }
+  function mnLayout(m, L, live, fin, con, wrap, tlw, tvg, vg, cgM) {
+    var canGoal = live && L.phase !== 'HT';
+    // gol en un toque: jugadores en cancha bajo cada equipo
+    if (canGoal) [['h', m.home], ['a', m.away]].forEach(function (sd) { var t = con.querySelector('.sb .t-' + sd[0]); if (!t) return;
+      var ids = onField(m, sd[0]); if (!ids.length) ids = squadOf(sd[1]).slice(0, 4).map(function (p) { return p.id; });
+      var pad = h('div', 'lv-gp'); ids.slice(0, 5).forEach(function (pid) { var p = by(S().players, pid); if (!p) return; var b = h('button', 'lv-gpp'); b.type = 'button'; b.title = 'Gol de ' + p.name; b.appendChild(h('span', null, p.name.slice(0, 2).toUpperCase())); b.appendChild(h('em', null, p.name)); b.onclick = function () { quickGoal(m, sd[0], pid); }; pad.appendChild(b); });
+      var nb = h('button', 'lv-gpp none'); nb.type = 'button'; nb.title = 'Gol sin goleador'; nb.appendChild(h('span', null, '?')); nb.appendChild(h('em', null, 'Luego')); nb.onclick = function () { quickGoal(m, sd[0], null); }; pad.appendChild(nb);
+      var hd = h('small', 'lv-gph', 'Toca al goleador'); t.appendChild(hd); t.appendChild(pad); });
+    if (vg && (live || fin)) { var nvg = ratingsMN(m, L, fin); if (vg.parentNode) vg.parentNode.removeChild(vg); vg = nvg; }
+    // pestañas: lo secundario se agrupa
+    var narN = con.querySelector('.lv-nar'), pulN = con.querySelector('.lv-pulse'), mob = window.matchMedia && matchMedia('(max-width: 1320px)').matches;
+    var P = [];
+    if (narN || cgM) P.push(['nar', live ? '🎙️ Narrar' : '🎮 Modo y sets', [narN, cgM]]);
+    if (pulN) P.push(['pul', '📊 Pulso', [pulN]]);
+    if (tvg) P.push(['tv', '📺 Transmisión', [tvg]]);
+    if (vg) P.push(['val', '⭐ Notas', [vg]]);
+    if (mob) P.push(['feed', '🕒 Minuto a minuto', [tlw]]);
+    P = P.filter(function (x) { return x[2].some(Boolean); });
+    var key = fin ? 'fin' : live ? 'live' : 'pre', def = fin ? (vg ? 'val' : 'feed') : live ? 'nar' : 'nar', cur = LTAB[key] && P.some(function (x) { return x[0] === LTAB[key]; }) ? LTAB[key] : (P.some(function (x) { return x[0] === def; }) ? def : (P[0] || [])[0]);
+    if (P.length) { var tabs = h('div', 'lv-tabs'), panes = h('div', 'lv-panes'); tabs.setAttribute('role', 'tablist');
+      P.forEach(function (x) { var b = h('button', x[0] === cur ? 'on' : null, x[1]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', x[0] === cur ? 'true' : 'false');
+        var pn = h('div', 'lv-pane'); pn.hidden = x[0] !== cur; x[2].forEach(function (n) { if (n) pn.appendChild(n); }); panes.appendChild(pn);
+        b.onclick = function () { LTAB[key] = x[0]; [].forEach.call(tabs.children, function (y) { y.classList.toggle('on', y === b); y.setAttribute('aria-selected', y === b ? 'true' : 'false'); }); [].forEach.call(panes.children, function (y) { y.hidden = y !== pn; }); }; tabs.appendChild(b); });
+      con.appendChild(tabs); con.appendChild(panes); setTimeout(function () { var o = tabs.querySelector('.on'); if (o && o.offsetLeft + o.offsetWidth > tabs.clientWidth) tabs.scrollLeft = o.offsetLeft - 8; }, 0); }
+    if (!mob) { var sdc = h('div', 'lv-side'); tlw.classList.add('lv-feed'); sdc.appendChild(tlw); wrap.appendChild(sdc); wrap.classList.add('lv3'); } else tlw.classList.add('lv-feed');
+    // celular: marcador fijo arriba y barra del pulgar abajo
+    if (live) { var mini = h('div', 'lv-mini'); mini.style.setProperty('--hc', MAGNA.teamColor(m.home)); mini.style.setProperty('--ac', MAGNA.teamColor(m.away));
+      mini.appendChild(h('b', null, MAGNA.teamName(m.home))); mini.appendChild(h('strong', null, (m.hs || 0) + '–' + (m.as || 0))); mini.appendChild(h('b', null, MAGNA.teamName(m.away)));
+      var mc = h('em', null, MAGNA.liveClock(m)); mini.appendChild(mc); wrap.appendChild(mini);
+      var it = setInterval(function () { if (!document.body.contains(mc)) return clearInterval(it); mc.textContent = MAGNA.liveClock(m); }, 1000);
+      var th = h('div', 'lv-thumb'); th.style.setProperty('--hc', MAGNA.teamColor(m.home)); th.style.setProperty('--ac', MAGNA.teamColor(m.away));
+      [['h', m.home], ['a', m.away]].forEach(function (sd) { var b = h('button', 'lv-tg lv-tg-' + sd[0]); b.type = 'button'; b.disabled = !canGoal; b.appendChild(h('span', null, '⚽')); b.appendChild(h('b', null, MAGNA.teamName(sd[1]))); b.onclick = function () { goalDlg(m, sd[0]); }; th.appendChild(b); });
+      var sb2 = h('button', 'lv-ts'); sb2.type = 'button'; sb2.title = 'Sustitución'; sb2.setAttribute('aria-label', 'Sustitución'); sb2.textContent = '⇄'; sb2.onclick = function () { subDlg(m); }; th.appendChild(sb2);
+      var ub = h('button', 'lv-ts'); ub.type = 'button'; ub.title = 'Deshacer'; ub.setAttribute('aria-label', 'Deshacer'); ub.textContent = '↶'; ub.disabled = !($.UNDO[m.id] && $.UNDO[m.id].length); ub.onclick = function () { var x = [].filter.call(con.querySelectorAll('.cb'), function (y) { return /Deshacer/.test(y.textContent); })[0]; if (x) x.click(); }; th.appendChild(ub);
+      wrap.appendChild(th); }
+  }
   function pulse(m) {
     var L = m.live || {}, R = L.ratings || {}, w = h('div', 'lv-pulse'), st = {};
     ['h', 'a'].forEach(function (sd) { var ids = onField(m, sd), rs = ids.map(function (id) { return R[id]; }).filter(function (v) { return v != null; });

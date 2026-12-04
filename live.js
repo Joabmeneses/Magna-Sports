@@ -9,7 +9,7 @@
     '.mlv{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:14px;z-index:80;display:flex;gap:8px;max-width:calc(100% - 24px);overflow-x:auto;padding:2px;font-family:Archivo,system-ui,sans-serif;scrollbar-width:none}' +
     '.mlv::-webkit-scrollbar{display:none}' +
     '@media(max-width:460px){.mlv button{gap:7px;padding:7px 12px 7px 10px;font-size:13px}.mlv small{display:none}.mlv .s{font-size:14px;padding:2px 6px}}' +
-    '.mlv button{flex:none;display:flex;align-items:center;gap:10px;background:rgba(15,19,38,.94);backdrop-filter:blur(10px);border:1px solid rgba(255,90,54,.7);color:#f1f3fb;border-radius:999px;padding:9px 16px 9px 12px;cursor:pointer;font:600 14px Archivo,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:mlvIn .5s cubic-bezier(.2,.9,.2,1) both}' +
+    '.mlv button{flex:none;display:flex;align-items:center;gap:10px;background:rgba(15,19,38,.98);border:1px solid rgba(255,90,54,.7);color:#f1f3fb;border-radius:999px;padding:9px 16px 9px 12px;cursor:pointer;font:600 14px Archivo,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:mlvIn .5s cubic-bezier(.2,.9,.2,1) both}' +
     '@keyframes mlvIn{from{opacity:0;transform:translateY(20px)}}' +
     '.mlv .d{display:inline-flex;align-items:center;gap:6px;color:#ff5a36;font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.1em}' +
     '.mlv .d:before{content:"";width:8px;height:8px;border-radius:50%;background:#ff5a36;animation:mlvB 1.2s infinite}@keyframes mlvB{50%{opacity:.2}}' +
@@ -62,7 +62,7 @@
     var RT = (m.live && m.live.ratings) || {}, rk = Object.keys(RT).map(function (id) { return [Number(id), RT[id]]; }).sort(function (a, b) { return b[1] - a[1]; });
     if (rk.length) { md.appendChild(el('h4', null, 'Valoraciones')); var vr = el('div', 'tg'); vr.style.justifyContent = 'flex-start'; rk.slice(0, 8).forEach(function (x) { var s = el('span', null, (MAGNA.playerName(x[0]) || '—') + ' · ' + String(x[1]).replace('.', ',')); if (x[1] >= 8) s.style.cssText = 'background:rgba(46,229,157,.18);color:#2ee59d'; vr.appendChild(s); }); md.appendChild(vr); }
     md.appendChild(el('h4', null, 'Minuto a minuto'));
-    var ICO = { start: '▶', goal: '⚽', mode: '🎮', set: '✔', sub: '⇄', ht: '⏸', resume: '▶', end: '🏁' }, ev = ((m.live && m.live.ev) || []).slice().reverse();
+    var ICO = { start: '▶', goal: '⚽', mode: '🎮', set: '✔', sub: '⇄', ht: '⏸', resume: '▶', end: '🏁', note: '💬' }, ev = ((m.live && m.live.ev) || []).slice().reverse();
     if (!ev.length) md.appendChild(el('p', 'nt', 'El partido acaba de empezar.'));
     ev.forEach(function (e) { var r = el('div', 'mlev'); r.appendChild(el('span', 'm', e.min ? e.min + "'" : '')); r.appendChild(el('span', 'i', ICO[e.k] || '•')); r.appendChild(el('span', null, MAGNA.eventText(m, e))); md.appendChild(r); });
     md.appendChild(el('p', 'nt', 'En tiempo real: lo narra el administrador y aparece aquí al instante.' + (window.MAGNA_TZ ? ' Horas en ' + MAGNA_TZ.label + '.' : '')));
@@ -78,11 +78,16 @@
     return { goal: goal, other: core(prev) !== core(next) || (statusChange && !window.MAGNA_HANDLES_MATCHES) };
   }
   if (!window.MAGNA_SB || MAGNA.cloud.source !== 'cloud') return;
+  // revisa (máximo cada 5 min, lo controla la base de datos) si hay coaches por avisar antes de su partido
+  setTimeout(function () { window.MAGNA_SB().then(function (sb) { return sb.rpc('remind_tick'); }).catch(function () {}); }, 6000);
+  var uT = null, uPrev = null;
   window.MAGNA_SB().then(function (sb) {
     sb.channel('magna-site').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'site_state' }, function (p) {
       var data = p.new && p.new.data; if (!data || !data.v) return;
       var prev = MAGNA.S, c = changed(prev, data); MAGNA.cloud.applyRemote(data); refreshList(); pills();
-      try { window.dispatchEvent(new CustomEvent('magna:update', { detail: { prev: prev } })); } catch (e) {}
+      // varias actualizaciones seguidas (goles, narración, cronómetro) se juntan: las páginas se redibujan una vez
+      // por tanda, con el estado de antes de la primera para que las animaciones de gol sigan funcionando
+      if (!uT) { uPrev = prev; uT = setTimeout(function () { var pv = uPrev; uT = null; uPrev = null; try { window.dispatchEvent(new CustomEvent('magna:update', { detail: { prev: pv } })); } catch (e) {} }, 150); }
       if (c.goal) [].forEach.call(bar.children, function (b) { b.classList.add('flash'); setTimeout(function () { b.classList.remove('flash'); }, 2000); });
       if (openId) { var m = MAGNA.by(MAGNA.S.matches, openId); if (m && m.status === 'live') open(m); else if (curOv) { curOv.remove(); curOv = null; openId = null; } }
       if (c.other && !note) { note = el('button', 'mlvn', 'Hay novedades · Toca para actualizar'); note.onclick = function () { location.reload(); }; document.body.appendChild(note); }

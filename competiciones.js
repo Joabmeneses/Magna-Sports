@@ -11,19 +11,15 @@
       var sc = document.createElement('script'); sc.src = 'llaves-poster.js'; sc.onload = function () { var q = LP; LP = null; q.forEach(function (f) { f(); }); }; document.head.appendChild(sc); } if (LP) LP.push(cb); }
   // cuadro de una eliminatoria a ida y vuelta: ida, vuelta, global y desempate de cada llave
   function tiesDom(c) {
-    var R = MAGNA.koTies(c); if (!R) return null; var w = h('div', 'kt'), sc = h('div', 'kt-sc'); w.appendChild(sc);
-    var tn = function (t) { return t == null ? 'Por definir' : MAGNA.teamName(t); }, num = function (m, t) { return m && m.status === 'finished' ? String(m.home === t ? m.hs : m.as) : m && m.status === 'live' ? '•' : '–'; };
-    R.forEach(function (r, ri) { var col = h('div', 'kt-c'); col.style.setProperty('--n', ri); var RCX = { 'Cuartos de final': ['🔥 Cuartos', 'q'], 'Semifinales': ['⚡ Semis', 's'], 'Final': ['👑 Final', 'f'], 'Octavos de final': ['🌀 Octavos', 'o'] }[r.round] || [r.round, 'o']; col.classList.add('kt-' + RCX[1]); col.appendChild(h('h4', 'kt-rh', RCX[0]));
-      r.ties.forEach(function (t, i) { var chP = c.state && c.state.champion != null && t.win === c.state.champion, cd = h('div', 'kt-t' + (chP ? ' cp' : '') + (t.win != null ? ' done' : '') + (t.live ? ' live' : '') + (t.a == null && t.b == null ? ' tbd' : '')), hd = h('div', 'kt-h mono');
-        var bd = window.LlavesPoster ? LlavesPoster.badges(t) : []; hd.appendChild(h('span', null, (r.round === 'Final' ? 'Gran final' : 'Llave ' + (i + 1)) + (t.live ? ' · 🔴 en vivo' : '') + (bd.length ? ' · ' + bd[0][0] : ''))); ['Ida', 'Vta', 'Global'].forEach(function (x) { hd.appendChild(h('span', null, x)); }); cd.appendChild(hd);
-        [[t.a, t.ga], [t.b, t.gb]].forEach(function (x) { var row = h('div', 'kt-r' + (t.win != null ? (t.win === x[0] ? ' w' : ' l') : '')), nm = h('div', 'kt-n');
-          if (x[0] != null) nm.appendChild(M.crest(x[0], MAGNA.teamName(x[0]), 22)); nm.appendChild(h('span', null, tn(x[0]))); row.appendChild(nm);
-          row.appendChild(h('span', null, num(t.ida, x[0]))); row.appendChild(h('span', null, num(t.vta, x[0]))); row.appendChild(h('b', null, t.ida && t.ida.status === 'finished' ? String(x[1]) : '–')); cd.appendChild(row); });
-        if (t.des) cd.appendChild(h('div', 'kt-d', '⚖ Desempate: ' + (t.des.status === 'finished' ? MAGNA.teamName(t.des.home) + ' ' + t.des.hs + ' - ' + t.des.as + ' ' + MAGNA.teamName(t.des.away) : 'por jugar')));
-        else if (t.ida && t.vta && t.ida.status === 'finished' && t.vta.status === 'finished' && t.win == null) cd.appendChild(h('div', 'kt-d', '⚖ Global empatado: habrá desempate'));
-        col.appendChild(cd); });
-      sc.appendChild(col); });
-    var ch = c.state && c.state.champion; if (ch != null) { var cc = h('div', 'kt-ch'); cc.appendChild(M.trophyImg(c.name, 'torneo', 92)); var tx = h('div'); tx.appendChild(h('small', 'mono', 'Campeón')); tx.appendChild(h('b', null, MAGNA.teamName(ch))); cc.appendChild(tx); w.insertBefore(cc, sc); }
+    var R = MAGNA.koTies(c); if (!R) return null; var st = c.state || {}, sc = function (m, t) { return m && (m.status === 'finished' || m.status === 'live') ? (m.home === t ? m.hs : m.as) + '-' + (m.home === t ? m.as : m.hs) : '–'; }, go = function (m) { return m ? 'partido.html?id=' + m.id : null; };
+    var rounds = R.map(function (r, ri) { return { name: r.round, ties: r.ties.map(function (t, i) { var pl = [t.ida, t.vta].some(function (m) { return m && m.status === 'finished'; }), nx = [t.ida, t.vta, t.des].filter(function (m) { return m && m.status !== 'finished'; })[0];
+      var x = { a: t.a, b: t.b, win: t.win, live: t.live, sa: pl ? t.ga : null, sb: pl ? t.gb : null, at: (nx || t.des || t.vta || t.ida || {}).at, href: go(nx || t.vta || t.ida), feed: ri ? ['Ganador llave ' + (2 * i + 1), 'Ganador llave ' + (2 * i + 2)] : ['Por sortear', 'Por sortear'] };
+      if (t.ida || t.vta) x.legs = [['Ida', sc(t.ida, t.a), go(t.ida)], ['Vta', sc(t.vta, t.a), go(t.vta)]];
+      if (t.des) x.legs.push(['Desempate', t.des.status === 'finished' ? t.des.hs + '-' + t.des.as : 'pendiente', go(t.des)]);
+      else if (t.ida && t.vta && t.ida.status === 'finished' && t.vta.status === 'finished' && t.win == null) x.note = 'Global empatado: habrá desempate';
+      return x; }) }; });
+    var art = MAGNA.trophyArt ? MAGNA.trophyArt(c.name, 'torneo') : null, w = h('div', 'kt');
+    w.appendChild(MAGNA_BRACKET({ title: c.name, sub: 'Playoffs · ida y vuelta · ' + c.teamIds.length + ' equipos', bo: c.best_of || 3, rounds: rounds, champion: st.champion != null ? st.champion : null, trophy: art && art.src, cup: c.name }));
     return w; }
   // las llaves + botón para compartir el cuadro como foto (póster de colores 1080×1350)
   function ties(c) { var w = tiesDom(c); if (!w) return null; var sb = h('button', 'btn kt-sh', '📸 Compartir el cuadro'); w.insertBefore(sb, w.firstChild); needPoster(function () {});

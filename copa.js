@@ -73,7 +73,7 @@
       a.appendChild(el('span', 'wh mono', String(m.round || '').split(' · ')[0] + ' · ' + legName(m) + (lv ? '' : m.at ? ' · ' + fdt(m.at) : ''))); nx.appendChild(a); }
     var rd = $('#road'); rd.innerHTML = ''; (R || []).forEach(function (r, i) { var rl = real(r), d = rl.filter(function (t) { return t.win != null; }).length, b = el('button', i === ci && ch == null ? 'now' : d === rl.length ? 'done' : ''); b.type = 'button';
       b.appendChild(el('small', null, i === ci && ch == null ? 'Ahora' : d === rl.length ? '✓ Terminada' : 'Próximamente')); b.appendChild(el('b', null, rc(r.round)[2])); b.appendChild(el('small', null, d + '/' + rl.length + (ONE ? ' partidos' : ' llaves'))); var bar = el('i'); bar.style.setProperty('--p', Math.round(d / Math.max(1, rl.length) * 100) + '%'); b.appendChild(bar);
-      b.onclick = function () { tab('cuadro'); var col = document.querySelectorAll('.bc')[i]; if (col) col.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); }; rd.appendChild(b); });
+      b.onclick = function () { tab('cuadro'); var col = document.querySelectorAll('.nbk-col')[i]; if (col) col.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); }; rd.appendChild(b); });
   }
   // ---------- cuadro ----------
   function cell(m, team) { if (!m) return el('span', 'sc', '–'); var x = m.status === 'finished' ? String(m.home === team ? m.hs : m.as) : m.status === 'live' ? (m.home === team ? m.hs : m.as) + '•' : '–', a = el('a', 'sc', x); a.href = 'partido.html?id=' + m.id; a.title = legName(m) + (m.at ? ' · ' + fdt(m.at) : ''); return a; }
@@ -98,16 +98,19 @@
     if (tf.children.length) cd.appendChild(tf); return cd; }
   function bracket() {
     var p = $('#p-cuadro'); p.innerHTML = ''; if (!R) { p.appendChild(el('div', 'empty', 'El cuadro aparecerá cuando se inscriban los equipos y se sorteen los cruces.')); return; }
-    var w = el('div', 'bk-w'), bk = el('div', 'bk'); w.appendChild(bk);
-    R.forEach(function (r, ri) { var rl = real(r), col = el('div', 'bc' + (r.ties.length > 1 ? ' pr' : '')), hd = el('div', 'bc-h'), b = el('b', null, rc(r.round)[0]); b.style.setProperty('--rc', rc(r.round)[1]); hd.appendChild(b); hd.appendChild(el('small', 'mono', rl.length + (ONE ? (rl.length === 1 ? ' partido' : ' partidos') : (rl.length === 1 ? ' llave' : ' llaves')))); col.appendChild(hd);
-      var bd = el('div', 'bc-b'); r.ties.forEach(function (t, i) { var sl = el('div', 'sl'); sl.appendChild(tieCard(r, ri, t, i)); bd.appendChild(sl); }); col.appendChild(bd); bk.appendChild(col); });
-    var ch = champion(), cc = el('div', 'bc'), h2 = el('div', 'bc-h'), hb = el('b', null, '🏆 Campeón'); hb.style.setProperty('--rc', '#ffd23f'); h2.appendChild(hb); cc.appendChild(h2);
-    var cw = el('div', 'cw' + (ch != null ? ' has' : '')), ti = el('img', 'tw'); ti.src = $('#tro').src; ti.alt = ''; cw.appendChild(ti);
-    if (ch != null) { cw.appendChild(crest(ch)); cw.appendChild(el('b', null, MAGNA.teamName(ch))); cw.appendChild(el('small', null, 'Campeón de la ' + C.name)); }
-    else { cw.appendChild(el('b', null, CUP.q)); cw.appendChild(el('small', null, C.teamIds.length + CUP.q2)); }
-    cc.appendChild(cw); bk.appendChild(cc); p.appendChild(w);
-    p.appendChild(el('p', 'hint', 'Toca un marcador para ver el partido' + (ONE ? ' · un solo partido por cruce' : ' · el global suma ida y vuelta') + (innerWidth < 760 ? ' · desliza para ver las demás rondas →' : '')));
-    var ci = curRound(); if (ci > 0 && innerWidth < 760) requestAnimationFrame(function () { var c = bk.children[ci]; if (c) w.scrollLeft = c.offsetLeft - 12; }); }
+    var sc = function (m, t) { return m && (m.status === 'finished' || m.status === 'live') ? (m.home === t ? m.hs : m.as) + '-' + (m.home === t ? m.as : m.hs) : '–'; }, go = function (m) { return m ? 'partido.html?id=' + m.id : null; };
+    var rounds = R.map(function (r, ri) { return { name: r.round, ties: r.ties.map(function (t, i) {
+      if (t.bye) return { a: t.a, bye: true, win: t.a };
+      var x = { a: t.a, b: t.b, win: t.win, live: t.live, feed: [feedLabel(t.f && t.f[0], ri, i, 0), feedLabel(t.f && t.f[1], ri, i, 1)] };
+      if (ONE) { var on = t.m && t.m.status !== 'scheduled'; x.sa = on ? t.ga : null; x.sb = on ? t.gb : null; x.at = t.m && t.m.at; x.href = go(t.m); if (t.m && t.m.status === 'finished' && t.win == null) x.note = 'Empate: se define en el panel'; }
+      else { var pl = played(t), nx = [t.ida, t.vta, t.des].filter(function (m) { return m && m.status !== 'finished'; })[0]; x.sa = pl ? t.ga : null; x.sb = pl ? t.gb : null; x.at = (nx || t.des || t.vta || t.ida || {}).at; x.href = go(nx || t.vta || t.ida);
+        if (t.ida || t.vta) x.legs = [['Ida', sc(t.ida, t.a), go(t.ida)], ['Vta', sc(t.vta, t.a), go(t.vta)]];
+        if (t.des) x.legs.push(['Desempate', t.des.status === 'finished' ? t.des.hs + '-' + t.des.as : 'pendiente', go(t.des)]); }
+      return x; }) }; });
+    var b = MAGNA_BRACKET({ title: C.name, sub: (ONE ? 'Playoffs · partido único' : 'Playoffs · ida y vuelta') + ' · ' + C.teamIds.length + ' equipos', acc: CUP.fx, bo: C.best_of || 3, rounds: rounds, champion: champion(), trophy: $('#tro').src, cup: C.name });
+    p.appendChild(b);
+    p.appendChild(el('p', 'hint', 'Toca una serie para ver el partido' + (ONE ? ' · un solo partido por cruce' : ' · el marcador grande es el global de ida y vuelta') + (innerWidth < 760 ? ' · desliza para ver las demás rondas →' : '')));
+    var ci = curRound(); if (ci > 0 && innerWidth < 760) requestAnimationFrame(function () { b.scrollToRound(ci); }); }
   // ---------- partidos ----------
   function games() { var p = $('#p-partidos'); p.innerHTML = ''; var ms = matches(); if (!ms.length) { p.appendChild(el('div', 'empty', 'Todavía no hay partidos programados.')); return; }
     var G = {}, ord = []; ms.forEach(function (m) { var r = String(m.round || 'Partidos').split(' · ')[0]; if (!G[r]) { G[r] = []; ord.push(r); } G[r].push(m); });
