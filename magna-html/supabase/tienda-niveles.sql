@@ -1,0 +1,3 @@
+-- Referencia (ya aplicado como migración "shop_niveles_en_orden"):
+-- shop_buy exige tener el nivel anterior cuando el artículo trae "req" (Nv.2 pide Nv.1, Nv.3 pide Nv.2).
+-- Mensaje al usuario: "Primero necesitas <nombre del nivel anterior>".

@@ -1,0 +1,2 @@
+-- Ya aplicado en Supabase (migración parleys_bits): tablas parlays y parlay_legs, función place_parlay
+-- y liquidación automática settle_parlays (trigger en site_state). Se guarda aquí solo como referencia.

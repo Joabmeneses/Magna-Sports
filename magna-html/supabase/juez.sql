@@ -1,0 +1,4 @@
+-- Ya aplicado en Supabase (migraciones rol_juez y rol_juez_mvp_noticia): tabla judges, is_judge(),
+-- admin_set_judge(), admin_judges() y judge_save() (solo notas, goleadores y MVP). Solo de referencia.
+-- Migración notifs_apuestas_y_estrellas_juez (ya aplicada): avisos al resolver apuestas/parleys,
+-- aviso a jueces de partidos sin calificar, tabla judge_votes, rate_judge() y judge_stars().
