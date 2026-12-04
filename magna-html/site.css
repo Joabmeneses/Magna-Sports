@@ -207,3 +207,8 @@ table.rt td[colspan]{display:block;text-align:left}
 .tbh-auto .gfx-bg{background:radial-gradient(50% 45% at 50% 22%,var(--tb-f),transparent 70%),radial-gradient(circle at 20% 30%,rgba(255,255,255,.7) 0 1px,transparent 1.5px) 0 0/97px 89px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.45) 0 1px,transparent 1.5px) 0 0/61px 73px,radial-gradient(circle at 80% 20%,rgba(255,255,255,.35) 0 .8px,transparent 1.2px) 0 0/43px 51px,#07070d}
 .tbh-auto .tbh-shade{background:linear-gradient(0deg,rgba(6,5,15,.96) 0%,rgba(6,5,15,.75) 45%,rgba(6,5,15,0) 70%)}
 @media(max-width:700px){.tbh-auto{padding-top:clamp(160px,46vw,220px)!important}.tbh-auto .gfx{top:8px;height:clamp(150px,44vw,210px);transform:rotate(-5deg)}.tbh-auto .gfx-w{font-size:clamp(20px,calc(84cqw / (var(--n) * .82)),96px)}}
+/* Zona Leyenda (media 101 a 113): degradado magenta → cian con brillo giratorio */
+.t-leyenda{--t1:#ff4fd8;--t2:#2b0a5e}
+.tcard.t-leyenda,.tav.t-leyenda{background:linear-gradient(135deg,#ff4fd8,#7b2ff7 45%,#22d3ee)!important;box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 22px rgba(255,79,216,.45)}
+.tcard.t-leyenda:after,.tav.t-leyenda:after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 60%,rgba(255,255,255,.55) 72%,transparent 84%);animation:tierSpin 2.4s linear infinite;z-index:0}
+@media(prefers-reduced-motion:reduce){.tcard.t-leyenda:after,.tav.t-leyenda:after{animation:none}}

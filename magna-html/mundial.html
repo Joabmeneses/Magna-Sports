@@ -2,7 +2,7 @@
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest?v=9c894469"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=76ba40c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
 <title>Magna Arena · Mundial</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -129,7 +129,7 @@ h1{margin:14px 0 6px;font-size:clamp(40px,11vw,96px);line-height:.95;background:
 <section id="pk" hidden></section>
 <p class="foot">Magna Sports es una comunidad independiente y gratuita. No es una plataforma oficial de Supercell ni está afiliada a ella.</p>
 </main>
-<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js" defer></script><script src="live.js" defer></script>
+<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js" defer></script><script src="live.js" defer></script><script src="bracket.js"></script>
 <script>
 (function(){
 'use strict';
@@ -170,16 +170,14 @@ function bracket(c){var pk=$('#pk');pk.innerHTML='';var st=c.state;
  var rounds=[];for(var s=size;s>=2;s/=2)rounds.push(rname(s));
  var ko=ms(c).filter(function(m){return!m.group&&m.status!=='cancelled'}),prov=!st||st.phase==='groups';
  var lg=el('div','leg');lg.innerHTML=prov?'<span>Cruces provisionales según la tabla actual de los grupos. Se confirman al terminar la fase de grupos.</span>':'<span><i style="background:var(--green)"></i>Gana y avanza</span><span><i class="lv" style="border-radius:50%"></i>Jugando ahora</span>';pk.appendChild(lg);
- var w=el('div','brw'),br=el('div','br');w.appendChild(br);pk.appendChild(w);var k=0;
- rounds.forEach(function(rn,ri){var col=el('div','rd'),h4=el('h4','mono'+(st&&st.round===rn?' cur':''),rn);col.appendChild(h4);var box=el('div','rm');col.appendChild(box);
-  var rm=ko.filter(function(m){return m.round===rn});
-  if(rm.length){rm.forEach(function(m){box.appendChild(mcard(m,null,k++))});if(st&&st.round===rn&&st.byes)st.byes.forEach(function(t){box.appendChild(bye(t,k++))})}
-  else if(ri===0&&prov){var byes=seeds.slice(0,size-n),rest=seeds.slice(size-n);for(var i=0;i<rest.length/2;i++)box.appendChild(mcard(null,[rest[i],rest[rest.length-1-i]],k++));byes.forEach(function(x){box.appendChild(bye(x.t,k++,x.label))})}
-  else{var cnt=size/Math.pow(2,ri+1);for(var j=0;j<cnt;j++){var d=el('div','mt tbd');d.appendChild(row(null,'Por definir'));d.appendChild(row(null,'Por definir'));box.appendChild(d)}}
-  br.appendChild(col)});
- var ch=el('div','champ'),cc=el('div','cc');cc.appendChild(el('span','tr','🏆'));
- if(st&&st.phase==='done'){cc.appendChild(crest(st.champion));cc.appendChild(el('b',null,MAGNA.teamName(st.champion)));cc.appendChild(el('small','mono','Campeón'))}else{cc.appendChild(el('b',null,'¿Quién será?'));cc.appendChild(el('small','mono','Campeón por definir'))}
- ch.appendChild(cc);br.appendChild(ch);
+ var R=rounds.map(function(rn,ri){var rm=ko.filter(function(m){return m.round===rn}),T=[];
+  var mk=function(m){var on=m.status==='finished'||m.status==='live',w=m.status==='finished'&&Number(m.hs)!==Number(m.as)?(Number(m.hs)>Number(m.as)?m.home:m.away):null;return{a:m.home,b:m.away,sa:on?m.hs:null,sb:on?m.as:null,win:w,live:m.status==='live',at:m.at,href:'partido.html?id='+m.id}};
+  if(rm.length){rm.forEach(function(m){T.push(mk(m))});if(st&&st.round===rn&&st.byes)st.byes.forEach(function(t){T.push({a:t,bye:true,win:t})})}
+  else if(ri===0&&prov){var byes=seeds.slice(0,size-n),rest=seeds.slice(size-n);for(var i=0;i<rest.length/2;i++){var x=rest[i],y=rest[rest.length-1-i];T.push({a:x.t,b:y.t,feed:[x.label,y.label],top:x.label+' vs '+y.label})}byes.forEach(function(x){T.push({a:x.t,bye:true,win:x.t,top:'Pase directo · '+x.label})})}
+  else{var cnt=size/Math.pow(2,ri+1);for(var j=0;j<cnt;j++)T.push({a:null,b:null,feed:['Por definir','Por definir']})}
+  return{name:rn,ties:T}});
+ var art=MAGNA.trophyArt?MAGNA.trophyArt(c.name,'torneo'):null;
+ pk.appendChild(MAGNA_BRACKET({title:c.name,sub:(prov?'Cruces provisionales':'Eliminatorias')+' · '+n+' clasificados',bo:c.best_of||1,rounds:R,champion:st&&st.phase==='done'?st.champion:null,trophy:art&&art.src,cup:c.name,prov:prov}));
  var nt=el('p','note','Series '+(c.best_of>1?'al mejor de '+c.best_of:'a 1 partida')+'. Si el número de clasificados no es potencia de 2, los mejores primeros de grupo pasan directo a la siguiente ronda.');pk.appendChild(nt)}
 function row(id,ph,score,cls){var r=el('div','r'+(cls?' '+cls:''));r.appendChild(team(id,ph));if(score!=null)r.appendChild(el('b','sc',score));return r}
 function mcard(m,proj,i){var d=el('div','mt'+(m&&m.status==='live'?' live':''));d.style.animationDelay=i*50+'ms';

@@ -15,6 +15,17 @@
     'html.lite .c-dragoneterno .mpn-n{filter:none!important}html.lite .mpn[class*="c-"]:after{display:none!important}' +
     'html.lite .pbn-my .pbp,html.lite .pbn-my .pbs{display:none!important}';
   (document.head || H).appendChild(st);
+  // Animaciones fuera de pantalla en pausa: lo que no se ve no gasta batería ni cuadros.
+  st.textContent += '.mz-off,.mz-off *,.mz-off :before,.mz-off :after{animation-play-state:paused!important}' +
+    // modo ligero: también se quedan quietos los adornos que se repiten sin parar
+    'html.lite body.es .es-sh,html.lite body.es .st3-sc:before,html.lite body.es .al-key:after,html.lite body.es .pl-cc:after,html.lite .es-wm,html.lite .es-pt,html.lite .dc{animation:none!important}';
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (l) { l.forEach(function (e) { if (!e.target.isConnected) return io.unobserve(e.target); e.target.classList.toggle('mz-off', !e.isIntersecting); }); }, { rootMargin: '150px 0px' }), seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var scan = function () { if (!document.body) return; [].forEach.call(document.querySelectorAll('main > *, body > section, body > div, section, .banner'), function (el) {
+      if (seen && seen.has(el)) return; var p = getComputedStyle(el).position; if (p === 'fixed' || p === 'sticky') return; if (seen) seen.add(el); io.observe(el); }); }, qt = 0;
+    var go = function () { scan(); new MutationObserver(function () { clearTimeout(qt); qt = setTimeout(scan, 400); }).observe(document.body, { childList: true, subtree: true }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 300); }); else setTimeout(go, 300);
+  }
   if (H.classList.contains('lite') || !window.requestAnimationFrame || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   setTimeout(function () {
     if (document.hidden) return; var n = 0, t0 = 0, bad = false;
@@ -269,13 +280,13 @@
     '.mn-bb a.on{color:#d9ff1a}.mn-bb a.on svg{transform:translateY(-1px)}' +
     '.mn-bb a:active{transform:scale(.92)}' +
     '.bb-lv .bb-o{display:grid;place-items:center;width:52px;height:52px;margin-top:-26px;border-radius:50%;background:#d9ff1a;color:#0c0716;border:3px solid #0c0716;box-shadow:0 0 0 3px #d9ff1a,4px 4px 0 3px #8b5cf6}' +
-    '.mn-bb .bb-lv{color:#fff}.bb-lv.lv .bb-o{background:#ff3b47;color:#fff;box-shadow:0 0 0 3px #ff3b47;animation:bbP 1.6s infinite}.bb-lv.lv b{color:#ff6b78}' +
-    '@keyframes bbP{0%{box-shadow:0 0 0 3px #ff3b47,0 0 0 3px rgba(255,59,71,.6)}100%{box-shadow:0 0 0 3px #ff3b47,0 0 0 16px rgba(255,59,71,0)}}' +
+    '.mn-bb .bb-lv{color:#fff}.bb-lv.lv .bb-o{background:#ff3b47;color:#fff;box-shadow:0 0 0 3px #ff3b47;position:relative}.bb-lv.lv .bb-o:after{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,59,71,.6);pointer-events:none;animation:bbP 1.6s infinite}.bb-lv.lv b{color:#ff6b78}' +
+    '@keyframes bbP{0%{transform:scale(1);opacity:1}100%{transform:scale(1.45);opacity:0}}' +
     'html.has-bb body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}' +
     'html.has-bb .mlv{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}' +
     'html.has-bb .mv-up{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}' +
     '.mt-in{padding-top:6px;padding-bottom:6px}.mt-s a{padding:6px 11px;font-size:12.5px}}' +
-    '@media(prefers-reduced-motion:reduce){.mn-mg,.mg-c,.mn-bb{transition:none;animation:none!important;opacity:1}.bb-lv.lv .bb-o{animation:none}}';
+    '@media(prefers-reduced-motion:reduce){.mn-mg,.mg-c,.mn-bb{transition:none;animation:none!important;opacity:1}.bb-lv.lv .bb-o:after{display:none}}';
     document.head.appendChild(st2); })();
   var btn = hd.querySelector('.mn-btn'), ov = null;
   function close() { if (!ov) return; var o = ov; ov = null; o.classList.remove('show'); document.documentElement.style.overflow = ''; btn.setAttribute('aria-expanded', 'false'); setTimeout(function () { o.remove(); }, 260); btn.focus(); }
