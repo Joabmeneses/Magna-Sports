@@ -2,7 +2,7 @@
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest?v=9c894469"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=76ba40c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
 <title>Magna Arena · Apuestas</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Archivo+Black&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -402,8 +402,8 @@ html body.apx .mt .vsx{width:4px;height:38px;background:var(--lime);box-shadow:3
 html body.apx .an-b{border-radius:0!important;background:var(--lime)!important}html body.apx .an-b i{border-radius:0!important;background:var(--pur)!important}html body.apx .an-l span{border-radius:0}html body.apx .an-f i{border-radius:0}
 @media(max-width:560px){html body.apx .mt .ob b{font-size:28px}}
 </style>
-</head>
-<body class="ac apx">
+<link rel="stylesheet" href="tv.css?v=6"><link rel="stylesheet" href="apuestas-x.css?v=1"></head>
+<body class="tv ac apx ax">
 <header>
 <div class="wrap hd">
 <div class="logo x"><i></i>Magna Arena</div>
@@ -412,17 +412,34 @@ html body.apx .an-b{border-radius:0!important;background:var(--lime)!important}h
 <a class="pill o mono enter" href="admin.html" style="padding:9px 14px">Administración</a></div>
 </div>
 </header><script src="nav.js"></script>
-<main class="wrap">
-<section class="top">
+<main class="wrap ax-m">
+<section class="top ax-hero">
+<div class="ax-hl">
 <div class="tag mono"><i class="lv"></i>Partidos abiertos</div>
-<h1 class="x">Apuestas</h1>
-<p class="sub">Elige quién gana: <b>Local o Visitante</b>, aquí no hay empates. Apuesta sencillo o combina partidos en un <b>🔥 parley</b> para multiplicar tu premio. Todo con Bits de juego, nunca dinero real.</p>
-<div class="ap-q"><button type="button" id="surp">🎲 Parley sorpresa</button><span>Te armamos un parley con 3 favoritos. ¡Revísalo y apuesta!</span></div>
+<h1 class="x">Apuesta<br>con <span>carácter</span><em>.</em></h1>
+<p class="sub">Elige quién gana: <b>Local o Visitante</b>, aquí no hay empates. Apuesta sencillo o combina partidos en un <b>parley</b> para multiplicar tu premio. Todo con Bits de juego, nunca dinero real.</p>
+<div class="ap-q"><button type="button" id="surp">🎲 Parley sorpresa</button><a class="ax-how" href="#ax-how">Cómo funciona ↓</a></div>
 <div class="chips" id="chips"></div>
+<ul class="ax-ic" aria-hidden="true"><li>Local</li><li>Visitante</li><li>Parley</li><li>Bits</li></ul>
+</div>
+<div class="ax-ft" id="ax-ft" aria-live="polite"></div>
 </section>
+<div class="ax-band" aria-hidden="true"><span>Local <i>/</i> Visitante <i>/</i> Parley <i>/</i> Bits <i>/</i> Cuotas en vivo <i>/</i> Local <i>/</i> Visitante <i>/</i> Parley <i>/</i> Bits <i>/</i> Cuotas en vivo <i>/</i></span><b>⚡ Las cuotas cambian con el marcador</b></div>
+<div class="ax-sh"><small>Partidos abiertos</small><i></i><span id="ax-cnt"></span></div>
 <section class="cards" id="cards"></section>
-<h2 class="x" id="minet">Mis apuestas <em id="mcnt">0</em></h2>
+<section class="ax-how" id="ax-how">
+<div class="ax-sh in"><small>Cómo funciona</small><i></i><span>3 pasos</span></div>
+<div class="ax-steps">
+<div><b>01</b><h3>Elige</h3><p>Toca la cuota del equipo que crees que gana. Local o visitante: aquí no hay empate.</p><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="16" width="46" height="58" rx="4"/><rect x="66" y="16" width="46" height="58" rx="4"/><path d="M20 40h22M20 52h14M78 40h22M78 52h14"/><path d="M42 84l10-14 6 8"/></svg></div>
+<div><b>02</b><h3>Combina</h3><p>Suma más partidos al boleto y arma un parley: las cuotas se multiplican.</p><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="10" width="40" height="30" rx="4"/><rect x="66" y="10" width="40" height="30" rx="4"/><rect x="40" y="52" width="40" height="30" rx="4"/><path d="M34 40l14 12M86 40L72 52"/></svg></div>
+<div><b>03</b><h3>Cobra</h3><p>Si aciertas, los Bits llegan a tu saldo cuando termina el partido. Úsalos en la tienda.</p><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="46" cy="50" r="24"/><circle cx="74" cy="40" r="24"/><path d="M74 28v24M66 34h12a6 6 0 010 12h-8"/></svg></div>
+</div>
+</section>
+<section class="ax-mine">
+<div class="ax-mh"><h2 class="x" id="minet">Mis<br>apuestas <em id="mcnt">0</em></h2><p>Aquí quedan tus boletos: los abiertos, los ganados y los perdidos. Toca uno para ver el detalle.</p></div>
 <section class="mine" id="mine"></section>
+</section>
+<section class="ax-end"><div><small>¿Listo?</small><h2>Hagamos<br>un parley</h2></div><div><p>Elige tres partidos o deja que te armemos uno con los favoritos. Todo con Bits de juego.</p><button type="button" class="ax-go" id="ax-go">🎲 Arma uno por mí ↗</button></div></section>
 <p class="note">Los Bits son una moneda ficticia sin valor real; Magna Sports es independiente y no está afiliada a Supercell. Las cuotas cambian con el marcador y el minuto. <button id="reset">Reiniciar mis Bits</button></p>
 </main>
 <button id="sbar" aria-label="Abrir boleto"><span><small>Boleto</small><b id="sn">0 selecciones</b></span><span style="text-align:right"><small>Ganancia potencial</small><b id="sp">0</b></span></button>
@@ -624,5 +641,5 @@ if(!RM)cards.forEach(function(a,i){a.animate([{opacity:0,transform:'translateY(1
 })();
 </script>
 <script src="mov.js" defer></script>
-</body>
+<script src="tv.js"></script><script src="apuestas-x.js"></script></body>
 </html>

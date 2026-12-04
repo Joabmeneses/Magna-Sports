@@ -1,0 +1,87 @@
+/* Panel del coach · «manual de operación» (estilo póster de cómic). Índice de capítulos a la izquierda,
+   contenido a la derecha, portada en papel con el nombre del equipo gigante. Mismas funciones de siempre. */
+body.ck.cx{--ink:#0a090d;--coal:#131020;--ash:#1b1630;--ash2:#161226;--line:rgba(241,238,247,.14);--con:#7c4dff;--paper:#f1eef7;--mut:#a39cba;--lime:#a98bff;--red:#ff5a6a;--up:#2ee59d;--gold:#ffd76a;
+  --pu:#7c4dff;--pu2:#a98bff;--rd:#ff5a6a;--paper2:#e6e2ef;--hd:"Archivo",system-ui,sans-serif;--mono:"JetBrains Mono","Space Mono",ui-monospace,monospace}
+body.ck.cx main.wrap{max-width:1240px!important;position:relative;padding-left:max(64px,env(safe-area-inset-left,0px))!important}
+/* lomo del manual */
+body.ck.cx .cx-sp{position:absolute;left:12px;top:24px;bottom:24px;width:34px;display:flex;flex-direction:column;align-items:center;gap:14px}
+body.ck.cx .cx-sp b{writing-mode:vertical-rl;transform:rotate(180deg);font:900 22px/1 var(--hd);font-stretch:66%;letter-spacing:.06em;text-transform:uppercase;color:var(--paper)}
+body.ck.cx .cx-sp small{writing-mode:vertical-rl;transform:rotate(180deg);font:700 9px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+body.ck.cx .cx-sp i{flex:1;width:1px;background:var(--line)}
+body.ck.cx .cx-sp em{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:900 11px var(--mono);font-style:normal}
+body.ck.cx .cx-sp u{display:block;width:26px;height:70px;background:repeating-linear-gradient(180deg,var(--paper) 0 2px,transparent 2px 4px,var(--paper) 4px 5px,transparent 5px 8px);text-decoration:none}
+body.ck.cx .eyebrow{display:none!important}
+/* organización: portada arriba, índice a la izquierda, contenido a la derecha */
+body.ck.cx #app{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0 34px;align-items:start}
+body.ck.cx #app>*{grid-column:2;min-width:0}
+body.ck.cx #app>.ce-hero,body.ck.cx #app>.mk,body.ck.cx #app>.gate,body.ck.cx #app>.skel{grid-column:1/-1}
+body.ck.cx #app>.tabs{grid-column:1;grid-row:span 30}
+/* ---------- portada en papel ---------- */
+body.ck.cx .ce-hero{position:relative;display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important;gap:0!important;margin:20px 0 18px!important;padding:0!important;background:var(--paper2)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;box-shadow:12px 12px 0 var(--pu)!important;border-radius:0!important;overflow:hidden}
+body.ck.cx .ce-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(10,9,13,.08) 1px,transparent 1.3px) 0 0/8px 8px;pointer-events:none}
+body.ck.cx .ce-id{position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:6px 18px;padding:22px 24px 24px!important;background:none!important;border:0!important}
+body.ck.cx .ce-tag{grid-column:1/-1;justify-self:start;background:var(--rd)!important;color:#fff!important;border:2px solid var(--ink)!important;box-shadow:3px 3px 0 var(--ink)!important;font:900 15px/1 var(--hd)!important;font-stretch:75%!important;letter-spacing:.04em!important;text-transform:uppercase;padding:8px 12px!important;transform:rotate(-4deg);border-radius:0!important}
+body.ck.cx .ce-cr{align-self:center}
+body.ck.cx .ce-cr .cr{width:110px!important;height:110px!important;border-radius:0!important;border:3px solid var(--ink)!important;box-shadow:6px 6px 0 var(--ink)!important;transform:rotate(-5deg);font:900 42px var(--hd)!important}
+body.ck.cx .ce-tx{align-self:center;min-width:0}
+body.ck.cx .ce-tx h1.x{margin:0!important;font:900 clamp(64px,8.6vw,124px)/.8 var(--hd)!important;font-stretch:62%!important;text-transform:uppercase;letter-spacing:-.01em!important;color:var(--paper2)!important;-webkit-text-fill-color:var(--paper2)!important;-webkit-text-stroke:3px var(--ink)!important;text-shadow:6px 6px 0 var(--ink)!important;background:none!important;overflow-wrap:anywhere}
+body.ck.cx .ce-tx .sub{margin:12px 0 8px!important;font:700 12px/1.5 var(--mono)!important;letter-spacing:.04em;color:#2a2340!important}
+body.ck.cx .ce-lk{display:inline-block;padding:8px 12px;background:var(--ink)!important;color:var(--paper)!important;font:700 10.5px var(--mono)!important;letter-spacing:.14em;text-transform:uppercase;text-decoration:none!important;border:0!important}
+body.ck.cx .ce-lk:hover{background:var(--pu)!important}
+/* cifras: viñetas oscuras cortadas en diagonal */
+body.ck.cx .ce-kp{position:relative;display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;background:var(--ink)!important;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);padding-left:9%!important;border:0!important}
+body.ck.cx .ce-kp>div{padding:18px 16px!important;border:0!important;border-left:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;background:none!important;box-shadow:none!important;border-radius:0!important;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+body.ck.cx .ce-kp>div b{font:900 clamp(40px,4vw,58px)/.85 var(--hd)!important;font-stretch:62%!important;color:var(--paper)!important}
+body.ck.cx .ce-kp>div small{font:700 9.5px var(--mono)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)!important}
+body.ck.cx .ce-kp>.gold{background:var(--pu)!important}
+body.ck.cx .ce-kp>.gold b,body.ck.cx .ce-kp>.gold small{color:#fff!important}
+body.ck.cx .ce-kp>.lvl b{color:var(--rd)!important}
+/* mercado */
+body.ck.cx #app>.mk{display:flex!important;align-items:center;gap:12px;margin:0 0 26px!important;padding:12px 16px!important;border-radius:0!important;background:var(--coal)!important;border:1px solid var(--line)!important;border-left:5px solid var(--rd)!important;box-shadow:none!important;font:600 12px var(--mono)!important;letter-spacing:.04em}
+body.ck.cx #app>.mk b{font:900 18px var(--hd)!important;font-stretch:70%!important;text-transform:uppercase;letter-spacing:.02em}
+body.ck.cx #app>.mk.on,body.ck.cx #app>.mk.open{border-left-color:var(--up)!important}
+/* ---------- índice de capítulos ---------- */
+body.ck.cx #app>.tabs{position:sticky;top:120px;display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;counter-reset:ch;overflow:visible!important}
+body.ck.cx #app>.tabs:before{content:"Índice";display:block;margin:0 0 8px;font:700 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--pu2)}
+body.ck.cx #app>.tabs button{counter-increment:ch;position:relative;display:flex!important;align-items:baseline;gap:12px;width:100%;text-align:left;padding:14px 16px!important;border-radius:0!important;border:1px solid var(--line)!important;background:var(--coal)!important;color:var(--paper)!important;box-shadow:none!important;transform:none!important;font:900 22px/1 var(--hd)!important;font-stretch:66%!important;letter-spacing:.02em!important;text-transform:uppercase;transition:background .2s,transform .2s,border-color .2s;flex:none!important}
+body.ck.cx #app>.tabs button:before{content:counter(ch,decimal-leading-zero);font:700 10px var(--mono);letter-spacing:.06em;color:var(--mut)}
+body.ck.cx #app>.tabs button:after{content:"→";margin-left:auto;font:400 16px var(--mono);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s}
+body.ck.cx #app>.tabs button:hover{border-color:var(--pu2)!important;transform:translateX(4px)}
+body.ck.cx #app>.tabs button:hover:after{opacity:1;transform:none}
+body.ck.cx #app>.tabs button.on{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--paper)!important;box-shadow:6px 6px 0 var(--pu)!important;transform:translateX(6px)}
+body.ck.cx #app>.tabs button.on:before{color:var(--rd)}
+body.ck.cx #app>.tabs button.on:after{opacity:1;transform:none}
+body.ck.cx #app>.tabs button b,body.ck.cx #app>.tabs button i{margin-left:auto}
+/* ---------- contenido: un capítulo con su título ---------- */
+body.ck.cx .cx-ch{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+body.ck.cx .cx-ch h2{margin:0;font:900 clamp(48px,6vw,84px)/.8 var(--hd);font-stretch:62%;text-transform:uppercase;color:var(--paper)}
+body.ck.cx .cx-ch h2:after{content:".";color:var(--rd)}
+body.ck.cx .cx-ch small{font:700 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--pu2)}
+/* piezas sueltas */
+body.ck.cx .lu-pitch,body.ck.cx .lu-bench,body.ck.cx .pcard,body.ck.cx .lineup,body.ck.cx .card,body.ck.cx .lb,body.ck.cx .of,body.ck.cx .ec,body.ck.cx [class*="ec-"]>div{border-radius:0!important}
+body.ck.cx .lu{border:3px solid var(--paper)!important;box-shadow:10px 10px 0 var(--pu)!important;border-radius:0!important}
+body.ck.cx .pcard{background:var(--coal)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+body.ck.cx .pcard:hover{border-color:var(--pu2)!important}
+body.ck.cx .btn,body.ck.cx .lb-b,body.ck.cx .seg button{border-radius:0!important}
+body.ck.cx .btn.o,body.ck.cx .lineup .btn{background:var(--paper)!important;color:var(--ink)!important;border:0!important;box-shadow:5px 5px 0 var(--pu)!important;font:900 18px var(--hd)!important;font-stretch:70%!important;text-transform:uppercase;letter-spacing:.02em}
+body.ck.cx .seg button.on{background:var(--pu)!important;color:#fff!important}
+body.ck.cx .lineup{background:none!important;border:0!important;border-top:1px dashed var(--line)!important;padding-top:16px!important}
+body.ck.cx p.em{font:600 12px/1.5 var(--mono)!important;color:var(--mut)!important;border-left:3px solid var(--rd);padding-left:10px}
+body.ck.cx .foot{margin-left:284px;font:500 11px/1.6 var(--mono)!important;color:var(--mut)!important}
+@media (max-width:980px){
+  body.ck.cx main.wrap{padding-left:max(16px,env(safe-area-inset-left,0px))!important}
+  body.ck.cx .cx-sp{display:none}
+  body.ck.cx #app{grid-template-columns:1fr}
+  body.ck.cx #app>*,body.ck.cx #app>.tabs{grid-column:1;grid-row:auto}
+  body.ck.cx #app>.tabs{position:static;flex-direction:row!important;overflow-x:auto!important;margin-bottom:18px!important;scrollbar-width:none}
+  body.ck.cx #app>.tabs:before{display:none}
+  body.ck.cx #app>.tabs button{width:auto;font-size:17px!important;padding:11px 13px!important;white-space:nowrap}
+  body.ck.cx #app>.tabs button.on{transform:none}
+  body.ck.cx #app>.tabs button:after{display:none}
+  body.ck.cx .ce-hero{grid-template-columns:1fr!important;box-shadow:8px 8px 0 var(--pu)!important}
+  body.ck.cx .ce-kp{clip-path:none;padding-left:0!important}
+  body.ck.cx .ce-cr .cr{width:78px!important;height:78px!important;font-size:30px!important}
+  body.ck.cx .foot{margin-left:0}
+}
+body.ck.cx .ce-tx h1.x{overflow-wrap:normal!important;hyphens:none!important;word-break:normal!important;font-size:clamp(56px,6.4vw,104px)!important}
+body.tv.ck.cx:after{display:none!important}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest?v=9c894469"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=76ba40c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
 <title>Magna Arena · Mi cuenta</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&display=swap"><link rel="stylesheet" href="site.css">
 <style>
@@ -15,6 +15,7 @@
 .bal b i{width:.62em;height:.62em;border-radius:50%;background:linear-gradient(135deg,#ffd23f,#ff9d00);box-shadow:inset 0 0 0 4px rgba(0,0,0,.15),0 0 24px rgba(255,190,40,.5);flex:none}
 .bal .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .btn2{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 18px;font:700 14px Archivo,sans-serif;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);cursor:pointer}
+.dlx{margin:16px 0;padding:18px 20px;border-radius:20px;border:1px solid rgba(198,255,26,.45);background:linear-gradient(135deg,rgba(198,255,26,.12),rgba(198,255,26,.02))}.dlx-k{display:inline-block;padding:3px 9px;border-radius:999px;background:#c6ff1a;color:#0c0716;font:800 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase}.dlx h3{margin:10px 0 4px}.dlx .acts{margin-top:12px}
 .btn2.o{background:var(--orange);border-color:var(--orange);color:#fff}.btn2:hover{border-color:var(--purple)}
 .pl{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
 .pl .md{font:900 54px/1 Archivo,sans-serif;font-stretch:125%;color:var(--c)}.pl h3{margin:0;font-size:20px}
@@ -71,25 +72,25 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
 .lg2-tc{margin:6px 0 0;text-align:center;color:#9ca3af;font-size:11.5px}.lg2-tc a{color:#6b7280}
 @media(max-width:760px){.lg2{grid-template-columns:1fr;margin-top:16px}.lg2-art{min-height:220px}.lg2-mot span{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.lg2,.lg2-mot span,body.lgp:before{animation:none}}
-</style><link rel="stylesheet" href="arena.css"></head>
+</style><link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="login.css?v=3"><style>body:not(.lgp) .lgx-scene{display:none}</style></head>
 <body><header class="top" id="top"></header><script src="nav.js"></script>
 <main class="wrap acw"><div class="eyebrow mono">Comunidad</div><h1 class="x">Mi cuenta</h1><div id="app"><div class="skel" role="status" aria-label="Cargando" style="margin-top:24px"><div class="skel-card" style="height:120px"></div><div class="skel-row"><i class="c"></i><div><i class="l1"></i><i class="l2"></i></div><i class="s"></i></div><div class="skel-row"><i class="c"></i><div><i class="l1"></i><i class="l2"></i></div><i class="s"></i></div></div></div>
 </main>
-<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js"></script><script src="accounts.js"></script><script src="live.js" defer></script><script src="site.js"></script><script src="arena.js"></script><script src="inventario.js"></script>
+<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js"></script><script src="accounts.js"></script><script src="login-scene.js?v=3"></script><script src="live.js" defer></script><script src="site.js"></script><script src="arena.js"></script><script src="inventario.js"></script>
 <script>
 (function () {
   var A = ACCOUNTS, app = document.getElementById('app'), h = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   var ST = { open: 'En juego', won: 'Ganada', lost: 'Perdida', refund: 'Devuelta', cash: 'Retirada' };
   function fmt(n) { return Number(n || 0).toLocaleString('es'); }
   function login() {
-    document.body.classList.add('lgp'); app.innerHTML = '';
+    document.body.classList.add('lgp'); app.innerHTML = ''; if (window.MAGNA_STADIUM && !document.querySelector('.lgx-scene')) MAGNA_STADIUM(document.body);
     var c = h('div', 'lg2');
     // izquierda: la mascota de Magna con el lema
     var art = h('div', 'lg2-art'), mi = h('img'); mi.src = 'mascota/celebrando.webp'; mi.alt = ''; mi.decoding = 'async'; art.appendChild(mi);
     var mot = h('div', 'lg2-mot'); ['EXPLORA.', 'COMPITE.', 'GANA.'].forEach(function (w, i) { var sp = h('span', null, w); sp.style.animationDelay = (.15 + i * .12) + 's'; mot.appendChild(sp); }); art.appendChild(mot); c.appendChild(art);
     // derecha: formulario con usuario y código
     var fm = h('div', 'lg2-f'), lo = h('div', 'lg2-lo'), li = h('img'); li.src = 'logo-nav.webp'; li.alt = ''; lo.appendChild(li); lo.appendChild(h('small', null, 'MAGNA ARENA')); fm.appendChild(lo);
-    fm.appendChild(h('h2', null, 'BIENVENIDO DE NUEVO')); fm.appendChild(h('p', 'lg2-sub', 'Entra con el usuario y el código de 6 dígitos que te dio la administración.'));
+    fm.appendChild(h('h2', null, 'INICIAR SESIÓN')); fm.appendChild(h('p', 'lg2-sub', 'Entra con el usuario y el código de 6 dígitos que te dio la administración.'));
     var f = h('form'); f.noValidate = true;
     var l1 = h('label', 'lg2-l', 'Usuario'), us = h('input', 'lg2-in'); us.autocomplete = 'username'; us.autocapitalize = 'none'; us.spellcheck = false; us.id = 'u'; us.placeholder = 'Escribe tu usuario'; l1.appendChild(us); f.appendChild(l1);
     var l2 = h('label', 'lg2-l', 'Código'), cw = h('div', 'lg2-cw'), cd = h('input', 'lg2-in lg2-code'); cd.type = 'password'; cd.inputMode = 'numeric'; cd.maxLength = 6; cd.autocomplete = 'one-time-code'; cd.id = 'c'; cd.placeholder = 'Tu código de 6 dígitos';
@@ -139,6 +140,16 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
     if (acc.player_id) { var p = MAGNA.by(MAGNA.S.players, acc.player_id); if (p) { var x = MAGNA.playerStats()[p.id] || {}, tr = MAGNA.tierOf(x.media), t = MAGNA.by(MAGNA.S.teams, p.teamId), pl = h('div', 'pl'), md = h('div', 'md', x.media == null ? '—' : x.media); md.style.setProperty('--c', tr.color); pl.appendChild(md);
       var w = h('div'); w.appendChild(h('h3', 'x', p.name)); var dtT = MAGNA.S.teams.filter(function (q) { return q.coach === p.id; })[0], sb = h('p', 'sub', MAGNA.roleName(p) + ' · ' + (t ? t.name : MAGNA.plays(p) ? 'Agente libre' : 'Sin equipo') + (dtT ? ' · DT de ' + dtT.name : '') + '  '); sb.style.margin = '4px 0'; var bd = h('span', 'tb2', tr.name); bd.style.setProperty('--c', tr.color); sb.appendChild(bd); w.appendChild(sb);
       var sl = h('div', 'stl'); [['Partidos', x.pj || 0], ['Trofeos', (x.titles || []).length], ['Récord', (x.w || 0) + 'V · ' + (x.l || 0) + 'D'], ['Victorias vs fuertes', x.topW || 0], ['Nota media', x.nota == null ? '—' : String(x.nota).replace('.', ',')], ['Goles', x.g || 0], ['MVP', x.mvp || 0]].forEach(function (k) { sl.appendChild(h('span', null, k[0] + ': ' + k[1])); }); w.appendChild(sl); pl.appendChild(w); app.appendChild(pl); } }
+    // traspasos que esperan mi respuesta
+    if (acc.player_id) { var DL = (MAGNA.S.deals || []).filter(function (d) { return d.status === 'awaiting' && d.player === acc.player_id; });
+      DL.forEach(function (d) { var bx = h('div', 'dlx'), KN = { auction: 'ganó la subasta por ti', sign: 'te fichó', buy: 'te compró', offer: 'cerró tu traspaso', clause: 'pagó tu cláusula', loan: 'te pide a préstamo por ' + d.matches + ' partidos oficiales' };
+        bx.appendChild(h('span', 'dlx-k', 'Traspaso · responde tú'));
+        bx.appendChild(h('h3', 'x', MAGNA.teamName(d.to) + ' ' + (KN[d.kind] || 'te quiere')));
+        var ex = Date.parse(String(d.exp).replace(' ', 'T') + 'Z'), hl = Math.max(0, Math.round((ex - Date.now()) / 3600e3));
+        bx.appendChild(h('p', 'sub', (d.from ? 'Dejarías ' + MAGNA.teamName(d.from) + '. ' : 'Hoy eres agente libre. ') + (d.kind === 'loan' ? 'Después del préstamo vuelves solo a tu equipo. ' : '') + 'Si no respondes en ' + hl + ' h, se acepta solo.'));
+        var r = h('div', 'acts'), y = h('button', 'btn2 o', 'Acepto ir'), n = h('button', 'btn2', 'No quiero'); y.type = n.type = 'button';
+        function go(ok) { y.disabled = n.disabled = true; ACCOUNTS.coach('player_deal_reply', { p_deal: d.id, p_accept: ok }).then(function () { return ACCOUNTS.pullState(); }).then(function () { bx.innerHTML = ''; bx.appendChild(h('h3', 'x', ok ? '¡Listo! Ya eres de ' + MAGNA.teamName(d.to) + '.' : 'Rechazaste el traspaso: sigues donde estabas.')); }, function (e) { y.disabled = n.disabled = false; bx.appendChild(h('p', 'sub', (e && e.message) || 'No se pudo. Inténtalo de nuevo.')); }); }
+        y.onclick = function () { go(true); }; n.onclick = function () { go(false); }; r.appendChild(y); r.appendChild(n); bx.appendChild(r); app.appendChild(bx); }); }
     app.appendChild(h('h2', 'x', 'Mis apuestas'));
     var bs = h('div', 'bets'); if (!bets.length) bs.appendChild(h('div', 'em2', 'Todavía no has apostado. Entra a Apuestas y elige un partido.'));
     bets.forEach(function (x, i) { var m = MAGNA.by(MAGNA.S.matches, x.match_id), r = h('div', 'bt'); r.style.animationDelay = Math.min(i, 10) * 30 + 'ms'; var l = h('div'); l.appendChild(h('b', null, m ? MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away) : 'Partido #' + x.match_id));

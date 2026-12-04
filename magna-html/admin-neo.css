@@ -378,3 +378,40 @@ body.neo .rl-t b{display:block;font-weight:600;font-size:14px;line-height:1.35}b
 body.neo .my-box{border-color:rgba(216,180,254,.5);background:radial-gradient(70% 140% at 0 0,rgba(196,181,253,.22),transparent 70%),#17110e}
 body.neo .rar.rar-mitica{color:#160a2b}
 .cb.w{border-color:#a78bfa;color:#c4b5fd}
+
+/* ---------- Mercado de fichajes ---------- */
+body.neo .amk{position:relative;margin:0 0 14px;padding:22px 22px 18px;border-radius:22px;border:var(--glb);background:radial-gradient(70% 120% at 100% 0%,rgba(255,77,109,.16),transparent 60%),var(--gl);box-shadow:var(--sh);overflow:hidden}
+body.neo .amk.on{background:radial-gradient(70% 120% at 100% 0%,rgba(50,213,131,.22),transparent 60%),var(--gl);border-color:rgba(50,213,131,.38)}
+body.neo .amk.sch{background:radial-gradient(70% 120% at 100% 0%,rgba(255,197,61,.2),transparent 60%),var(--gl);border-color:rgba(255,197,61,.35)}
+body.neo .amk-t{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+body.neo .amk-t>div:first-child{flex:1 1 320px;min-width:0}
+body.neo .amk-s{display:inline-flex;align-items:center;gap:10px;font:900 clamp(24px,3.6vw,34px)/1 Archivo,sans-serif;font-stretch:115%;text-transform:uppercase;color:var(--red)}
+body.neo .amk-s:before{content:"";width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px rgba(255,77,109,.18)}
+body.neo .amk.on .amk-s{color:var(--green)}body.neo .amk.on .amk-s:before{box-shadow:0 0 0 5px rgba(50,213,131,.2);animation:amkP 1.8s infinite}
+body.neo .amk.sch .amk-s{color:var(--yellow)}body.neo .amk.sch .amk-s:before{box-shadow:0 0 0 5px rgba(255,197,61,.18)}
+@keyframes amkP{50%{box-shadow:0 0 0 9px rgba(50,213,131,0)}}
+body.neo .amk .hint{margin:10px 0 0;max-width:60ch}
+body.neo .amk-cd{padding:12px 16px;border-radius:16px;background:rgba(0,0,0,.28);text-align:right}
+body.neo .amk-cd small{display:block;font:700 11px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+body.neo .amk-cd b{display:block;margin-top:4px;font:900 24px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+body.neo .amk-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:var(--glb)}
+body.neo .amk-l{font:700 12px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+body.neo .amk-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+body.neo .amk-k div{padding:14px 16px;border-radius:18px;border:var(--glb);background:var(--gl)}
+body.neo .amk-k b{display:block;font:900 28px/1 Archivo,sans-serif}
+body.neo .amk-k span{display:block;margin-top:6px;font:600 12px Archivo,sans-serif;color:var(--muted)}
+body.neo .amk-r{margin:0 0 6px}
+body.neo .nx-qb.mk{border-color:rgba(255,77,109,.35)}
+body.neo .nx-qb.mk.on{border-color:rgba(50,213,131,.5);color:var(--green)}
+@media (max-width:700px){body.neo .amk-k{grid-template-columns:repeat(2,minmax(0,1fr))}body.neo .amk-cd{text-align:left}body.neo .amk-a .b{flex:1 1 auto}}
+@media (prefers-reduced-motion:reduce){body.neo .amk.on .amk-s:before{animation:none}}
+body.neo .amk-rules{margin:18px 0 6px;padding:18px 20px;border-radius:22px;border:var(--glb);background:var(--gl);box-shadow:var(--sh)}
+body.neo .amk-rh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+body.neo .amk-rh h2{margin:0}
+body.neo .amk-rh .hint{margin:6px 0 0;max-width:70ch}
+body.neo .amk-w{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:12px 14px;border-radius:16px;background:rgba(255,197,61,.1);border:1px solid rgba(255,197,61,.35)}
+body.neo .amk-w p{margin:0;flex:1 1 320px;font-size:14px;line-height:1.45}
+body.neo .amk-rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+body.neo .amk-rg div{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.22)}
+body.neo .amk-rg b{display:block;font:800 17px Archivo,sans-serif}
+body.neo .amk-rg span{display:block;margin-top:3px;font:600 11px Archivo,sans-serif;color:var(--muted)}

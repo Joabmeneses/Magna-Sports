@@ -468,7 +468,7 @@ html body.es .banner .bt:last-child .dc{animation-delay:-1.6s!important}
 /* destello de luz que cruza cada panel */
 html body.es .banner .es-sh{position:absolute;z-index:-1;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22) 45%,rgba(255,255,255,.05) 60%,transparent);transform:skewX(-18deg);animation:esShine 5.5s ease-in-out infinite;pointer-events:none}
 html body.es .banner .bt:last-child .es-sh{animation-delay:2.75s}
-@keyframes esShine{0%,55%{left:-60%}85%,100%{left:130%}}
+@keyframes esShine{0%,55%{transform:translateX(0) skewX(-18deg)}85%,100%{transform:translateX(475%) skewX(-18deg)}}
 /* chispas que suben */
 html body.es .banner .es-pt{position:absolute;z-index:-1;inset:0 0 -60px;pointer-events:none;opacity:.55;background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(198,255,26,.9) 0 1.5px,transparent 2.5px);background-size:70px 70px,110px 110px;background-position:10px 20px,40px 60px;animation:esRise 7s linear infinite}
 html body.es .banner .bt:last-child .es-pt{background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(139,92,246,.9) 0 1.5px,transparent 2.5px);animation-duration:8s}
@@ -516,7 +516,7 @@ html body.es .banner .es-dots i{width:6px;height:6px;background:var(--es-line);t
 html body.es .banner .es-dots i.on{width:18px;background:var(--es-lime)}
 @media (prefers-reduced-motion:reduce){html body.es .banner .es-sl{transition:opacity .2s!important;transform:none!important}html body.es .banner .es-go{animation:none}}
 /* ===== porcentajes animados ===== */
-html body.es .banner .es-fb button{position:relative;overflow:hidden;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.16) 0 8px,transparent 8px 16px);background-size:23px 23px;animation:esStripe 1s linear infinite}
+html body.es .banner .es-fb button{position:relative;overflow:hidden;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.16) 0 8px,transparent 8px 16px);background-size:23px 23px}
 html body.es .banner .es-fa{animation-direction:reverse!important}
 @keyframes esStripe{to{background-position:23px 0}}
 html body.es .banner .es-fb[data-lead="h"] .es-fh,html body.es .banner .es-fb[data-lead="a"] .es-fa{box-shadow:inset 0 0 0 2px var(--es-paper),0 0 18px rgba(198,255,26,.35)}
@@ -527,8 +527,8 @@ html body.es .banner .es-fb button.es-kick b{animation:esKick .5s cubic-bezier(.
 html body.es .banner .es-fb button.es-kick{filter:brightness(1.25)}
 html body.es .banner .es-plus{position:absolute;top:50%;left:50%;font:900 14px "Archivo Black",Archivo,sans-serif;font-style:normal;color:var(--es-paper);text-shadow:2px 2px 0 var(--es-ink);pointer-events:none;animation:esPlus .8s ease-out forwards}
 @keyframes esPlus{from{transform:translate(-50%,-30%) scale(.6);opacity:0}25%{opacity:1;transform:translate(-50%,-70%) scale(1.2)}to{transform:translate(-50%,-160%) scale(1);opacity:0}}
-html body.es .banner .es-fb.es-fill .es-fh{animation:esStripe 1s linear infinite,esFillL .7s cubic-bezier(.2,1.2,.4,1)}
-html body.es .banner .es-fb.es-fill .es-fa{animation:esStripe 1s linear infinite reverse,esFillR .7s cubic-bezier(.2,1.2,.4,1)}
+html body.es .banner .es-fb.es-fill .es-fh{animation:esFillL .7s cubic-bezier(.2,1.2,.4,1)}
+html body.es .banner .es-fb.es-fill .es-fa{animation:esFillR .7s cubic-bezier(.2,1.2,.4,1)}
 @keyframes esFillL{from{transform:scaleX(0);transform-origin:left}to{transform-origin:left}}
 @keyframes esFillR{from{transform:scaleX(0);transform-origin:right}to{transform-origin:right}}
 @media (prefers-reduced-motion:reduce){html body.es .banner .es-fb button,html body.es .banner .es-fb button b,html body.es .banner .es-plus{animation:none!important}}
@@ -545,10 +545,10 @@ html body.es.ac .al-tm+div.st3:not(.al-keys):not(.al-bn),html body.es .st3{posit
 html body.es .st3:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 9%,transparent 9% 18%);mix-blend-mode:soft-light}
 /* destello que recorre la cancha */
 html body.es .st3 .st3-sc:before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-14deg);animation:esPitch 7s ease-in-out infinite}
-@keyframes esPitch{0%,60%{left:-40%}100%{left:130%}}
+@keyframes esPitch{0%,60%{transform:translateX(0) skewX(-14deg)}100%{transform:translateX(567%) skewX(-14deg)}}@keyframes esPitch2{0%,60%{transform:translateX(0) skewX(-14deg)}100%{transform:translateX(475%) skewX(-14deg)}}
 html body.es .st3 .pl{border-color:rgba(12,7,22,.35)!important}
 html body.es .st3 .pl-mid{background:rgba(12,7,22,.35)!important}
-html body.es .st3 .pl-cc{border-color:rgba(12,7,22,.4)!important;animation:esCC 3s ease-in-out infinite}
+html body.es .st3 .pl-cc{border-color:rgba(12,7,22,.4)!important}html body.es .st3 .pl-cc:after{content:"";position:absolute;inset:-3px;border-radius:50%;box-shadow:0 0 0 10px rgba(12,7,22,.06),0 0 0 22px rgba(12,7,22,.03);opacity:0;animation:esRing 3s ease-in-out infinite;pointer-events:none}@keyframes esRing{50%{opacity:1}}
 @keyframes esCC{50%{box-shadow:0 0 0 10px rgba(12,7,22,.06),0 0 0 22px rgba(12,7,22,.03)}}
 html body.es .st3 .pl-dot{background:var(--es-ink)!important}
 /* chips de equipo en las esquinas */
@@ -573,7 +573,7 @@ html body.es .al-key b{grid-area:val;color:var(--es-paper)!important;font:900 22
 html body.es .al-key.s-h b{color:#c9b3ff!important}
 html body.es .al-key.s-a b{color:var(--es-lime)!important}
 html body.es .al-key em{grid-area:sub;font:700 11px "Space Mono",monospace;font-style:normal;color:var(--es-paper)!important;opacity:.75}
-html body.es .al-key:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-14deg);animation:esPitch 6s ease-in-out infinite;animation-delay:inherit}
+html body.es .al-key:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-14deg);animation:esPitch2 6s ease-in-out infinite;animation-delay:inherit}
 @keyframes esCard{from{opacity:0;transform:translateY(14px) scale(.96)}}
 @keyframes esIco{0%,100%{transform:none}50%{transform:rotate(-10deg) scale(1.12)}}
 /* comparación de notas */
@@ -583,10 +583,10 @@ html body.es .es-cr{display:flex;align-items:center;gap:10px}
 html body.es .es-cr>b{font:900 22px "Archivo Black",Archivo,sans-serif;color:var(--es-paper);min-width:44px}
 html body.es .es-cr>b.h{color:#c9b3ff}html body.es .es-cr>b.a{color:var(--es-lime);text-align:right}
 html body.es .es-cb{flex:1;display:grid;grid-template-columns:var(--ph,50%) 1fr;height:16px;border:2px solid var(--es-paper);overflow:hidden}
-html body.es .es-cb i{background:var(--es-con);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px);background-size:17px 17px;animation:esStripe 1s linear infinite}
+html body.es .es-cb i{background:var(--es-con);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px);background-size:17px 17px}
 html body.es .es-cb i.a{background-color:var(--es-lime);animation-direction:reverse}
-html body.es .es-cb i.h{transform-origin:left;animation:esStripe 1s linear infinite,esFillL .9s .5s cubic-bezier(.2,1.2,.4,1) both}
-html body.es .es-cb i.a{transform-origin:right;animation:esStripe 1s linear infinite reverse,esFillR .9s .5s cubic-bezier(.2,1.2,.4,1) both}
+html body.es .es-cb i.h{transform-origin:left;animation:esFillL .9s .5s cubic-bezier(.2,1.2,.4,1) both}
+html body.es .es-cb i.a{transform-origin:right;animation:esFillR .9s .5s cubic-bezier(.2,1.2,.4,1) both}
 html body.es .es-cn{display:flex;justify-content:space-between;margin-top:6px;font:700 10px "Space Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--es-mut)}
 @media (max-width:640px){html body.es .al-keys{grid-template-columns:1fr 1fr}html body.es .al-key b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){html body.es .st3 *,html body.es .st3 .st3-sc:before,html body.es .al-key,html body.es .al-key *,html body.es .al-key:after,html body.es .es-cmp,html body.es .es-cb i{animation:none!important}}
@@ -609,7 +609,7 @@ html body.es .st3 .pl-box:after{content:"";position:absolute;top:50%;width:7px;h
 html body.es .st3 .pl-box.h:after{left:62%}
 html body.es .st3 .pl-box.a:after{right:62%}
 html body.es .st3 .pl-goal{background:repeating-linear-gradient(45deg,rgba(255,255,255,.9) 0 2px,transparent 2px 5px)!important}
-html body.es .st3 .pl-cc{animation:esCC2 3s ease-in-out infinite!important}
+html body.es .st3 .pl-cc:after{box-shadow:0 0 0 8px rgba(255,255,255,.25),0 0 0 18px rgba(255,255,255,.1)!important}
 @keyframes esCC2{50%{box-shadow:0 0 0 8px rgba(255,255,255,.25),0 0 0 18px rgba(255,255,255,.1)}}
 html body.es .st3 .al-vs{display:none!important}
 @media (max-width:640px){html body.es .st3 .pl-cc{width:84px;height:84px;margin:-42px 0 0 -42px}html body.es .st3 .pl-box{width:16%}html body.es .st3 .pl-gb{width:7%}}
@@ -626,7 +626,7 @@ html body.es .al .al-du .al-cmp>b:first-child.w{background:var(--es-con);color:v
 html body.es .al .al-du .al-cmp>b:last-child.w{background:var(--es-lime);color:var(--es-ink)!important}
 html body.es .al .al-du .al-cmp>span{color:var(--es-paper)!important;font:700 10px "Space Mono",monospace!important;letter-spacing:.12em}
 html body.es .al .al-du .al-bar{height:12px;border-radius:0!important;background:#2b1852!important;border:0}
-html body.es .al .al-du .al-bar i{border-radius:0!important;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.2) 0 5px,transparent 5px 10px)!important;background-size:14px 14px!important;animation:esStripe 1s linear infinite}
+html body.es .al .al-du .al-bar i{border-radius:0!important;background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.2) 0 5px,transparent 5px 10px)!important;background-size:14px 14px!important}
 html body.es .al .al-du .al-bar.h i{background-color:var(--es-con)!important}
 html body.es .al .al-du .al-bar.a i{background-color:var(--es-lime)!important;animation-direction:reverse}
 /* duelos uno a uno */
@@ -767,7 +767,7 @@ html body.es .others .mc[data-comp="amistoso"] .mc-top{background:linear-gradien
 html body.es .others .mc-top>*{position:relative;z-index:1}
 html body.es .others .mc-st{background:var(--es-lime)!important;color:var(--es-ink)!important;padding:4px 10px!important;transform:rotate(-2deg)!important;box-shadow:3px 3px 0 var(--es-ink);font-size:12px!important}
 html body.es .others .mc.lv .mc-st{background:var(--es-red)!important;color:#fff!important;animation:mcLive 1.2s ease-in-out infinite!important}
-@keyframes mcLive{50%{transform:rotate(-2deg) scale(1.08);box-shadow:3px 3px 0 var(--es-ink),0 0 18px rgba(255,59,48,.8)}}
+@keyframes mcLive{50%{transform:rotate(-2deg) scale(1.08)}}
 html body.es .others .mc-cat{color:#fff!important;text-shadow:2px 2px 0 rgba(12,7,22,.7);font-size:12px!important;margin-top:4px}
 html body.es .others .mc-cat .dot{box-shadow:0 0 0 2px #fff!important}
 /* panel de equipos: diagonal + VS en el centro */

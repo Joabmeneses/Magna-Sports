@@ -3,12 +3,13 @@
 (function () {
   var h = M.h, root = document.querySelector('.adm'), gate = h('div', 'gate');
   document.body.insertBefore(gate, root); root.hidden = true;
+  var lgxScene = null, lgxBack = null; if (window.MAGNA_STADIUM) { document.body.classList.add('lgx-on'); lgxScene = MAGNA_STADIUM(document.body); lgxBack = h('a', 'lgx-back', '← Volver al sitio'); lgxBack.href = 'index.html'; document.body.appendChild(lgxBack); }
   function card(title, sub) { gate.innerHTML = ''; var c = h('div', 'gcard'), lg = h('img', 'glogo'); lg.src = 'logo.webp'; lg.alt = 'Magna Arena'; c.appendChild(lg); c.appendChild(h('div', 'eb mono', 'Panel de administración')); c.appendChild(h('h1', 'x', title)); if (sub) c.appendChild(h('p', 'sub', sub)); gate.appendChild(c); return c; }
   function field(c, label, type, ph) { var l = h('label', 'f', label), i = h('input', 'in'); i.type = type; if (ph) i.placeholder = ph; i.autocomplete = type === 'password' ? 'current-password' : 'email'; l.appendChild(i); c.appendChild(l); return i; }
   function msg(c) { var m = h('p', 'gm'); c.appendChild(m); return function (t, ok) { m.textContent = t || ''; m.className = 'gm' + (ok ? ' ok' : ''); }; }
   var sb = null;
   function codeView() {
-    var c = card('Entrar', 'Usa el usuario y el código de 6 dígitos que te dio la administración.'), f = h('form'); c.appendChild(f);
+    var c = card('Iniciar sesión', 'Usa el usuario y el código de 6 dígitos que te dio la administración.'), f = h('form'); c.appendChild(f);
     var us = field(f, 'Usuario', 'text', 'tu usuario'); us.autocomplete = 'username'; us.autocapitalize = 'none'; us.spellcheck = false;
     var cd = field(f, 'Código de 6 dígitos', 'password', '••••••'); cd.inputMode = 'numeric'; cd.maxLength = 6; cd.autocomplete = 'one-time-code';
     var say = msg(f), go = h('button', 'b o gbtn', 'Entrar'); go.type = 'submit'; f.appendChild(go);
@@ -42,7 +43,7 @@
     f.onsubmit = function (e) { e.preventDefault(); if (pw.value.length < 8) return say('Mínimo 8 caracteres.'); go.disabled = true; sb.auth.updateUser({ password: pw.value }).then(function (r) { go.disabled = false; if (r.error) return say('No se pudo: ' + r.error.message); check(); }); };
   }
   function start(session) {
-    gate.remove(); root.hidden = false;
+    gate.remove(); root.hidden = false; document.body.classList.remove('lgx-on'); if (lgxScene) lgxScene.remove(); if (lgxBack) lgxBack.remove();
     var lastCrests = {}; MAGNA.S.teams.forEach(function (t) { if (t.crest) lastCrests[t.id] = t.crest; });
     // Control de versión: los coaches también guardan cambios (alineación, fichajes, ofertas). Si alguien guardó antes, no se pisa: se recargan sus datos.
     var lastRev = MAGNA.S.rev == null ? null : Number(MAGNA.S.rev);
@@ -58,7 +59,10 @@
       if (ups.length) jobs.push(sb.from('team_crests').upsert(ups));
       if (dels.length) jobs.push(sb.from('team_crests').delete().in('team_id', dels));
       (st.matches || []).forEach(function (m) { if (m.status === 'scheduled' || m.status === 'live') { try { m.pre = MAGNA.matchPreview(m).sd; } catch (e) {} } });
-      try { var PSx = MAGNA.playerStats(); (st.players || []).forEach(function (p) { var x = PSx[p.id]; p.media = x && x.media != null ? x.media : 10; }); } catch (e) {}
+      try { var PSx = MAGNA.playerStats(); (st.players || []).forEach(function (p) { var x = PSx[p.id], old = p.media; p.media = x && x.media != null ? x.media : 10;
+        // valor de mercado: factores del jugador (forma, rol, experiencia, prestigio, contrato) que usa la base de datos
+        try { var vf = MAGNA.mFactorsLive(p); p.vf = vf.total; p.vfx = { form: vf.form, role: vf.role, exp: vf.exp, prest: vf.prest, contract: vf.contract }; } catch (e2) {}
+        if (old != null && old < 101 && p.media >= 101) { st.news = st.news || []; st.news.unshift({ id: MAGNA.id(), at: MAGNA.now(), kind: 'award', text: '🌟 ' + p.name + ' alcanza media ' + p.media + ' y entra a la zona Leyenda.' }); st.news = st.news.slice(0, 100); } }); } catch (e) {}
       st.rev = (lastRev || 0) + 1;
       var up = sb.from('site_state').update({ data: MAGNA.cloud.strip(st) }).eq('id', 1); up = lastRev == null ? up.is('data->rev', null) : up.eq('data->>rev', String(lastRev));
       jobs.push(up.select('id'));
