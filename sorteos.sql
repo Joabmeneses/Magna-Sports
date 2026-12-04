@@ -1,0 +1,5 @@
+-- Referencia (ya aplicado como migración "sorteos_marcos"):
+-- Tablas raffles y raffle_entries (RLS sin políticas: todo pasa por funciones).
+-- raffle_list(), raffle_entrants(id): públicas · raffle_join(id): inscribirse pagando la entrada en Bits.
+-- admin_raffle_create / admin_raffle_close / admin_raffle_draw (elige al azar en el servidor y entrega el marco
+-- con TODOS sus niveles, equipado en el máximo) / admin_raffle_cancel (devuelve las entradas).

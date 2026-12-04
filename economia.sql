@@ -1,0 +1,8 @@
+-- Magna Arena · Economía de equipos (YA APLICADO en la base de datos con la migración "economia_equipos"; este archivo es solo de referencia)
+-- · team_bank: caja de Bits de cada equipo (para sueldos). Los Bucks para fichajes siguen en el campo "budget" de cada equipo.
+-- · team_pay: sueldo por partido que fija el coach a cada jugador (0 a 1.000 Bits).
+-- · team_bank_log: movimientos (ingresos, sueldos, ajustes de la administración).
+-- · econ_settled: partidos oficiales ya pagados (evita pagar dos veces).
+-- Ingreso por partido oficial: victoria 400 Bits + 300 Bucks, derrota 150 Bits + 100 Bucks,
+--   x multiplicador por puntos del ranking (1 + 2 · puntos / puntos del líder) x competición (liga 1 · torneo 1,2 · Champions 1,5 · Mundial 2).
+-- Funciones: econ_settle() · coach_set_pay(jugador, bits) · econ_team(equipo) · admin_econ_overview() · admin_bank_adjust(equipo, bits, nota) · admin_econ_seed(bits, bucks).
