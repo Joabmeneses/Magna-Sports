@@ -18,10 +18,28 @@ ADMIN_MOD('comp', function (A) {
           chain.then(function () { c.predPaid = MAGNA.now(); commit('Premios entregados'); close(); }, function (e) { pay.disabled = false; err.textContent = (e && e.message) || 'No se pudo entregar'; }); }); }, 'o'));
       b.appendChild(h('h3', 'x', 'Premios')); b.appendChild(pz); if (c.predPaid) b.appendChild(h('p', 'hint', '✔ Ya entregaste premios el ' + new Date(c.predPaid.replace(' ', 'T') + 'Z').toLocaleString('es') + '.')); b.appendChild(err); b.appendChild(row);
       evRpc('admin_pred_board', { p_tour: c.id }).then(function (L) { list.innerHTML = '';
-        R = (L || []).map(function (x) { var s2 = PRED.score(c, x.picks); return { id: x.account_id, n: x.display_name, pts: s2.pts, hits: s2.hits, picks: (x.picks || []).length }; }).sort(function (a, z) { return z.pts - a.pts || z.hits - a.hits || a.n.localeCompare(z.n); });
+        R = (L || []).map(function (x) { var s2 = PRED.score(c, x.picks); return { id: x.account_id, n: x.display_name, pts: s2.pts, hits: s2.hits, picks: (x.picks || []).length, raw: x.picks || [], sent: x.sent_at || null }; }).sort(function (a, z) { return z.pts - a.pts || z.hits - a.hits || (z.sent ? 1 : 0) - (a.sent ? 1 : 0) || a.n.localeCompare(z.n); });
         if (!R.length) { list.appendChild(h('p', 'sub', 'Nadie ha jugado todavía.')); return; }
-        R.slice(0, 30).forEach(function (x, i) { var r = h('div', 'ur'); r.appendChild(h('b', null, '#' + (i + 1))); var w = h('div', 'w'); w.appendChild(h('b', null, x.n)); w.appendChild(h('small', null, x.hits + ' aciertos · ' + x.picks + ' elecciones')); r.appendChild(w); r.appendChild(h('b', null, x.pts + ' pts')); list.appendChild(r); });
+        var nS = R.filter(function (x) { return x.sent; }).length; list.appendChild(h('p', 'sub', nS + ' de ' + R.length + (R.length === 1 ? ' persona envió' : ' personas enviaron') + ' su predicción. Toca una fila para revisarla.'));
+        R.slice(0, 60).forEach(function (x, i) { var r = h('button', 'ur'); r.type = 'button'; r.style.cssText = 'width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;background:none;border:0'; r.appendChild(h('b', null, '#' + (i + 1))); var w = h('div', 'w'); w.appendChild(h('b', null, x.n));
+          w.appendChild(h('small', null, (x.sent ? '📨 Enviada ' + new Date(x.sent).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '✏️ Sin enviar') + ' · ' + x.hits + ' aciertos · ' + x.picks + ' elecciones')); r.appendChild(w); r.appendChild(h('b', null, x.pts + ' pts'));
+          r.onclick = function () { predReview(c, x); }; list.appendChild(r); });
       }, function (e) { list.innerHTML = ''; list.appendChild(h('p', 'err', /function|does not exist|schema/i.test((e && e.message) || '') ? 'Falta activar las predicciones en Supabase (archivo predicciones.sql).' : (e && e.message) || 'No se pudo cargar')); });
+    });
+  }
+  // revisar la predicción de una persona: campeón, fase de liga, cuadro y cruces, con lo que acertó
+  function predReview(c, x) { var TN = MAGNA.teamName;
+    dialog('🔮 ' + x.n, function (b) {
+      b.appendChild(h('p', 'sub', (x.sent ? '📨 Enviada el ' + new Date(x.sent).toLocaleString('es') + ' · ya no la puede cambiar.' : '✏️ Todavía no la envía: puede seguir cambiándola.') + ' ' + x.pts + ' pts · ' + x.hits + ' aciertos.'));
+      function sec(tt) { b.appendChild(h('h3', 'x', tt)); var d = h('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px'; b.appendChild(d); return d; }
+      function chip(d, txt, ok) { var s = h('span', null, txt); s.style.cssText = 'padding:6px 10px;border:1px solid ' + (ok === true ? 'rgba(46,229,157,.6)' : ok === false ? 'rgba(255,90,106,.6)' : 'rgba(255,255,255,.18)') + ';background:' + (ok === true ? 'rgba(46,229,157,.12)' : ok === false ? 'rgba(255,90,106,.1)' : 'rgba(255,255,255,.04)') + ';font:600 12.5px Archivo,sans-serif'; d.appendChild(s); }
+      var P = x.raw, ch = P.filter(function (p) { return p.k === 'champion'; })[0], done = c.state && c.state.phase === 'done';
+      if (ch) chip(sec('🏆 Campeón'), TN(ch.p), done ? c.state.champion === ch.p : null);
+      var zz = P.filter(function (p) { return p.k === 'zone'; }); if (zz.length) { var ZF = PRED.zoneDone(c) ? PRED.zoneOf(c) : null, d1 = sec('📋 Fase de liga'); zz.sort(function (a, z) { return a.p - z.p; }).forEach(function (p) { chip(d1, (p.p === 1 ? 'Directo: ' : 'Play-off: ') + TN(p.r), ZF ? ZF[p.r] === p.p : null); }); }
+      var ko = P.filter(function (p) { return p.k === 'ko'; }); if (ko.length) { var by = {}; ko.forEach(function (p) { var cd = Math.floor(p.r / 100000); (by[cd] = by[cd] || []).push(p.r % 100000); });
+        Object.keys(by).map(Number).sort(function (a, z) { return (a === 1 ? 99 : a) < (z === 1 ? 99 : z) ? 1 : -1; }).forEach(function (cd) { var d2 = sec('⚔️ Pasan ' + (cd === 1 ? 'el play-off' : cd === 2 ? 'la final (campeón)' : MAGNA.koName(cd).toLowerCase())); by[cd].forEach(function (tm) { chip(d2, TN(tm), PRED.koResult(c, cd, tm)); }); }); }
+      var ti = P.filter(function (p) { return p.k === 'tie'; }); if (ti.length) { var d3 = sec('⚔️ Llaves'); ti.sort(function (a, z) { return z.r - a.r; }).forEach(function (p) { var tt = PRED.tieAt(c, p.r); chip(d3, (tt ? tt.round : 'Llave') + ' ' + (p.r % 100 + 1) + ': ' + TN(p.p), tt && tt.win != null ? tt.win === p.p : null); }); }
+      var mm = P.filter(function (p) { return p.k === 'match'; }); if (mm.length) { var d4 = sec('⚔️ Cruces'); mm.forEach(function (p) { var m = MAGNA.by(S().matches, p.r), w = m && PRED.winner(m); chip(d4, (m ? TN(m.home) + ' vs ' + TN(m.away) + ' → ' : '') + TN(p.p), w != null ? w === p.p : null); }); }
     });
   }
   function compV(b, kind) {
