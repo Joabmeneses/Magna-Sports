@@ -100,7 +100,7 @@
   /* guía de pestañas (equipo y perfil): una frase que explica qué hay en cada pestaña + deslizar para cambiar */
   var GUIDE = { cancha: ['⚽', 'Quién juega: 3 titulares, el suplente y el DT. Toca una ficha para ver la carta del jugador.'], temporada: ['📈', 'Cómo le va esta temporada: puntos, rendimiento y modos donde más gana.'],
     vitrina: ['🏆', 'Trofeos y premios ganados. Toca uno para darle la vuelta y ver cuándo lo ganó.'], partidos: ['📅', 'Resultados recientes, próximos partidos y torneos en los que juega.'],
-    rivales: ['🆚', 'Compáralo con otro equipo: estilo de juego y cara a cara.'], resumen: ['⭐', 'Lo básico: partidos, victorias, goles, MVP y nota media. Abajo, su racha.'],
+    rivales: ['🆚', 'Compáralo con otro equipo: estilo de juego y cara a cara.'], resumen: ['⭐', document.body.classList.contains('jpx') ? 'Lo básico: su racha, sus cosméticos y sus últimos partidos. Los números están en el pase.' : 'Lo básico: partidos, victorias, goles, MVP y nota media. Abajo, su racha.'],
     insignias: ['🎖️', 'Logros que se desbloquean jugando. Las grises aún le faltan.'], inventario: ['🎒', 'Cosméticos que tiene: colores de nombre, placas, marcos y títulos.'] };
   function guide() { $$('.tq-tabs, .pf-tabs').forEach(function (tb) { var on = tb.querySelector('.on'); if (!on) return; var k = ((on.firstChild && on.firstChild.textContent) || '').trim().toLowerCase(), g = GUIDE[k], el = tb.nextElementSibling;
       if (!el || !el.classList.contains('mv-guide')) { el = h('div', 'mv-guide'); el.setAttribute('aria-live', 'polite'); tb.parentNode.insertBefore(el, tb.nextSibling); }

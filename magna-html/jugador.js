@@ -58,8 +58,6 @@
     var nm = h('div', 'tk-nm'); nm.innerHTML = '<svg class="tk-orb" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="200" cy="60" rx="194" ry="40" transform="rotate(-8 200 60)"/></svg>';
     var pn = M.pn(p.name, p.id, { plain: true, title: true });
     if (prof) { M.nameStyle(pn, eq); var ti = eq.title && M.item(eq.title), old = pn.querySelector('.mpn-t'); if (old) old.remove(); if (ti && ti.type === 'title') pn.appendChild(h('small', 'mpn-t tr-' + (ti.rarity || 'comun'), ti.name)); pn.removeAttribute('data-pn'); }
-    // la placa ya es el fondo del pase: el nombre va sin su cajita de placa
-    pn.className = pn.className.replace(/(^|\s)pl-\S+/g, ' ').trim(); pn.classList.add('in-plh'); delete pn.dataset.plv;
     pn.classList.add('tk-pn'); nm.appendChild(pn); tt.appendChild(nm);
     tt.appendChild(h('div', 'tk-rl', '+ ' + roleTx.toUpperCase() + ' +'));
     var tmr = h('div', 'tk-tm'); if (tm) { tmr.appendChild(M.crest(tm.id, tm.name, 22)); tmr.appendChild(h('span', null, (coachOf && !t ? 'DT de ' : '') + tm.name)); } else tmr.appendChild(h('span', null, 'Agente libre')); tt.appendChild(tmr);
