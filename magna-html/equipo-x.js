@@ -62,7 +62,9 @@
     function title(s) { var h = s.querySelector('h2'); return h ? h.textContent.trim().toLowerCase() : ''; }
     var ORD = { jg: 1, pt: 2, es: 3, vt: 4, ot: 5 };
     secs.map(function (s) { var tl = title(s), k = tl.indexOf('jugador') >= 0 ? 'jg' : tl.indexOf('partido') >= 0 ? 'pt' : tl.indexOf('estad') >= 0 ? 'es' : tl.indexOf('vitrina') >= 0 ? 'vt' : 'ot'; s.classList.add('ex-' + k); return [ORD[k], s]; })
-      .sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x, i) { var s = x[1], sh2 = s.querySelector('.tp-sh'); if (sh2 && !sh2.querySelector('.tk-n')) sh2.insertBefore(el('span', 'tk-n', ('0' + (i + 1)).slice(-2)), sh2.firstChild); rc.appendChild(s); });
+      .sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x, i) {
+        // placas: cada talón de jugador lleva la placa que tenga equipada
+        [].forEach.call(x[1].querySelectorAll('.tp-p'), function (a) { var m = /id=(\d+)/.exec(a.getAttribute('href') || ''); if (!m || !window.MAGNA_COS || !MAGNA_COS.card) return; a.dataset.plc = m[1]; MAGNA_COS.card(a); }); var s = x[1], sh2 = s.querySelector('.tp-sh'); if (sh2 && !sh2.querySelector('.tk-n')) sh2.insertBefore(el('span', 'tk-n', ('0' + (i + 1)).slice(-2)), sh2.firstChild); rc.appendChild(s); });
     busy = false; }
   new MutationObserver(function () { if (!busy) setTimeout(lay, 0); }).observe(main, { childList: true });
   lay();

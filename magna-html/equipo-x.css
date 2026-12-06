@@ -125,7 +125,17 @@ html body.tv.tp.ex .ex-sp.tkx .tp-p{position:relative;display:grid!important;gri
 html body.tv.tp.ex .ex-sp.tkx .tp-p:before,html body.tv.tp.ex .ex-sp.tkx .tp-p:after{display:none!important}
 html body.tv.tp.ex .ex-sp.tkx .tp-p:hover{transform:translateY(-3px) rotate(-1deg)}
 html body.tv.tp.ex .ex-sp.tkx .tp-p.dt{background:linear-gradient(125deg,#cdbdff,#a9d6ff 35%,#d9f6ea 55%,#ffd0dc 80%)!important}
-html body.tv.tp.ex .ex-sp.tkx .tp-pa{grid-area:pa;position:static!important;width:54px!important;height:54px!important;border-radius:50%!important;display:grid;place-items:center;overflow:hidden;background:linear-gradient(160deg,var(--tc,#7c4dff),#1a1030)!important;color:#fff!important;font:400 20px var(--ink-f)!important;box-shadow:0 0 0 2px var(--tk-ink)!important;border:0!important;inset:auto!important;transform:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-pa{grid-area:pa;--s:54px;position:relative!important;width:54px!important;height:54px!important;margin:0!important;border-radius:50%!important;display:grid;place-items:center;background-color:#2a1a55;background-image:linear-gradient(160deg,var(--tc,#7c4dff),#1a1030);background-size:cover;background-position:center;color:#fff!important;font:400 20px var(--ink-f)!important;border:0!important;inset:auto!important;transform:none!important}
+/* con foto: se ve la foto; con marco: el marco queda alrededor de la foto (no de toda la tarjeta) */
+html body.tv.tp.ex .ex-sp.tkx .tp-pa.has-pav{color:transparent!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-pa:not([class*="fr-"]){box-shadow:0 0 0 2px var(--tk-ink)}
+html body.tv.tp.ex .ex-sp.tkx .tp-p{isolation:isolate}
+/* placa equipada: el arte de la placa es el fondo del talón y el texto pasa a blanco */
+html body.tv.tp.ex .ex-sp.tkx .tp-p.plc{background:#1a1030!important;color:#fff!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-p.plc>.pbx{z-index:-1;border-radius:inherit}
+html body.tv.tp.ex .ex-sp.tkx .tp-p.plc em,html body.tv.tp.ex .ex-sp.tkx .tp-p.plc>b{color:#fff!important;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+html body.tv.tp.ex .ex-sp.tkx .tp-p.plc em:after,html body.tv.tp.ex .ex-sp.tkx .tp-p.plc>small{color:rgba(255,255,255,.85)!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-p.plc>b{border-top-color:rgba(255,255,255,.45)}
 html body.tv.tp.ex .ex-sp.tkx .tp-pa img{width:100%;height:100%;object-fit:cover}
 html body.tv.tp.ex .ex-sp.tkx .tp-p em{grid-area:em;justify-self:end;position:static!important;font:400 46px/.9 var(--ink-f)!important;font-style:normal!important;color:var(--tk-ink)!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;-webkit-text-stroke:0!important}
 html body.tv.tp.ex .ex-sp.tkx .tp-p em:after{content:"MEDIA";display:block;margin-top:3px;text-align:right;font:700 8.5px var(--mono);letter-spacing:.16em;color:#4c4858}

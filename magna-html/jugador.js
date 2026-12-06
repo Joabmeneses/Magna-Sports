@@ -42,42 +42,65 @@
     document.title = 'Magna Arena · ' + p.name; root.innerHTML = ''; document.body.classList.add('pfp');
     var eq = (prof && prof.equipped) || M.eqOf(p.id), mine = meAcc && meAcc.player_id === p.id;
     var tr = MAGNA.tierOf(x.media), tm = t || coachOf, tcol = tm ? MAGNA.teamColor(tm.id) : '#ffb961', bo = MAGNA.ballonCount(p.id), cur = x.media == null ? 10 : x.media;
-    var card = h('section', 'pf'); card.style.setProperty('--tc', tcol); card.style.setProperty('--tr', tr.color);
-    // portada
-    var bn = h('div', 'pf-bn'), mi = h('img', 'pf-ms'); mi.src = 'mascota/' + MASC[p.id % MASC.length] + '.webp'; mi.alt = ''; mi.decoding = 'async'; bn.appendChild(mi);
-    for (var k = 0; k < 7; k++) { var lf = h('i', 'pf-lf'); lf.style.left = (8 + k * 13) + '%'; lf.style.animationDelay = (k * .9) + 's'; lf.style.animationDuration = (6 + (k % 3) * 1.5) + 's'; bn.appendChild(lf); }
-    var top = h('div', 'pf-top'), bk = h('a', 'pf-bk'); bk.href = 'jugador.html'; bk.innerHTML = svg('back'); bk.appendChild(h('span', null, 'Jugadores')); top.appendChild(bk); top.appendChild(h('span', 'sp'));
-    if (prof) { var bt = h('span', 'pf-cur'); bt.title = 'Bits'; bt.appendChild(MAGNA_BIT(20)); bt.appendChild(h('b', null, fmt(prof.bits))); top.appendChild(bt); }
-    if (bo) { var bb = h('span', 'pf-cur'); bb.title = bo > 1 ? bo + ' Balones de Oro' : 'Balón de Oro'; bb.appendChild(M.trophyImg('Balón de Oro', null, 20, '')); bb.appendChild(h('b', null, '×' + bo)); top.appendChild(bb); }
-    bn.appendChild(top);
-    var eqf = eq.frame && M.item(eq.frame); if (eqf && eqf.type === 'frame' && window.MAGNA_COS && MAGNA_COS.MYF && MAGNA_COS.MYF[eqf.style]) { var ev2 = eqf.lv ? { lv: eqf.lv, next: null, buy: 1 } : MAGNA_COS.evo(p.id); if (ev2) { var fc = h('span', 'pf-myf lv' + ev2.lv, '🧬 ' + eqf.name + ' · Nv.' + ev2.lv + (ev2.buy ? (ev2.lv >= 3 ? ' · MÁX' : '') : ev2.next ? ' (' + ev2.pts + '/' + ev2.next + ')' : ' · MÁX')); fc.title = 'Sube de nivel jugando: partido = 1 pt, MVP = 3 pts'; bn.appendChild(fc); } }
-    var eqp = eq.plate && M.item(eq.plate); if (eqp && eqp.type === 'plate' && window.MAGNA_COS && MAGNA_COS.banner) { MAGNA_COS.banner(bn, eqp.style); bn.classList.add('pf-pl'); if (eqp.lv) bn.dataset.plv = eqp.lv; if (eqp.rarity === 'mitica') { var bt2 = h('span', 'pf-myb', '💎 Placa Mítica · ' + eqp.name); bn.appendChild(bt2); } }
-    var nm = h('div', 'pf-nm'); if (tm) nm.appendChild(M.crest(tm.id, tm.name, 30)); var pn = M.pn(p.name, p.id, { plain: true, title: true });
-    if (prof) { M.nameStyle(pn, eq); var ti = eq.title && M.item(eq.title), old = pn.querySelector('.mpn-t'); if (old) old.remove(); if (ti && ti.type === 'title') pn.appendChild(h('small', 'mpn-t tr-' + (ti.rarity || 'comun'), ti.name)); pn.removeAttribute('data-pn'); }
-    nm.appendChild(pn); bn.appendChild(nm); card.appendChild(bn);
-    // franja bajo la portada: avatar + insignia de media + botones cuadrados
-    var mid = h('div', 'pf-mid'), av = h('div', 'pf-av'), pt = h('div', 'pf-pt'), img = M.pav(p.id) || (prof && prof.avatar && /^a\d\d$/.test(prof.avatar) ? 'avatars/' + prof.avatar + '.webp' : null);
+    var card = h('section', 'pf tkw'); card.style.setProperty('--tc', tcol); card.style.setProperty('--tr', tr.color);
+    var role = MAGNA.roleOf(p), roleTx = role === 'coach' ? 'Director técnico' : role === 'both' ? 'Jugador y DT' : 'Jugador';
+    var nota = x.rated ? String(Math.round(x.sum / x.rated * 10) / 10).replace('.', ',') : '—', nTit = (x.titles || []).length + bo, pct = x.pj ? Math.round(x.w / x.pj * 100) : 0;
+    // ---------- el pase: parte de arriba holográfica ----------
+    var tk = h('div', 'tk'), tt = h('div', 'tk-top'); tt.appendChild(h('i', 'tk-hole l')); tt.appendChild(h('i', 'tk-hole r'));
+    var eqp = eq.plate && M.item(eq.plate); if (eqp && eqp.type === 'plate' && window.MAGNA_COS && MAGNA_COS.banner) { MAGNA_COS.banner(tt, eqp.style); tt.classList.add('tk-pl'); if (eqp.lv) tt.dataset.plv = eqp.lv; }
+    var hd = h('div', 'tk-hd'); hd.appendChild(h('small', null, 'MAGNA ARENA · PASE DE ' + (role === 'coach' ? 'DT' : 'JUGADOR'))); tt.appendChild(hd);
+    // foto con su marco (cosmético)
+    var av = h('div', 'pf-av tk-av'), pt = h('div', 'pf-pt'), img = M.pav(p.id) || (prof && prof.avatar && /^a\d\d$/.test(prof.avatar) ? 'avatars/' + prof.avatar + '.webp' : null);
     if (img) { var im = h('img'); im.src = img; im.alt = p.name; pt.appendChild(im); } else pt.appendChild(h('span', null, String(p.name).slice(0, 2).toUpperCase()));
-    var ptw = h('div', 'pf-ptw'), eqf = eq.frame && M.item(eq.frame); if (eqf && eqf.type === 'frame') { ptw.classList.add('fr-' + eqf.style); if (eqf.lv) ptw.dataset.lvi = eqf.lv; } ptw.appendChild(pt); av.appendChild(ptw);
+    var ptw = h('div', 'pf-ptw'), eqf = eq.frame && M.item(eq.frame); if (eqf && eqf.type === 'frame') { ptw.classList.add('fr-' + eqf.style); if (eqf.lv) ptw.dataset.lvi = eqf.lv; } ptw.appendChild(pt); av.appendChild(ptw); tt.appendChild(av);
+    if (eqf && eqf.type === 'frame' && window.MAGNA_COS && MAGNA_COS.MYF && MAGNA_COS.MYF[eqf.style]) { var ev2 = eqf.lv ? { lv: eqf.lv, next: null, buy: 1 } : MAGNA_COS.evo(p.id); if (ev2) { var fc = h('span', 'pf-myf tk-myf lv' + ev2.lv, '🧬 ' + eqf.name + ' · Nv.' + ev2.lv + (ev2.buy ? (ev2.lv >= 3 ? ' · MÁX' : '') : ev2.next ? ' (' + ev2.pts + '/' + ev2.next + ')' : ' · MÁX')); fc.title = 'Sube de nivel jugando: partido = 1 pt, MVP = 3 pts'; tt.appendChild(fc); } }
+    // nombre gigante con la órbita
+    var nm = h('div', 'tk-nm'); nm.innerHTML = '<svg class="tk-orb" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="200" cy="60" rx="194" ry="40" transform="rotate(-8 200 60)"/></svg>';
+    var pn = M.pn(p.name, p.id, { plain: true, title: true });
+    if (prof) { M.nameStyle(pn, eq); var ti = eq.title && M.item(eq.title), old = pn.querySelector('.mpn-t'); if (old) old.remove(); if (ti && ti.type === 'title') pn.appendChild(h('small', 'mpn-t tr-' + (ti.rarity || 'comun'), ti.name)); pn.removeAttribute('data-pn'); }
+    // la placa ya es el fondo del pase: el nombre va sin su cajita de placa
+    pn.className = pn.className.replace(/(^|\s)pl-\S+/g, ' ').trim(); pn.classList.add('in-plh'); delete pn.dataset.plv;
+    pn.classList.add('tk-pn'); nm.appendChild(pn); tt.appendChild(nm);
+    tt.appendChild(h('div', 'tk-rl', '+ ' + roleTx.toUpperCase() + ' +'));
+    var tmr = h('div', 'tk-tm'); if (tm) { tmr.appendChild(M.crest(tm.id, tm.name, 22)); tmr.appendChild(h('span', null, (coachOf && !t ? 'DT de ' : '') + tm.name)); } else tmr.appendChild(h('span', null, 'Agente libre')); tt.appendChild(tmr);
+    tt.appendChild(h('i', 'tk-pill'));
+    if (eqp && eqp.rarity === 'mitica') tt.appendChild(h('span', 'pf-myb tk-myb', '💎 Placa Mítica · ' + eqp.name));
+    tk.appendChild(tt);
+    // ---------- talón con los datos ----------
+    var sb2 = h('div', 'tk-stub'), r1 = h('div', 'tk-r1'), l1 = h('div', 'tk-l1');
+    l1.appendChild(h('small', null, 'Equipo · TEAM')); l1.appendChild(h('b', null, tm ? tm.name : 'Agente libre'));
+    var since = prof && prof.member_since ? new Date(prof.member_since) : null, sl = h('div', 'tk-since'); sl.appendChild(h('small', null, 'En Magna desde · SINCE')); sl.appendChild(h('b', null, since ? since.toLocaleDateString('es', { month: 'short', year: 'numeric' }).replace('.', '').toUpperCase() : '—')); l1.appendChild(sl);
+    r1.appendChild(l1);
     var T = [[0, 40, 'Plata'], [40, 60, 'Oro'], [60, 80, 'Élite'], [80, 100, 'Máximo']], seg = T.filter(function (z) { return cur >= z[0] && cur < z[1]; })[0] || T[3];
-    var bdg = h('button', 'pf-bdg'); bdg.type = 'button'; bdg.setAttribute('aria-label', 'Media ' + cur + ', nivel ' + tr.name); bdg.appendChild(h('b', null, String(cur)));
+    var bdg = h('button', 'pf-bdg tk-md'); bdg.type = 'button'; bdg.setAttribute('aria-label', 'Media ' + cur + ', nivel ' + tr.name); bdg.appendChild(h('b', null, String(cur))); bdg.appendChild(h('small', null, 'MEDIA'));
     var pop = h('div', 'pf-pop'); pop.appendChild(h('b', null, 'Nivel ' + tr.name)); var xb = h('div', 'pf-xp'), xf = h('i'); xb.appendChild(xf); pop.appendChild(xb); pop.appendChild(h('small', null, cur >= 80 ? '¡Nivel máximo!' : 'Faltan ' + (seg[1] - cur) + ' pts para ' + seg[2]));
     bdg.onclick = function (e) { e.stopPropagation(); var on = !pop.classList.contains('on'); pop.classList.toggle('on', on); if (on) setTimeout(function () { xf.style.width = Math.max(5, Math.round((cur - seg[0]) / (seg[1] - seg[0]) * 100)) + '%'; }, 60); };
-    av.appendChild(bdg); av.appendChild(pop); mid.appendChild(av);
-    var acts = h('div', 'pf-acts');
+    var mdw = h('div', 'tk-mdw'); mdw.appendChild(bdg); var lvl = h('span', 'tk-lv', tr.name.toUpperCase()); lvl.style.setProperty('--c', tr.color); mdw.appendChild(lvl); mdw.appendChild(pop); r1.appendChild(mdw); sb2.appendChild(r1);
+    var gr = h('div', 'tk-grid'); [['Partidos', 'MATCHES', x.pj || 0], ['Victorias', 'WINS', (x.w || 0) + (x.pj ? ' · ' + pct + '%' : '')], ['Goles', 'GOALS', x.g || 0], ['MVP', 'MVP', x.mvp || 0], ['Nota media', 'RATING', nota], ['Títulos', 'TITLES', nTit]].forEach(function (r) { var d = h('div'), lb = h('span'); lb.appendChild(h('small', null, r[0])); lb.appendChild(h('em', null, r[1])); d.appendChild(lb); d.appendChild(h('b', null, String(r[2]))); gr.appendChild(d); });
+    sb2.appendChild(gr);
+    var ft = h('div', 'tk-ft'), fl = h('div', 'tk-fl'), num = ('000000' + p.id).slice(-6);
+    fl.appendChild(h('small', null, 'Pase Nº ' + num + ' · Nivel ' + tr.name)); fl.appendChild(h('small', null, 'Sesión ' + (new Date().getFullYear()) + ' · ' + roleTx));
+    fl.appendChild(h('i', 'tk-chk')); fl.appendChild(h('small', 'tk-np', 'Intransferible · Magna Sports'));
+    var bc = h('div', 'tk-bc'), bars = '', xx = 0, sd = p.id * 7919 + 17; for (var q2 = 0; q2 < 34; q2++) { sd = (sd * 16807) % 2147483647; var w = 1 + (sd % 3); if (q2 % 2 === 0) bars += '<rect x="' + xx + '" y="0" width="' + w + '" height="30"/>'; xx += w + 1; } bc.innerHTML = '<svg viewBox="0 0 ' + xx + ' 30" preserveAspectRatio="none" aria-hidden="true">' + bars + '</svg>'; fl.appendChild(bc);
+    ft.appendChild(fl);
+    var stamp = h('div', 'tk-stamp'); if (tm) stamp.appendChild(M.crest(tm.id, tm.name, 40)); else stamp.appendChild(h('b', null, 'MA')); ft.appendChild(stamp);
+    sb2.appendChild(ft); tk.appendChild(sb2);
+    // ---------- botones bajo el pase ----------
+    var acts = h('div', 'pf-acts tk-acts');
+    if (prof) { var bt = h('span', 'pf-cur tk-cur'); bt.title = 'Bits'; bt.appendChild(MAGNA_BIT(18)); bt.appendChild(h('b', null, fmt(prof.bits))); acts.appendChild(bt); }
+    if (bo) { var bb = h('span', 'pf-cur tk-cur'); bb.title = bo > 1 ? bo + ' Balones de Oro' : 'Balón de Oro'; bb.appendChild(M.trophyImg('Balón de Oro', null, 18, '')); bb.appendChild(h('b', null, '×' + bo)); acts.appendChild(bb); }
+    acts.appendChild(h('span', 'sp'));
     if (window.SHARE_CARD) acts.appendChild(sqBtn('card', 'Tarjeta para compartir', function () { SHARE_CARD.open('player', function () { var G2 = MAGNA.groupTrophies((x.titles || []).map(function (n2) { return { name: n2 }; })).sort(function (a, b) { return MAGNA.trophyOrd(a.name) - MAGNA.trophyOrd(b.name); });
       var TT = (bo ? [{ name: 'Balón de Oro', n: bo, art: MAGNA.trophyArt('Balón de Oro'), emoji: '🥇' }] : []).concat(G2.map(function (g) { return { name: g.name, n: g.n, art: MAGNA.trophyArt(g.name), emoji: '🏆' }; }));
-      return { name: p.name, team: tm ? tm.name : null, role: MAGNA.roleOf(p) === 'coach' ? 'DT' : null, avatar: M.pav(p.id), media: x.media, tier: tr, ballon: bo, stats: [[x.media == null ? '—' : x.media, 'Media'], [x.pj || 0, 'Partidos'], [x.g || 0, 'Goles'], [x.mvp || 0, 'MVP'], [(x.titles || []).length + bo, 'Títulos']], trophies: TT }; }); }));
+      return { name: p.name, team: tm ? tm.name : null, role: role === 'coach' ? 'DT' : null, avatar: M.pav(p.id), media: x.media, tier: tr, ballon: bo, stats: [[x.media == null ? '—' : x.media, 'Media'], [x.pj || 0, 'Partidos'], [x.g || 0, 'Goles'], [x.mvp || 0, 'MVP'], [nTit, 'Títulos']], trophies: TT }; }); }));
     if (tm) acts.appendChild(sqBtn('team', 'Ver ' + tm.name, null, 'equipo.html?id=' + tm.id));
     acts.appendChild(sqBtn('link', 'Copiar enlace', function (e) { var b = e.currentTarget, u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.classList.add('ok'); b.querySelector('.tp').textContent = '¡Copiado!'; setTimeout(function () { b.classList.remove('ok'); b.querySelector('.tp').textContent = 'Copiar enlace'; }, 1600); }, function () { prompt('Copia el enlace:', u); }); }));
     if (mine) acts.appendChild(sqBtn('paint', 'Personalizar', null, 'cuenta.html#inventario'));
-    mid.appendChild(acts); card.appendChild(mid);
-    // panel
+    var colL = h('div', 'tk-col'), bk = h('a', 'pf-bk tk-bk'); bk.href = 'jugador.html'; bk.innerHTML = svg('back'); bk.appendChild(h('span', null, 'Todos los jugadores')); colL.appendChild(bk); colL.appendChild(tk); colL.appendChild(acts); card.appendChild(colL);
+    // ---------- panel con pestañas ----------
     var pnl = h('div', 'pf-pn'), row = h('div', 'pf-row'), idb = h('div', 'pf-id');
-    idb.appendChild(h('b', null, (MAGNA.roleOf(p) === 'coach' ? 'Director técnico' : MAGNA.roleOf(p) === 'both' ? 'Jugador y DT' : 'Jugador') + (tm ? ' · ' + (coachOf && !t ? 'DT de ' : '') + tm.name : ' · Agente libre')));
-    idb.appendChild(h('small', null, prof && prof.member_since ? 'En Magna desde ' + new Date(prof.member_since).toLocaleDateString('es', { month: 'long', year: 'numeric' }) : 'Magna Sports'));
-    row.appendChild(idb); var chip = h('div', 'pf-chip'); chip.appendChild(h('span', null, 'MEDIA ' + cur)); var c2 = h('span', null, tr.name.toUpperCase()); c2.style.setProperty('--c', tr.color); chip.appendChild(c2); row.appendChild(chip); pnl.appendChild(row);
-    pnl.appendChild(h('hr'));
+    idb.appendChild(h('small', null, roleTx + (tm ? ' · ' + tm.name : ' · Agente libre'))); idb.appendChild(h('b', null, p.name));
+    row.appendChild(idb); pnl.appendChild(row);
     var B = MAGNA.playerBadges(p.id), got = B.filter(function (b) { return b.ok; }).length, G = MAGNA.playerGames(p.id), nTro = (x.titles || []).length + bo;
     var TABS = [['resumen', 'Resumen', null], ['vitrina', 'Vitrina', nTro], ['insignias', 'Insignias', got + '/' + B.length], ['partidos', 'Partidos', G.length || null], ['inventario', 'Inventario', items ? items.length : null]];
     var tabs = h('div', 'pf-tabs'); tabs.setAttribute('role', 'tablist'); var box = h('div', 'pf-box'); box.id = TAB; box.setAttribute('role', 'tabpanel');
@@ -92,12 +115,12 @@
   }
   function resumen(c, p, x, eq, mine, G) {
     var nota = x.rated ? String(Math.round(x.sum / x.rated * 10) / 10).replace('.', ',') : '—', pct = x.pj ? Math.round(x.w / x.pj * 100) : 0, bo = MAGNA.ballonCount(p.id);
-    var st = h('div', 'pf-st'); [['Partidos', x.pj || 0], ['Victorias', (x.w || 0) + ' · ' + pct + '%'], ['Goles', x.g || 0], ['MVP', x.mvp || 0], ['Nota media', nota], ['Títulos', (x.titles || []).length + bo]].forEach(function (r, i) { var d = h('div'); d.style.animationDelay = i * 50 + 'ms'; d.appendChild(h('b', null, String(r[1]))); d.appendChild(h('small', null, r[0])); st.appendChild(d); }); c.appendChild(st);
     if (G.length) { var fm = h('div', 'pf-form'); fm.appendChild(h('small', null, 'Forma')); G.slice(0, 6).reverse().forEach(function (g) { var s = h('span', 'r ' + g.res, g.res === 'W' ? 'G' : g.res === 'L' ? 'P' : 'E'); s.title = g.score + ' vs ' + MAGNA.teamName(g.rival); fm.appendChild(s); }); c.appendChild(fm); }
     var cs = h('div', 'pf-cos'); cs.appendChild(h('small', null, 'Cosméticos'));
     var sl = h('div', 'pf-slots'); ['color', 'plate', 'frame', 'title'].forEach(function (k) { var it = eq[k] && M.item(eq[k]), b = h(mine ? 'a' : 'div', 'pf-slot' + (it ? ' on' : '')); if (mine) b.href = it ? 'cuenta.html#inventario' : 'tienda.html#' + k;
       if (it) { var pv = M.cosPreview(it, p.name, p.id); pv.classList.add('mini'); b.appendChild(pv); b.title = M.KIND[k] + ': ' + it.name; } else b.appendChild(h('span', 'pl', mine ? '+' : '—')); b.appendChild(h('small', null, M.KIND[k])); sl.appendChild(b); });
     cs.appendChild(sl); c.appendChild(cs);
+    var lp = h('div', 'pf-cos'); lp.appendChild(h('small', null, 'Últimos partidos')); c.appendChild(lp); partidos(c, G.slice(0, 3));
   }
   function vitrina(c, p, x) { var vit = h('div', 'jp-vit'), n = 0;
     MAGNA.ballonList().filter(function (b) { return b.winner === p.id; }).forEach(function (b) { var d = h('div', 'jp-tr bo'); d.style.animationDelay = n++ * 50 + 'ms'; d.appendChild(M.trophyImg('Balón de Oro', null, 86, '🥇')); d.appendChild(h('b', null, 'Balón de Oro ' + b.ed)); d.appendChild(h('small', null, b.season ? 'Temporada ' + b.season : 'Palmarés')); vit.appendChild(d); });
