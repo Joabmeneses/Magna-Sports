@@ -626,3 +626,25 @@ html body.rpw .pt-wm{width:46%;right:-8%;bottom:-24%}
 .mv-rp{position:absolute;z-index:6;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.4),rgba(255,90,106,.15) 60%,transparent 70%);transform:scale(0);animation:mvRp .6s ease-out forwards;pointer-events:none}
 @keyframes mvRp{to{transform:scale(1);opacity:0}}
 .mv-clip{overflow:hidden}
+
+/* temporadas pasadas (en las categorías históricas) */
+.r2-ssn{margin:22px 0 6px;display:grid;gap:10px}
+.r2-ssn h3{margin:0;font:400 clamp(24px,3vw,34px)/1 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#f1eef7}
+.r2-ssc{display:grid;gap:6px;padding:14px 16px;background:#100e17;border:1px solid rgba(241,238,247,.12);border-left:4px solid #a78bfa}
+.r2-ssc>b{font:400 22px/1 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#f1eef7}
+.r2-ssc>small{font:700 10px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#9a93b0}
+.r2-ssr{display:flex;justify-content:space-between;gap:10px;padding-top:6px;border-top:1px dashed rgba(241,238,247,.12);font:600 13px Archivo,sans-serif;color:#c9c3d9}
+.r2-ssr strong{color:#f1eef7;text-align:right}
+
+/* categorías más limpias: periodo (temporada / histórico) + una fila de pastillas */
+.r2-nav{display:grid;gap:12px;margin:18px 0 22px}
+.r2-mode{display:inline-flex;justify-self:start;padding:3px;border:1px solid rgba(241,238,247,.14);background:#100e17}
+.r2-mode button{padding:9px 16px;border:0;background:transparent;color:#9a93b0;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.r2-mode button.on{background:#7c4dff;color:#fff}
+.r2-mode button:not(.on):hover{color:#fff}
+.r2-pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.r2-pills::-webkit-scrollbar{display:none}
+.r2-pill{flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid rgba(241,238,247,.14);background:transparent;color:#c9c3d9;font:600 13.5px Archivo,sans-serif;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.r2-pill .ic{font-size:15px;line-height:1}
+.r2-pill:hover{border-color:var(--c);color:#fff}
+.r2-pill.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);color:#fff;box-shadow:inset 0 -2px 0 var(--c)}
