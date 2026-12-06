@@ -212,6 +212,8 @@ var MAGNA = (function () {
   var BONUS = 200000, LOSS = 200000, QUAL = { mundial: [1e6, 6e5], champions: [1e6, 4e5, 6e5] };
   function tier(c) { if (!c) return 'other'; var n = String(c.name || ''); if (c.format === 'groups_knockout' || /mundial|world ?cup/i.test(n)) return 'mundial'; if (c.format === 'champions' || /champions/i.test(n)) return 'champions';
     if (/omega/i.test(n)) return 'omega'; if (/supernova|starnova/i.test(n)) return 'supernova'; if (/centerium/i.test(n)) return 'centerium'; if (/magna ?cup/i.test(n)) return 'magnacup'; if (/copa del rey/i.test(n)) return 'rey'; if (/copa de oro/i.test(n)) return 'oro'; return 'other'; }
+  function trophyValue(x) { var n = String(x.name || ''), c = String(x.cat || ''); if (c === 'mundial' || /mundial|world ?cup/i.test(n)) return PLACE.mundial[0]; if (c === 'champions' || /champions/i.test(n)) return PLACE.champions[0];
+    if (c === 'liga' || /^liga/i.test(n)) return LPLACE[1][0]; var t = /^magna/i.test(n) ? 'magnacup' : tier({ name: n }); return PLACE[t][0]; }
   function compKind(m) { if (m.type === 'friendly') return 'friendly'; if (m.type === 'league') return 'league'; var c = by(S.tournaments, m.cid); if (!c) return 'tournament';
     var t = tier(c); return t === 'champions' || t === 'mundial' ? t : 'tournament'; }
   function roundExtra(r) { r = String(r || ''); if (/semifinal/i.test(r)) return 400000; if (/cuartos/i.test(r)) return 200000; if (/(^|·\s*)(gran )?final(\s|$|·)/i.test(r) && !/semi|cuartos|octavos|dieciseis/i.test(r)) return 600000; return 0; }
@@ -245,7 +247,7 @@ var MAGNA = (function () {
   // teamPoints() = temporada actual · teamPoints(true) = histórico (todas las temporadas e historial)
   function teamPoints(all) {
     var cut = !all && seasonFrom() != null;
-    var P = {}, K = ['league', 'champions', 'mundial', 'tournament', 'friendly', 'bonus', 'qual', 'place', 'loss'];
+    var P = {}, K = ['league', 'champions', 'mundial', 'tournament', 'friendly', 'bonus', 'qual', 'place', 'loss', 'hist', 'tro'];
     S.teams.forEach(function (t) { var b = Math.max(0, Math.round(Number(cut ? t.sBase : t.basePts) || 0)), x = { pts: b, base: b, w: 0, l: 0, gole: 0, mvp: 0, cero: 0, upset: 0, racha: 0 }; K.forEach(function (k) { x[k] = 0; }); P[t.id] = x; });
     function add(tid, k, v) { var x = P[tid]; if (!x || !v) return; x.pts += v; x[k] += v; }
     // «rival mejor»: el orden de puntos con el que cada equipo empezó (sus registros anteriores)
@@ -262,7 +264,9 @@ var MAGNA = (function () {
       if ((R0[Lo] || 0) > (R0[W] || 0)) { add(W, 'bonus', BONUS); P[W] && P[W].upset++; }
       run[W] = (run[W] || 0) + 1; run[Lo] = 0; if (run[W] >= 3) { add(W, 'bonus', BONUS); P[W] && P[W].racha++; } });
     prizes(cut, add);
-    if (!cut) (S.history || []).forEach(function (e) { var k = histKind(e); (e.matches || []).forEach(function (m) { if (m.hs === m.as) return; var w = histTeam(m.hs > m.as ? m.home : m.away); if (typeof w === 'number') add(w, k, PTS[k]); }); });
+    if (!cut) (S.history || []).forEach(function (e) { var k = histKind(e); (e.matches || []).forEach(function (m) { if (m.hs === m.as) return; var w = histTeam(m.hs > m.as ? m.home : m.away); if (typeof w === 'number') add(w, 'hist', PTS[k]); }); });
+    // trofeos de la vitrina (títulos de antes y del historial): suman el premio de campeón de su torneo
+    if (!cut) S.teams.forEach(function (t) { (t.trophies || []).forEach(function (x) { var v = trophyValue(x); add(t.id, 'tro', v); if (P[t.id] && v) P[t.id].ntro = (P[t.id].ntro || 0) + 1; }); });
     Object.keys(P).forEach(function (id) { if (P[id].pts < 0) P[id].pts = 0; });
     return P;
   }

@@ -463,10 +463,10 @@
       b.appendChild(h('h3', 'x', r.t.name)); b.appendChild(h('p', 'sub', fmt(r.v) + ' puntos en el ranking'));
       var w = h('div', 'pn tw'), tb = h('table'), th = h('tr'); ['De dónde salen', 'Detalle', 'Puntos'].forEach(function (c) { th.appendChild(h('th', null, c)); }); tb.appendChild(th);
       function row(a, c, v) { if (!v) return; var tr = h('tr'); tr.appendChild(h('td', null, a)); tr.appendChild(h('td', 'n', c)); tr.appendChild(h('td', 'n', (v < 0 ? '−' : '') + fmt(Math.abs(v)))); tb.appendChild(tr); }
-      row('Victorias en Mundial', 'Grupos 600.000 · eliminatoria 1.000.000', d.mundial);
-      row('Victorias en Champions', 'Liga 600.000 · eliminatoria 800.000', d.champions);
-      row('Victorias en otros torneos', 'OmegaCup 600.000 · Supernova 400.000…', d.tournament);
-      row('Victorias en liga', 'Primera 400.000 · otras 200.000', d.league);
+      row('Victorias en Mundial', 'Por partido: grupos 600.000 · eliminatoria 1.000.000', d.mundial);
+      row('Victorias en Champions', 'Por partido: fase de grupos 600.000 · eliminatoria 800.000', d.champions);
+      row('Victorias en otros torneos', 'Por partido (no son títulos): OmegaCup 600.000 · Supernova 400.000…', d.tournament);
+      row('Victorias en liga', 'Por partido de liga: Primera 400.000 · otras 200.000', d.league);
       row('Amistosos ganados', '100.000 por victoria', d.friendly);
       var bt = [d.gole ? d.gole + ' goleadas' : '', d.mvp ? d.mvp + ' MVP' : '', d.cero ? d.cero + ' porterías a cero' : '', d.upset ? d.upset + ' a rivales mejores' : '', d.racha ? d.racha + ' en racha' : ''].filter(Boolean).join(' · ');
       row('Bonos de partido', bt + ' (200.000 c/u)', d.bonus);
@@ -474,6 +474,8 @@
       row('Premios por puesto', 'Al terminar cada torneo o liga', d.place);
       row('Derrotas', (d.l || 0) + ' × 200.000', d.loss);
       row('Puntos anteriores', 'De tus registros', d.base);
+      row('Trofeos de la vitrina', (d.ntro || 0) + ' títulos · Mundial 7 M, Champions 6 M, OmegaCup 5 M, Liga 4 M…', d.tro);
+      row('Historial cargado', 'Partidos ganados en torneos viejos del historial', d.hist);
       w.appendChild(tb); b.appendChild(w);
       b.appendChild(h('p', 'sub', 'En la eliminatoria, cuartos suma +200.000, semifinal +400.000 y la final +600.000 a la victoria. El total nunca baja de 0.'));
     });
