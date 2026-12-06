@@ -17,6 +17,9 @@ function iguales(a, b) {
 
 export default function middleware(request) {
   const clave = process.env.ADMIN_PASSWORD;
+  // Sin contraseña configurada en Vercel: el panel queda abierto y lo protege su propio inicio de sesión
+  // (usuario + código o correo, y solo entra quien es administrador).
+  if (!clave) return;
   const auth = request.headers.get('authorization') || '';
 
   if (clave && auth.startsWith('Basic ')) {
@@ -30,7 +33,7 @@ export default function middleware(request) {
     }
   }
 
-  // Sin contraseña configurada o datos incorrectos: se bloquea el panel.
+  // Datos incorrectos: se bloquea el panel.
   return new Response('Acceso restringido al panel de administración.', {
     status: 401,
     headers: {
