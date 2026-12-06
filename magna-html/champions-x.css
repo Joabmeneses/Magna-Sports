@@ -42,3 +42,42 @@ html body.chx .ch-bo{border-radius:0!important;border:0!important;background:lin
 @keyframes mvRp{to{transform:scale(1);opacity:0}}
 html body.ck.chx.chx.chx main>section.top h1.x{font-size:clamp(52px,14.5vw,140px)!important;overflow-wrap:normal}
 html body.ck.chx.chx.chx main>section.top{margin-bottom:22px!important}
+
+/* ===== Fase de liga · tabla (misma estructura, negro y morado) ===== */
+html body.chx .ust{border:1px solid rgba(241,238,247,.12)!important;border-top:3px solid #7c4dff!important;border-radius:0!important;box-shadow:none!important;background:#121019!important}
+html body.chx .ust:before{display:none}
+html body.chx .ust-h h3{font:400 clamp(28px,4vw,42px)/1 Anton,Impact,sans-serif!important;letter-spacing:.02em;text-shadow:none!important;color:#f1eef7!important}
+html body.chx .ust-h span{color:#9a93b0!important}
+html body.chx .ust-t th{color:#9a93b0!important;font:700 10px "JetBrains Mono",monospace!important}
+html body.chx .ust-t tr.d,html body.chx .ust-t tr.p,html body.chx .ust-t tr.e,html body.chx .ust-t tr.n{--rb:#17141f;--rb2:#1c1828;--rc:#f1eef7;--zt:#0a090d}
+html body.chx .ust-t tr.d{--zc:#7c4dff;--zt:#fff}html body.chx .ust-t tr.p{--zc:#ff5a6a;--zt:#fff}html body.chx .ust-t tr.e{--zc:#2a2536;--zt:#9a93b0}html body.chx .ust-t tr.n{--zc:#2a2536;--zt:#f1eef7}
+html body.chx .ust-t td{font:700 14px "JetBrains Mono",monospace!important;height:40px}
+html body.chx .ust-t td.pos b,html body.chx .ust-t td.pts b{border-radius:0!important;font:400 18px Anton,Impact,sans-serif!important;height:34px}
+html body.chx .ust-t td.pts b{background:#f1eef7!important;color:#0a090d!important}
+html body.chx .ust-t tr.d td.pts b{background:#7c4dff!important;color:#fff!important}
+html body.chx .ust-n i{border:0!important;background-color:#fff}
+html body.chx .ust-n a{font:400 17px Anton,Impact,sans-serif!important;letter-spacing:.02em;color:#f1eef7!important}
+html body.chx .ust-t tr.cut td{border-top:2px solid #ff5a6a!important}html body.chx .ust-t tr.cut2 td{border-top:2px solid #7c4dff!important}
+html body.chx .ust-r div.d{background:rgba(124,77,255,.18)}html body.chx .ust-r div.p{background:rgba(255,90,106,.16)}
+html body.chx .ust-r span{color:#d8d3e6!important}
+html body.chx .ust-j{background:rgba(255,255,255,.04)!important;border-radius:0!important}
+html body.chx .ust-m{background:#17141f!important;border-radius:0!important}
+html body.chx .ust-h .shr-b{margin-left:8px}
+
+/* ===== Pestaña Grupos (misma estructura, negro y morado) ===== */
+html body.chx .gq{border-radius:0!important;padding:14px!important;background:#121019!important;border:1px solid rgba(241,238,247,.12)!important;border-top:3px solid #7c4dff!important;box-shadow:none!important}
+html body.chx .gq:nth-child(4n+2){border-top-color:#ff5a6a!important}html body.chx .gq:nth-child(4n+3){border-top-color:#2ee59d!important}html body.chx .gq:nth-child(4n+4){border-top-color:#ffd27a!important}
+html body.chx .gq-h b{font:400 30px/1 Anton,Impact,sans-serif!important;letter-spacing:.02em}
+html body.chx .gq-h b em{color:#a98bff!important}
+html body.chx .gq-h span{color:#9a93b0!important;font-size:10px!important}
+html body.chx .gq-h span:last-child{color:#a98bff!important}
+html body.chx .gq-r>*{background:#17141f!important;border:0!important;border-radius:0!important}
+html body.chx .gq-r:nth-child(odd)>*{background:#1c1828!important}
+html body.chx .gq-r.zd{--zc:#7c4dff}html body.chx .gq-r.zp{--zc:#ff5a6a}html body.chx .gq-r.ze{--zc:#3a3448}
+html body.chx .gq-n b{font:400 17px Anton,Impact,sans-serif!important;letter-spacing:.02em;text-transform:uppercase}
+html body.chx .gq-n small{color:#9a93b0!important;font:700 9.5px "JetBrains Mono",monospace!important}
+html body.chx .gq-c{justify-content:center;font:700 13px "JetBrains Mono",monospace;color:#d8d3e6}
+html body.chx .gq-c.gq-pt{background:#7c4dff!important;color:#fff!important;font:400 20px Anton,Impact,sans-serif!important}
+html body.chx .gq-r.zp .gq-c.gq-pt{background:#ff5a6a!important}html body.chx .gq-r.ze .gq-c.gq-pt{background:#2a2536!important;color:#d8d3e6!important}
+html body.chx .gzl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+html body.chx .gzl .shr-b{margin-left:auto}

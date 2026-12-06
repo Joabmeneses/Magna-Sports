@@ -1,0 +1,5 @@
+-- Ya aplicado en Supabase (no hace falta correrlo de nuevo). Queda como registro.
+-- 1) Cuadro de la Champions en cualquier momento: tipo 'ko' en pred_picks (ref = ronda*100000 + equipo),
+--    funciones _pred_ko_first y _pred_ko_locked, pred_save y pred_board aceptan 'ko'.
+-- 2) Enviar la predicción: tabla pred_sent, pred_send(tour), pred_status(tour); pred_save rechaza cambios
+--    después de enviar (_pred_check_sent); admin_pred_board devuelve también sent_at.

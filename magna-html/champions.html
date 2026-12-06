@@ -205,7 +205,7 @@ span.p{position:absolute;width:9px;height:14px;border-radius:2px}
 <style>nav{gap:16px!important}@media(min-width:900px){.logo{font-size:22px!important}}
 @media(max-width:420px){.tb:not(.full){--cols:minmax(0,1fr) 40px 38px 58px}.tb:not(.full) .c.pj,.tb:not(.full) .hc[data-k="pj"]{display:none}.c1{gap:6px;padding-left:10px}.cr{width:26px;height:26px}.nm{font-size:14px}.form{gap:3px}.form i{width:10px;height:10px}.pos{width:16px}.lgd{display:none}}
 </style><link rel="stylesheet" href="cos.css">
-<link rel="stylesheet" href="calle.css"><link rel="stylesheet" href="tv.css?v=13"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="champions-x.css?v=9"></head>
+<link rel="stylesheet" href="calle.css"><link rel="stylesheet" href="tv.css?v=13"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="champions-x.css?v=10"></head>
 <body class="ac ck tv chx">
 <header>
 <div class="wrap hd">
@@ -242,7 +242,7 @@ span.p{position:absolute;width:9px;height:14px;border-radius:2px}
 </main>
 <div id="fx"></div>
 <div id="toast" role="status"></div>
-<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js" defer></script><script src="live.js" defer></script><script src="champions-data.js"></script><script src="tabla-img.js"></script>
+<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js" defer></script><script src="live.js" defer></script><script src="champions-data.js"></script><script src="tabla-img.js?v=3"></script><script src="compartir-img.js?v=3"></script>
 <script>
 (function(){
 var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
@@ -394,6 +394,7 @@ if(CFG&&!CFG.manual&&CFG.phase&&CFG.phase!=='groups'){$('.sub2').textContent='Cu
 /* --- pestañas --- */
 function groupsV(){var gg=$('#gg');if(!CFG||!CFG.groups||gg.dataset.done)return;gg.dataset.done=1;var BY={};ORD.forEach(function(t){BY[t.id]=t});
  var zl=$('#gzl');zl.innerHTML='';[['d','Directo a '+KL,'var(--blue)'],['p','Play-off','var(--orange)'],['e','Eliminado','var(--gray)']].forEach(function(z){if(z[0]==='p'&&!K||z[0]==='e'&&!SP.out)return;var s=document.createElement('span');s.innerHTML='<i style="background:'+z[2]+'"></i>'+z[1];zl.appendChild(s)});
+ if(window.MAGNA_SHARE)zl.appendChild(MAGNA_SHARE.button('Imagen de los grupos',function(){return{kind:'groups',title:CFG.name,kicker:'Grupos',sub:CFG.groups.length+' grupos · el color sale de la tabla general',zc:{d:'#7c4dff',p:'#ff5a6a'},legend:{d:'Directo a '+KL,p:K?'Play-off':null},groups:CFG.groups.map(function(g){return{name:g.name,rows:g.teamIds.map(function(id){return BY[id]}).filter(Boolean).sort(function(a,b){return b.pts-a.pts||b.dg-a.dg||b.gf-a.gf||a.n.localeCompare(b.n,'es')}).map(function(t,i){return{pos:i+1,name:t.n,crest:MAGNA.crestUrl(t.id),color:MAGNA.teamColor?MAGNA.teamColor(t.id):null,pj:(t.g||0)+(t.p||0),g:t.g,p:t.p,dg:t.dg!=null?t.dg:(t.gf-t.gc),pts:t.pts,zone:zn(t.rk)==='e'?'':zn(t.rk)}})}})}}));
  CFG.groups.forEach(function(g,gi){var L=g.teamIds.map(function(id){return BY[id]}).filter(Boolean).sort(function(a,b){return b.pts-a.pts||b.dg-a.dg||b.gf-a.gf||a.n.localeCompare(b.n,'es')});
   var c=document.createElement('article');c.className='gq';c.style.animationDelay=gi*80+'ms';
   var h='<div class="gq-h"><b>Grupo <em></em></b><span>PJ</span><span>DG</span><span>PTS</span></div>';

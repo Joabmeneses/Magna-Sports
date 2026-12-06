@@ -49,6 +49,17 @@
     return tk;
   }
 
+  // datos para la imagen del perfil del equipo (compartir-img.js)
+  function teamImg(t) { var S = MAGNA.S, PT = MAGNA.teamPoints(), PS = MAGNA.playerStats();
+    var R = S.teams.map(function (x) { return { id: x.id, pts: (PT[x.id] || {}).pts || 0 }; }).sort(function (a, b) { return b.pts - a.pts; }), pos = R.map(function (x) { return x.id; }).indexOf(t.id) + 1;
+    var mine = S.matches.filter(function (m) { return (m.home === t.id || m.away === t.id) && m.status === 'finished' && m.hs != null && m.as != null; }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
+    var w = mine.filter(function (m) { return won(m, t.id); }).length, gf = 0, gc = 0; mine.forEach(function (m) { var hm = m.home === t.id; gf += hm ? m.hs : m.as; gc += hm ? m.as : m.hs; });
+    var coach = MAGNA.by(S.players, t.coach), tierN = t.level ? ((MAGNA.TIERS[MAGNA.tierRank(t.level)] || [])[1] || t.level) : null;
+    var squad = S.players.filter(function (p) { return p.teamId === t.id && MAGNA.plays(p); }).map(function (p) { var x = PS[p.id] || {}, md = x.media == null ? 10 : x.media; return { name: p.name, media: md, tier: MAGNA.tierOf(md).color, role: p.id === t.coach ? 'DT' : p.slot === 'reserve' ? 'Suplente' : 'Titular' }; }).sort(function (a, b) { return b.media - a.media; });
+    return { kind: 'team', id: t.id, name: t.name, kicker: 'Perfil de equipo', color: MAGNA.teamColor(t.id), banner: t.banner && !t.bannerOff ? t.banner : null, coach: coach ? coach.name : null, level: tierN, pos: pos, pts: fmt((PT[t.id] || {}).pts || 0),
+      stats: [['Victorias', w], ['Derrotas', mine.length - w], ['Jugados', mine.length], ['Goles a favor', gf], ['Goles en contra', gc], ['Trofeos', MAGNA.teamTrophies(t.id).length]],
+      trophies: MAGNA.teamTrophies(t.id), squad: squad, form: mine.slice(0, 6).map(function (m) { return won(m, t.id) ? 'V' : 'D'; }).join('') }; }
+
   function lay() { if (busy) return; var secs = [].slice.call(main.querySelectorAll(':scope > section.tp-sc')); if (!secs.length) return; var t = team(); if (!t) return;
     busy = true;
     var old = main.querySelector(':scope > .ex-sp'); if (old) old.remove();
@@ -56,7 +67,8 @@
     // columna izquierda: volver, el pase y los botones (seguir y compartir son los de siempre, movidos aquí)
     var bk = el('a', 'tk-bk', '‹ Todos los equipos'); bk.href = 'equipos.html'; lc.appendChild(bk); lc.appendChild(pass(t));
     var acts = el('div', 'tk-acts'), fol = main.querySelector('.tp-fl'), msg = main.querySelector('.tp-ms'), sh = [].slice.call(main.querySelectorAll('.tp-cvb .tp-ib')).filter(function (b) { return b.tagName === 'BUTTON'; })[0];
-    if (fol) acts.appendChild(fol); if (sh) { sh.classList.add('tk-sh'); acts.appendChild(sh); } lc.appendChild(acts); if (msg) lc.appendChild(msg);
+    if (fol) acts.appendChild(fol); if (sh) { sh.classList.add('tk-sh'); acts.appendChild(sh); }
+    if (window.MAGNA_SHARE) acts.appendChild(MAGNA_SHARE.button('Descargar imagen', function () { return teamImg(t); })); lc.appendChild(acts); if (msg) lc.appendChild(msg);
     // columna derecha: competiciones arriba y las secciones numeradas
     var hl = main.querySelector(':scope > .tp-hl'); if (hl) { var hw = el('div', 'tk-comp'); hw.appendChild(el('b', 'tk-ix', 'Compite en')); hw.appendChild(hl); rc.appendChild(hw); }
     function title(s) { var h = s.querySelector('h2'); return h ? h.textContent.trim().toLowerCase() : ''; }

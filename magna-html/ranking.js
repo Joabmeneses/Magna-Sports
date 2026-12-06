@@ -359,6 +359,7 @@
       if (r.t) { if (cu) { var im = h('img', 'pt-cr'); im.src = cu; im.alt = r.t.name; art.appendChild(im); } else art.appendChild(h('b', 'pt-ini', r.t.name.slice(0, 2).toUpperCase())); }
       else { var a = avOf(r, i === 0 ? 150 : 110); a.setAttribute('data-nolink', ''); a.classList.add('pt-av'); art.appendChild(a); if (cu) { var bi = h('img', 'pt-bd'); bi.src = cu; bi.alt = tnm; art.appendChild(bi); } }
       if (cu) { var wm = h('img', 'pt-wm'); wm.src = cu; wm.alt = ''; c.appendChild(wm); }
+      if (r.t && window.TEAM_BANNER && TEAM_BANNER.skin && TEAM_BANNER.skin(c, r.t, { v: true })) c.classList.add('has-bn');
       c.appendChild(h('span', 'pt-n', '0' + (i + 1))); c.appendChild(art);
       var tx = h('div', 'pt-tx'); tx.appendChild(h('small', null, (i === 0 ? '👑 ' : '') + lb[i] + (r.t ? '' : tnm ? ' · ' + tnm : ''))); var nb = h('b'); nb.appendChild(nameOf(r, true)); tx.appendChild(nb);
       var vv = h('span', 'pt-v'); vv.appendChild(h('strong', null, valTxt(r))); vv.appendChild(document.createTextNode(' ' + (r.v === 1 && unit === 'goles' ? 'gol' : unit))); tx.appendChild(vv);
@@ -387,6 +388,7 @@
       var mv = r.d === 'new' ? ['nw', 'nuevo'] : r.d > 0 ? ['up', '▲ ' + r.d] : r.d < 0 ? ['dn', '▼ ' + (-r.d)] : null; if (mv) bd.appendChild(h('i', 'pw-mv ' + mv[0], mv[1]));
       var tid = r.t ? r.t.id : r.p && r.p.teamId != null ? r.p.teamId : null, cu = tid != null ? MAGNA.crestUrl(tid) : null, tnm = tid != null ? (team(tid) || {}).name || '' : '';
       if (cu) { var wm = h('img', 'pw-wm'); wm.src = cu; wm.alt = ''; wm.loading = 'lazy'; wm.onerror = function () { wm.remove(); }; bd.insertBefore(wm, bd.firstChild); }
+      if (r.t && window.TEAM_BANNER && TEAM_BANNER.skin && TEAM_BANNER.skin(bd, r.t)) li.classList.add('has-bn');
       b.appendChild(bd); var cr = h('span', 'pw-cr' + (tid != null ? ' tm' : ''));
       if (cu) { var ci = h('img'); ci.src = cu; ci.alt = tnm; ci.loading = 'lazy'; ci.onerror = function () { ci.remove(); cr.appendChild(h('b', null, tnm.slice(0, 2).toUpperCase())); }; cr.appendChild(ci); }
       else if (tid != null) cr.appendChild(h('b', null, tnm.slice(0, 2).toUpperCase()));

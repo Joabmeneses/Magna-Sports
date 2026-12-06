@@ -127,6 +127,11 @@
     if (window.SHARE_CARD) acts.appendChild(sqBtn('card', 'Tarjeta para compartir', function () { SHARE_CARD.open('player', function () { var G2 = MAGNA.groupTrophies((x.titles || []).map(function (n2) { return { name: n2 }; })).sort(function (a, b) { return MAGNA.trophyOrd(a.name) - MAGNA.trophyOrd(b.name); });
       var TT = (bo ? [{ name: 'Balón de Oro', n: bo, art: MAGNA.trophyArt('Balón de Oro'), emoji: '🥇' }] : []).concat(G2.map(function (g) { return { name: g.name, n: g.n, art: MAGNA.trophyArt(g.name), emoji: '🏆' }; }));
       return { name: p.name, team: tm ? tm.name : null, role: role === 'coach' ? 'DT' : null, avatar: M.pav(p.id), media: x.media, tier: tr, ballon: bo, stats: [[x.media == null ? '—' : x.media, 'Media'], [x.pj || 0, 'Partidos'], [x.g || 0, 'Goles'], [x.mvp || 0, 'MVP'], [nTit, 'Títulos']], trophies: TT }; }); }));
+    if (window.MAGNA_SHARE) acts.appendChild(MAGNA_SHARE.button('Descargar imagen', function () {
+      var TT = (x.titles || []).map(function (q) { return q.name + (q.season ? ' ' + q.season : ''); }), fm = (MAGNA.playerGames ? MAGNA.playerGames(p.id) : []).slice(0, 6).map(function (g) { return g.res === 'W' ? 'V' : 'D'; }).join('');
+      return { kind: 'player', name: p.name, kicker: 'Perfil de jugador', avatar: M.pav ? M.pav(p.id) : null, initials: p.name.slice(0, 2).toUpperCase(), color: tcol, tierName: tr.name, tierColor: tr.color, media: x.media == null ? 10 : x.media, role: roleTx,
+        team: tm ? { id: tm.id, name: tm.name, color: tcol } : null, ballon: bo, form: fm, titles: TT,
+        stats: [['Partidos', x.pj || 0], ['Victorias', x.w || 0], ['Derrotas', x.l || 0], ['Goles', x.g || 0], ['MVP', x.mvp || 0], ['Nota media', nota]] }; }));
     if (tm) acts.appendChild(sqBtn('team', 'Ver ' + tm.name, null, 'equipo.html?id=' + tm.id));
     acts.appendChild(sqBtn('link', 'Copiar enlace', function (e) { var b = e.currentTarget, u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.classList.add('ok'); b.querySelector('.tp').textContent = '¡Copiado!'; setTimeout(function () { b.classList.remove('ok'); b.querySelector('.tp').textContent = 'Copiar enlace'; }, 1600); }, function () { prompt('Copia el enlace:', u); }); }));
     if (mine) acts.appendChild(sqBtn('paint', 'Personalizar', null, 'cuenta.html#inventario'));

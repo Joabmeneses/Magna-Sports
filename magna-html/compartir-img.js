@@ -47,7 +47,7 @@ window.MAGNA_SHARE = (function () {
     x.font = '700 ' + Math.round(rh * .3) + 'px ' + FM; x.fillStyle = C.mut; x.textAlign = 'left'; x.fillText('POS', X + 4, Y + rh * .45); x.fillText('EQUIPO', X + rh * 1.95, Y + rh * .45);
     x.textAlign = 'center'; cols.forEach(function (c, i) { x.fillText(c[0], nameR + 10 + cw * i + cw / 2, Y + rh * .45); }); x.fillText('PTS', X + Wd - pw / 2, Y + rh * .45);
     var y = Y + rh * .7;
-    rows.forEach(function (r, i) { var ry = y + i * (rh + 4), z = ZONE[r.zone];
+    rows.forEach(function (r, i) { var ry = y + i * (rh + 4), z = (opt.zc || ZONE)[r.zone];
       x.fillStyle = i % 2 ? C.p2 : C.p1; x.fillRect(X, ry, Wd, rh);
       if (z) { x.fillStyle = z; x.fillRect(X, ry, 6, rh); }
       x.fillStyle = z || C.pap; x.font = '400 ' + Math.round(rh * .56) + 'px ' + FH; x.textAlign = 'center'; x.fillText(String(r.pos), X + rh * .62, ry + rh * .7);
@@ -62,8 +62,8 @@ window.MAGNA_SHARE = (function () {
   // ---------- 1) tabla de liga ----------
   function drawTable(o, logo) { var rows = o.rows, n = rows.length, rh = Math.max(40, Math.min(118, Math.floor((1350 - 330 - 250) / (n + .7)) - 4)), W = 1080;
     var H = Math.max(1350, 300 + rh * .7 + n * (rh + 4) + 230); var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
-    back(x, W, H, o.acc); var y = head(x, W, o, logo, o.acc) + 20; var th = tableAt(x, 64, y, W - 128, rows, { rh: rh, acc: o.acc });
-    var lg = []; Object.keys(o.legend || {}).forEach(function (k) { if (o.legend[k] && rows.some(function (r) { return r.zone === k; })) lg.push([ZONE[k], o.legend[k]]); }); if (lg.length) legend(x, 64, y + th + 48, lg);
+    back(x, W, H, o.acc); var y = head(x, W, o, logo, o.acc) + 20; var ZC = Object.assign({}, ZONE, o.zc || {}), th = tableAt(x, 64, y, W - 128, rows, { rh: rh, acc: o.acc, zc: ZC });
+    var lg = []; Object.keys(o.legend || {}).forEach(function (k) { if (o.legend[k] && rows.some(function (r) { return r.zone === k; })) lg.push([ZC[k], o.legend[k]]); }); if (lg.length) legend(x, 64, y + th + 48, lg);
     foot(x, W, H); return cv; }
 
   // ---------- 2) fase de grupos ----------
@@ -75,8 +75,8 @@ window.MAGNA_SHARE = (function () {
       x.fillStyle = 'rgba(20,17,28,.85)'; x.fillRect(cx, cy, colW, blockH); x.fillStyle = ac; x.fillRect(cx, cy, colW, 4);
       x.save(); x.globalAlpha = .08; x.fillStyle = ac; x.font = '400 ' + Math.round(blockH * .9) + 'px ' + FH; x.textAlign = 'right'; x.fillText(String(g.name), cx + colW - 10, cy + blockH * .86); x.restore();
       x.textAlign = 'left'; x.fillStyle = C.pap; x.font = '400 40px ' + FH; x.fillText('GRUPO ', cx + 18, cy + 52); var gw = x.measureText('GRUPO ').width; x.fillStyle = ac; x.fillText(String(g.name), cx + 18 + gw, cy + 52);
-      tableAt(x, cx + 12, cy + 70, colW - 24, g.rows, two ? { rh: rh, acc: ac, cols: [['PJ', 'pj'], ['DG', 'dg']], cw: Math.round(rh * .9), pw: 1.1, nf: .44 } : { rh: rh, acc: ac }); });
-    var lg = [[C.gr, o.qLabel || 'Clasifica']]; if (G.some(function (g) { return g.rows.some(function (r) { return r.zone === 'b'; }); })) lg.push([C.gold, o.bLabel || 'Mejor tercero']); legend(x, 64, y0 + rowsN * (blockH + 26) + 30, lg);
+      var ZC = Object.assign({}, ZONE, o.zc || {}); tableAt(x, cx + 12, cy + 70, colW - 24, g.rows, two ? { rh: rh, acc: ac, zc: ZC, cols: [['PJ', 'pj'], ['DG', 'dg']], cw: Math.round(rh * .9), pw: 1.1, nf: .44 } : { rh: rh, acc: ac, zc: ZC }); });
+    var ZL = Object.assign({}, ZONE, o.zc || {}), lg = o.legend ? Object.keys(o.legend).filter(function (k) { return o.legend[k]; }).map(function (k) { return [ZL[k], o.legend[k]]; }) : [[C.gr, o.qLabel || 'Clasifica']]; if (!o.legend) if (G.some(function (g) { return g.rows.some(function (r) { return r.zone === 'b'; }); })) lg.push([C.gold, o.bLabel || 'Mejor tercero']); legend(x, 64, y0 + rowsN * (blockH + 26) + 30, lg);
     foot(x, W, H); return cv; }
 
   // ---------- 3) cuadro de eliminatoria ----------
@@ -110,6 +110,54 @@ window.MAGNA_SHARE = (function () {
       x.textAlign = 'left'; x.fillStyle = id == null ? C.mut : C.pap; x.font = (id == null ? '600 17px ' + FB : '400 24px ' + FH); x.fillText(fit(x, id == null ? tx : tx.toUpperCase(), w - 120), X + 100, ry + 23); x.globalAlpha = 1; });
   }
 
+
+  // ---------- 4) perfil de jugador ----------
+  function statGrid(x, X, Y, W, items, cols, acc) { var gw = (W - (cols - 1) * 12) / cols, gh = 130;
+    items.forEach(function (it, i) { var cx = X + (i % cols) * (gw + 12), cy = Y + Math.floor(i / cols) * (gh + 12); x.fillStyle = 'rgba(20,17,28,.88)'; x.fillRect(cx, cy, gw, gh); x.fillStyle = i === 0 ? acc : 'rgba(241,238,247,.14)'; x.fillRect(cx, cy, gw, 4);
+      x.textAlign = 'left'; x.fillStyle = C.pap; x.font = '400 ' + size(x, '400 #px ' + FH, String(it[1]), gw - 36, 64, 30) + 'px ' + FH; x.fillText(String(it[1]), cx + 18, cy + 78); x.fillStyle = C.mut; x.font = '700 16px ' + FM; x.fillText(String(it[0]).toUpperCase(), cx + 18, cy + 110); });
+    return Math.ceil(items.length / cols) * (gh + 12); }
+  function formRow(x, X, Y, f) { String(f || '').split('').slice(0, 8).forEach(function (r, i) { var w = r === 'V'; x.fillStyle = w ? C.gr : C.rd; x.fillRect(X + i * 52, Y, 44, 44); x.fillStyle = '#0a090d'; x.font = '400 28px ' + FH; x.textAlign = 'center'; x.fillText(r, X + i * 52 + 22, Y + 33); }); }
+  function chips(x, X, Y, W, list) { x.font = '700 18px ' + FB; var cx = X, cy = Y; list.forEach(function (t) { var tw = x.measureText(t).width + 36; if (cx + tw > X + W) { cx = X; cy += 50; } x.fillStyle = 'rgba(255,210,122,.12)'; x.fillRect(cx, cy, tw, 40); x.strokeStyle = 'rgba(255,210,122,.5)'; x.lineWidth = 1.5; x.strokeRect(cx, cy, tw, 40); x.fillStyle = C.gold; x.textAlign = 'left'; x.fillText(t, cx + 18, cy + 27); cx += tw + 10; }); return cy + 40 - Y; }
+  function drawPlayer(o, logo) { var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), acc = o.color || C.pu; back(x, W, H, acc);
+    x.textAlign = 'left'; x.fillStyle = C.rd; x.font = '700 22px ' + FM; x.fillText((o.kicker || 'Perfil de jugador').toUpperCase(), 64, 86); if (logo) x.drawImage(logo, W - 160, 52, 96, 96 * logo.height / logo.width);
+    var nm = String(o.name || '').toUpperCase(), fs = size(x, '400 #px ' + FH, nm, W - 128, 170, 70); x.fillStyle = C.pap; x.font = '400 ' + fs + 'px ' + FH; x.fillText(nm, 64, 100 + fs * .92);
+    var y0 = 120 + fs, R = 170, cx = 64 + R, cy = y0 + R + 10;
+    x.save(); x.beginPath(); x.arc(cx, cy, R + 12, 0, Math.PI * 2); x.fillStyle = o.tierColor || acc; x.shadowColor = o.tierColor || acc; x.shadowBlur = 40; x.fill(); x.restore();
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip(); x.fillStyle = acc; x.fillRect(cx - R, cy - R, R * 2, R * 2); if (o._av) x.drawImage(o._av, cx - R, cy - R, R * 2, R * 2); else { x.fillStyle = '#fff'; x.font = '400 150px ' + FH; x.textAlign = 'center'; x.fillText(o.initials || nm.slice(0, 2), cx, cy + 52); } x.restore();
+    // media
+    var mx = cx + R * .78, my = cy + R * .72; x.beginPath(); x.arc(mx, my, 74, 0, Math.PI * 2); x.fillStyle = '#0a090d'; x.fill(); x.lineWidth = 6; x.strokeStyle = o.tierColor || acc; x.stroke(); x.fillStyle = C.pap; x.textAlign = 'center'; x.font = '400 70px ' + FH; x.fillText(String(o.media == null ? '—' : o.media), mx, my + 20); x.fillStyle = C.mut; x.font = '700 14px ' + FM; x.fillText('MEDIA', mx, my + 46);
+    // datos a la derecha
+    var rx = 64 + R * 2 + 70, ry = y0 + 40; x.textAlign = 'left';
+    if (o.team) { crest(x, o._crest, o.team.color, o.team.name, rx + 36, ry + 30, 36); x.fillStyle = C.pap; x.font = '400 44px ' + FH; x.fillText(fit(x, String(o.team.name).toUpperCase(), W - rx - 150), rx + 90, ry + 46); } else { x.fillStyle = C.mut; x.font = '400 40px ' + FH; x.fillText('AGENTE LIBRE', rx, ry + 46); }
+    x.fillStyle = C.mut; x.font = '700 18px ' + FM; x.fillText(String(o.role || 'Jugador').toUpperCase(), rx, ry + 110); x.fillStyle = o.tierColor || acc; x.font = '400 40px ' + FH; x.fillText(String(o.tierName || '').toUpperCase(), rx, ry + 160);
+    if (o.ballon) { x.fillStyle = C.gold; x.font = '700 22px ' + FB; x.fillText('🏆 ' + o.ballon + (o.ballon === 1 ? ' Balón de Oro' : ' Balones de Oro'), rx, ry + 210); }
+    if (o.form) { x.fillStyle = C.mut; x.font = '700 15px ' + FM; x.fillText('ÚLTIMOS PARTIDOS', rx, ry + 262); formRow(x, rx, ry + 276, o.form); }
+    var gy = cy + R + 60; gy += statGrid(x, 64, gy, W - 128, o.stats || [], 3, acc) + 20;
+    if (o.titles && o.titles.length) { x.fillStyle = C.mut; x.font = '700 16px ' + FM; x.textAlign = 'left'; x.fillText('TÍTULOS', 64, gy + 10); chips(x, 64, gy + 24, W - 128, o.titles.slice(0, 8)); }
+    foot(x, W, H); return cv; }
+
+  // ---------- 5) perfil de equipo ----------
+  function drawTeam(o, logo) { var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), acc = o.color || C.pu; back(x, W, H, acc);
+    var bh = 470, oc = document.createElement('canvas'); oc.width = W; oc.height = bh; var ox = oc.getContext('2d');
+    if (o._bn) { var ir = o._bn.width / o._bn.height, dw = W, dh = W / ir; if (dh < bh) { dh = bh; dw = bh * ir; } ox.drawImage(o._bn, (W - dw) / 2, (bh - dh) / 2, dw, dh); } else { var g = ox.createLinearGradient(0, 0, W, bh); g.addColorStop(0, acc); g.addColorStop(1, '#14111c'); ox.fillStyle = g; ox.fillRect(0, 0, W, bh); }
+    var dk = ox.createLinearGradient(0, 0, 0, bh); dk.addColorStop(0, 'rgba(10,9,13,.2)'); dk.addColorStop(1, 'rgba(10,9,13,.55)'); ox.fillStyle = dk; ox.fillRect(0, 0, W, bh);
+    ox.globalCompositeOperation = 'destination-in'; var mk = ox.createLinearGradient(0, 0, 0, bh); mk.addColorStop(0, '#000'); mk.addColorStop(.55, '#000'); mk.addColorStop(1, 'rgba(0,0,0,0)'); ox.fillStyle = mk; ox.fillRect(0, 0, W, bh); x.drawImage(oc, 0, 0);
+    x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = '700 22px ' + FM; x.fillText((o.kicker || 'Perfil de equipo').toUpperCase(), 64, 86); if (logo) x.drawImage(logo, W - 160, 52, 96, 96 * logo.height / logo.width);
+    // sellos de campeón
+    var SC = { mundial: ['🌍', '#5ad1ff'], champions: ['⭐', '#a98bff'], liga: ['🥇', '#ffd27a'], torneo: ['🏆', '#ff8a3d'], otro: ['🏆', '#ff7ac8'] };
+    (o.trophies || []).slice(0, 8).forEach(function (t, i) { var sd = SC[t.cat] || SC.torneo, sx = W - 64 - 30 - i * 66, sy = 200; x.beginPath(); x.arc(sx, sy, 28, 0, Math.PI * 2); x.fillStyle = sd[1]; x.fill(); x.lineWidth = 4; x.strokeStyle = '#0a090d'; x.stroke(); x.textAlign = 'center'; x.font = '28px sans-serif'; x.fillText(sd[0], sx, sy + 10); });
+    crest(x, o._crest, acc, o.name, 64 + 100, bh - 40, 100);
+    var nm = String(o.name || '').toUpperCase(), fs = size(x, '400 #px ' + FH, nm, W - 300 - 64, 150, 60); x.textAlign = 'left'; x.fillStyle = C.pap; x.font = '400 ' + fs + 'px ' + FH; x.fillText(nm, 300, bh - 10);
+    x.fillStyle = C.mut; x.font = '700 20px ' + FM; x.fillText(('DT ' + (o.coach || '—') + (o.level ? ' · FICHAJES ' + o.level : '')).toUpperCase(), 300, bh + 30);
+    // ranking
+    var y = bh + 90; x.fillStyle = acc; x.fillRect(64, y, 300, 150); x.fillStyle = '#fff'; x.font = '400 96px ' + FH; x.textAlign = 'left'; x.fillText(o.pos ? '#' + o.pos : '—', 88, y + 102); x.font = '700 16px ' + FM; x.fillText('RANKING · ' + (o.pts || '0') + ' PTS', 88, y + 134);
+    statGrid(x, 384, y, W - 384 - 64, o.stats || [], 3, acc);
+    y += 300; if (o.form) { x.fillStyle = C.mut; x.font = '700 15px ' + FM; x.textAlign = 'left'; x.fillText('ÚLTIMOS PARTIDOS', 64, y); formRow(x, 64, y + 14, o.form); y += 120; }
+    // plantel
+    if (o.squad && o.squad.length) { x.fillStyle = C.pap; x.font = '400 40px ' + FH; x.textAlign = 'left'; x.fillText('PLANTEL', 64, y + 10); y += 30;
+      o.squad.slice(0, 8).forEach(function (p, i) { var cx = 64 + (i % 2) * 484, cy = y + Math.floor(i / 2) * 64; x.fillStyle = 'rgba(20,17,28,.88)'; x.fillRect(cx, cy, 472, 54); x.fillStyle = p.tier || acc; x.fillRect(cx, cy, 5, 54);
+        x.fillStyle = C.pap; x.font = '400 28px ' + FH; x.fillText(fit(x, String(p.name).toUpperCase(), 330), cx + 22, cy + 38); x.fillStyle = C.mut; x.font = '700 13px ' + FM; x.textAlign = 'right'; x.fillText(String(p.role || '').toUpperCase(), cx + 400, cy + 33); x.fillStyle = p.tier || acc; x.font = '400 30px ' + FH; x.fillText(p.media == null ? '—' : String(p.media), cx + 458, cy + 39); x.textAlign = 'left'; }); }
+    foot(x, W, H); return cv; }
   // ---------- crear, guardar y botón ----------
   function fonts() { if (!document.fonts || !document.fonts.load) return Promise.resolve(); return Promise.all(['400 40px Anton', '700 16px "JetBrains Mono"', '600 16px Archivo'].map(function (f) { return document.fonts.load(f).catch(function () {}); })); }
   function make(o) {
@@ -120,10 +168,12 @@ window.MAGNA_SHARE = (function () {
     var IM = {}; Object.keys(ids).forEach(function (id) { jobs.push(img(crestUrl(Number(id))).then(function (i) { IM[id] = i; })); });
     if (o.champion != null) jobs.push(img(crestUrl(o.champion)).then(function (i) { o._champ = i; }));
     if (o.trophy) jobs.push(img(o.trophy).then(function (i) { o._trophy = i; }));
+    if (o.avatar) jobs.push(img(o.avatar).then(function (i) { o._av = i; })); if (o.banner) jobs.push(img(o.banner).then(function (i) { o._bn = i; }));
+    if (o.kind === 'player' && o.team) jobs.push(img(crestUrl(o.team.id)).then(function (i) { o._crest = i; })); if (o.kind === 'team') jobs.push(img(crestUrl(o.id)).then(function (i) { o._crest = i; }));
     return Promise.all(jobs).then(function () { (o.rounds || []).forEach(function (r) { r.ties.forEach(function (t) { t._img = IM; }); });
-      var D = o.kind === 'groups' ? drawGroups : o.kind === 'bracket' ? drawBracket : drawTable, cv = D(o, o._logo);
+      var D = o.kind === 'groups' ? drawGroups : o.kind === 'bracket' ? drawBracket : o.kind === 'player' ? drawPlayer : o.kind === 'team' ? drawTeam : drawTable, cv = D(o, o._logo);
       try { cv.toDataURL(); return cv; } catch (e) { // si alguna imagen no deja exportar, se rehace sin escudos
-        (o.rows || []).forEach(function (r) { r._img = null; }); (o.groups || []).forEach(function (g) { g.rows.forEach(function (r) { r._img = null; }); }); (o.rounds || []).forEach(function (r) { r.ties.forEach(function (t) { t._img = {}; }); }); o._champ = null; o._trophy = null; o._logo = null; return D(o, null); } });
+        (o.rows || []).forEach(function (r) { r._img = null; }); (o.groups || []).forEach(function (g) { g.rows.forEach(function (r) { r._img = null; }); }); (o.rounds || []).forEach(function (r) { r.ties.forEach(function (t) { t._img = {}; }); }); o._champ = null; o._trophy = null; o._logo = null; o._av = null; o._bn = null; o._crest = null; return D(o, null); } });
   }
   function save(cv, name) { return new Promise(function (res) { cv.toBlob(function (b) {
     var f = null; try { f = new File([b], name, { type: 'image/png' }); } catch (e) {}
@@ -137,7 +187,7 @@ window.MAGNA_SHARE = (function () {
   function button(label, get) { css(); var b = document.createElement('button'); b.type = 'button'; b.className = 'shr-b';
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; var sp = document.createElement('span'); sp.textContent = label || 'Descargar imagen'; b.appendChild(sp);
     b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var o = get(); if (!o) return; var t = sp.textContent; b.disabled = true; sp.textContent = 'Creando imagen…';
-      make(o).then(function (cv) { return save(cv, slug((o.kicker ? o.kicker + ' ' : '') + o.title) + '.png'); }).catch(function () {}).then(function () { b.disabled = false; sp.textContent = t; }); };
+      make(o).then(function (cv) { return save(cv, slug((o.kicker ? o.kicker + ' ' : '') + (o.title || o.name)) + '.png'); }).catch(function () {}).then(function () { b.disabled = false; sp.textContent = t; }); };
     return b; }
   return { make: make, button: button, save: save };
 })();
