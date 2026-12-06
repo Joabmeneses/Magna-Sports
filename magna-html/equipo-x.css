@@ -1,85 +1,203 @@
-/* Perfil del equipo · revista abierta (equipo-x.js). Portada a todo lo ancho y dos páginas con el escudo en el pliegue. */
-html body.tv.tp.ex{--ink:#0a090d;--pap:#f1eef7;--mut:#948dab;--pu:#7c4dff;--pu2:#a98bff;--pu3:#2b1a5e;--rd:#ff5a6a;--line:rgba(241,238,247,.1);--hd:"Archivo",system-ui,sans-serif;--mono:"JetBrains Mono","Space Mono",ui-monospace,monospace;overflow-x:clip}
-html body.tv.tp.ex main.tp-w{max-width:1240px!important;padding-left:max(18px,env(safe-area-inset-left,0px))!important;padding-right:max(18px,env(safe-area-inset-right,0px))!important}
-/* ---------- portada: póster con el nombre cruzando la imagen ---------- */
-html body.tv.tp.ex .tp-cv{height:clamp(300px,40vw,470px)!important;clip-path:none!important;border-radius:0!important;margin:14px 0 0!important;
-  background:radial-gradient(60% 90% at 78% 30%,color-mix(in srgb,var(--tc) 70%,transparent),transparent 65%),radial-gradient(50% 60% at 15% 100%,rgba(255,90,106,.25),transparent 70%),linear-gradient(135deg,#2b1a5e,#120c26 60%,#0a090d)!important}
-html body.tv.tp.ex .tp-cv:before{background:repeating-linear-gradient(-62deg,rgba(255,255,255,.06) 0 1px,transparent 1px 22px)!important;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000)!important;mask-image:linear-gradient(90deg,transparent 30%,#000)!important}
-html body.tv.tp.ex .tp-cv:after{content:"Edición 2026 — Magna Arena"!important;inset:18px auto auto 22px!important;padding-right:0!important;background:none!important;font:700 10px var(--mono)!important;letter-spacing:.22em;color:rgba(241,238,247,.7)}
-html body.tv.tp.ex .tp-wm{-webkit-text-stroke:1.5px rgba(241,238,247,.16)!important;bottom:-4%!important}
-html body.tv.tp.ex .tp-cvb{top:auto!important;bottom:16px!important;left:auto!important;right:18px!important;gap:8px!important}
-html body.tv.tp.ex .tp-hd{margin-top:clamp(-240px,-17vw,-150px)!important;padding:0 22px!important;align-items:flex-end!important}
-html body.tv.tp.ex .tp-av{display:none!important}
-html body.tv.tp.ex .tp-nm h1{font-size:clamp(84px,14vw,200px)!important;line-height:.78!important;text-shadow:6px 6px 0 var(--pu),12px 12px 0 rgba(0,0,0,.5)!important}
-html body.tv.tp.ex .tp-nm h1:after{content:"."!important}
-html body.tv.tp.ex .tp-nm p{margin-top:16px!important;font-size:12px!important;color:var(--pap)!important;background:var(--ink);display:inline-block;padding:7px 12px}
-html body.tv.tp.ex .tp-nm p:before{display:none!important}
-html body.tv.tp.ex .tp-fl{align-self:flex-end;border-radius:999px!important;padding:12px 22px!important;box-shadow:5px 5px 0 var(--pu)!important}
-html body.tv.tp.ex .tp-ms{margin:26px 0 0!important}
-/* ---------- la revista abierta ---------- */
-html body.tv.tp.ex .ex-sp{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:36px 0 10px;border:1px solid var(--line);box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
-html body.tv.tp.ex .ex-sp:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:80px;margin-left:-40px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.45) 48%,rgba(255,255,255,.05) 50%,rgba(0,0,0,.35) 52%,transparent);z-index:3}
-html body.tv.tp.ex .ex-l,html body.tv.tp.ex .ex-r{position:relative;min-width:0;padding:34px 44px 40px}
-html body.tv.tp.ex .ex-l{background:linear-gradient(180deg,#0e0b18,#0a090d)}
-html body.tv.tp.ex .ex-r{background:linear-gradient(180deg,#1a1440,#120d2c 60%,#0e0a22)}
-/* pestaña vertical de página, como «INDIE | 4» */
-html body.tv.tp.ex .ex-pg{position:absolute;top:26px;writing-mode:vertical-rl;padding:12px 7px;background:var(--pap);color:var(--ink);font:800 10px var(--mono);letter-spacing:.3em;text-transform:uppercase;border-radius:999px}
-html body.tv.tp.ex .ex-pg.l{left:10px;transform:rotate(180deg)}
-html body.tv.tp.ex .ex-pg.r{right:10px}
-/* escudo grande en el pliegue */
-html body.tv.tp.ex .ex-big{position:absolute;left:50%;top:-74px;z-index:4;width:150px;height:150px;margin-left:-75px;pointer-events:none}
-html body.tv.tp.ex .ex-bc,html body.tv.tp.ex .ex-bc .cr{width:150px!important;height:150px!important;border-radius:28px!important;font:900 60px var(--hd)!important;font-stretch:70%!important}
-html body.tv.tp.ex .ex-bc{transform:rotate(-6deg);box-shadow:0 0 0 5px var(--pap),12px 12px 0 var(--pu),0 30px 60px -10px rgba(0,0,0,.8)!important;overflow:hidden;animation:exBob 4.5s ease-in-out infinite;background:var(--tc,#7c4dff)}
-@keyframes exBob{50%{transform:rotate(-3deg) translateY(-8px)}}
-/* ficha: el recuadro «sinopsis» */
-html body.tv.tp.ex .ex-fi{position:relative;margin:6px 0 22px;padding:16px 18px 6px;background:linear-gradient(160deg,#2b1a5e,#1a1238);border-left:4px solid var(--pu2)}
-html body.tv.tp.ex .ex-lb{display:inline-block;margin-bottom:6px;padding:4px 10px;background:var(--pap);color:var(--ink);font:800 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase}
-html body.tv.tp.ex .ex-fi .tp-st{grid-template-columns:repeat(2,1fr)!important;margin:6px 0 0!important;border:0!important}
-html body.tv.tp.ex .ex-fi .tp-st>div{border-left:0!important;padding:10px 0 12px!important;border-top:1px solid var(--line)!important}
-html body.tv.tp.ex .ex-fi .tp-st>div:nth-child(-n+2){border-top:0!important}
-html body.tv.tp.ex .ex-fi .tp-st b{font-size:clamp(44px,4.6vw,64px)!important}
-html body.tv.tp.ex .ex-l .tp-hl{margin:0 0 10px!important}
-/* títulos dentro de la revista */
-html body.tv.tp.ex .ex-sp .tp-sh{margin:34px 0 14px!important;padding-top:0!important;border-top:0!important}
-html body.tv.tp.ex .ex-sp .tp-sh:before{display:none!important}
-html body.tv.tp.ex .ex-sp .tp-sh h2{margin-top:0!important;font-size:clamp(40px,4.4vw,60px)!important;position:relative;padding-bottom:8px}
-html body.tv.tp.ex .ex-sp .tp-sh h2:before{content:"";position:absolute;left:0;bottom:0;width:44px;height:3px;background:var(--rd)}
-html body.tv.tp.ex .ex-sp .tp-sh small{font-size:9.5px!important}
-/* jugadores: 2×2 pósters */
-html body.tv.tp.ex .ex-jg .tp-pl{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important;gap:14px!important}
-html body.tv.tp.ex .ex-jg .tp-p{width:auto!important;min-width:0!important;height:240px!important}
-/* página 02: partidos como «banda sonora», estadísticas como «requisitos» */
-html body.tv.tp.ex .ex-pt .tp-mt{border-top:0!important;display:grid;gap:10px}
-html body.tv.tp.ex .ex-pt .tp-m{background:rgba(10,9,13,.55)!important;border:1px solid var(--line)!important;padding:14px 14px!important}
-html body.tv.tp.ex .ex-pt .tp-m:hover{border-color:var(--pu2)!important}
-html body.tv.tp.ex .ex-pt .tp-go{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--pap);color:var(--ink)!important;font:800 10px var(--mono)!important}
-html body.tv.tp.ex .ex-pt .tp-more{border-radius:999px!important;background:var(--pap)!important;color:var(--ink)!important;border:0!important;box-shadow:4px 4px 0 var(--pu)!important}
-html body.tv.tp.ex .ex-es .tp-gr{grid-template-columns:1fr!important;border-top:0!important}
-html body.tv.tp.ex .ex-es .tp-g{display:flex!important;align-items:baseline;justify-content:space-between;gap:14px;border-left:0!important;padding:10px 0!important;border-bottom:1px dashed rgba(241,238,247,.18)!important}
-html body.tv.tp.ex .ex-es .tp-g:before{content:"•";color:var(--pu2);font:900 18px var(--hd);margin-right:-4px}
-html body.tv.tp.ex .ex-es .tp-g b{order:2;font-size:clamp(36px,3.6vw,48px)!important}
-html body.tv.tp.ex .ex-es .tp-g span{order:1;flex:1;margin:0!important;font-size:11px!important;color:var(--pap)!important}
-html body.tv.tp.ex .ex-es .tp-g .tp-fm{order:3}
-html body.tv.tp.ex .ex-es .tp-cp{margin-top:22px}
-html body.tv.tp.ex .ex-es .tp-cp:before{content:"Compite en";display:block;margin-bottom:8px;font:800 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--pap)}
-html body.tv.tp.ex .ex-es .tp-c{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border-bottom:0!important;padding:8px 0!important}
-html body.tv.tp.ex .ex-es .tp-c:after{content:"Ver ↗";padding:8px 16px;border-radius:999px;background:var(--pap);color:var(--ink);font:800 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;box-shadow:3px 3px 0 var(--pu);grid-column:3;grid-row:1/3}
-html body.tv.tp.ex .ex-es .tp-c i{grid-row:1/3;width:34px!important;height:34px!important;border-radius:50%!important;background:var(--pu)!important}
-html body.tv.tp.ex .ex-es .tp-c b{grid-column:2;font-size:20px!important}
-html body.tv.tp.ex .ex-es .tp-c span{grid-column:2}
-html body.tv.tp.ex .ex-vt .tp-sh h2{font-size:clamp(36px,3.8vw,52px)!important}
-/* celular: las páginas una debajo de la otra */
-@media (max-width:860px){
-  html body.tv.tp.ex .ex-sp{grid-template-columns:1fr}
-  html body.tv.tp.ex .ex-sp:after{display:none}
-  html body.tv.tp.ex .ex-l,html body.tv.tp.ex .ex-r{padding:30px 20px 34px 44px}
-  html body.tv.tp.ex .ex-pg.r{left:10px;right:auto;transform:rotate(180deg)}
-  html body.tv.tp.ex .ex-big{left:auto;right:14px;top:-60px;width:110px;height:110px;margin-left:0}
-  html body.tv.tp.ex .ex-bc,html body.tv.tp.ex .ex-bc .cr{width:110px!important;height:110px!important;font-size:44px!important}
-  html body.tv.tp.ex .tp-hd{margin-top:-120px!important;padding:0 12px!important}
-  html body.tv.tp.ex .tp-nm h1{font-size:clamp(64px,18vw,110px)!important}
+/* Perfil del equipo · «la taquilla del equipo» (equipo-x.js). A la izquierda el pase de temporada del equipo;
+   a la derecha las secciones numeradas con aspecto de entradas: jugadores como talones, partidos como boletos. */
+html body.tv.tp.ex{--ink-f:"Anton",Impact,"Arial Narrow",sans-serif;--mono:"JetBrains Mono","Space Mono",ui-monospace,monospace;--tk-ink:#121018;--tk-pap:#eceaf1;--pc:#100e17;--pc2:#16131f;--pln:rgba(241,238,247,.12);--pmu:#9a93b0;background:#0a090d!important}
+html body.tv.tp.ex main.tp-w{max-width:1240px!important;padding-top:0!important}
+/* la portada, la cabecera y la ficha de antes ya no se ven: sus datos están en el pase */
+html body.tv.tp.ex main.tp-w>.tp-cv,html body.tv.tp.ex main.tp-w>.tp-hd,html body.tv.tp.ex main.tp-w>.tp-st,html body.tv.tp.ex main.tp-w>.tp-hl{display:none!important}
+
+/* ---------- dos columnas: pase y secciones ---------- */
+html body.tv.tp.ex .ex-sp.tkx{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin:clamp(18px,3vw,36px) 0 40px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.tv.tp.ex .ex-sp.tkx:before,html body.tv.tp.ex .ex-sp.tkx:after{display:none!important}
+html body.tv.tp.ex .ex-tk{position:sticky;top:84px;display:grid;gap:12px;min-width:0}
+html body.tv.tp.ex .ex-sp.tkx .ex-r{display:grid;gap:clamp(26px,3vw,40px);min-width:0;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.tv.tp.ex .ex-sp.tkx .ex-r:before,html body.tv.tp.ex .ex-sp.tkx .ex-r:after{display:none!important}
+html body.tv.tp.ex .tk-bk{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--pln);color:#c9c3d9;font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+html body.tv.tp.ex .tk-bk:hover{border-color:#a78bfa;color:#fff}
+
+/* ---------- el pase ---------- */
+html body.tv.tp.ex .tk{display:grid;gap:6px;filter:drop-shadow(0 26px 40px rgba(0,0,0,.55))}
+html body.tv.tp.ex .tk-top{position:relative;overflow:hidden;isolation:isolate;display:grid;justify-items:center;text-align:center;gap:10px;padding:26px 20px 28px;border-radius:18px;color:var(--tk-ink);
+  background:linear-gradient(125deg,#cdbdff 0%,#a9d6ff 26%,#d9f6ea 46%,#ffd0dc 68%,#c4b0ff 88%,#a99bff 100%);background-size:220% 220%;animation:tkHolo 9s ease-in-out infinite alternate;
+  -webkit-mask:radial-gradient(circle 5px at 50% 100%,#0000 96%,#000) 0 0/16px 100% repeat-x;mask:radial-gradient(circle 5px at 50% 100%,#0000 96%,#000) 0 0/16px 100% repeat-x}
+@keyframes tkHolo{to{background-position:100% 100%}}
+html body.tv.tp.ex .tk-top:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+html body.tv.tp.ex .tk-top.tk-pl{color:#fff}
+html body.tv.tp.ex .tk-top.tk-pl .tk-hd small,html body.tv.tp.ex .tk-top.tk-pl .tk-rl,html body.tv.tp.ex .tk-top.tk-pl .tk-tm{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+html body.tv.tp.ex .tk-hole{position:absolute;top:14px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(18,16,24,.75)}
+html body.tv.tp.ex .tk-hole.l{left:16px}html body.tv.tp.ex .tk-hole.r{right:16px}
+html body.tv.tp.ex .tk-hd small{font:700 10.5px var(--mono);letter-spacing:.16em;color:var(--tk-ink)}
+
+/* foto */
+
+/* nombre con órbita */
+html body.tv.tp.ex .tk-nm{position:relative;display:grid;place-items:center;width:100%;padding:12px 0 4px}
+html body.tv.tp.ex .tk-orb{position:absolute;left:4%;top:50%;width:92%;height:76%;transform:translateY(-50%);overflow:visible;pointer-events:none}
+html body.tv.tp.ex .tk-orb ellipse{fill:none;stroke:var(--tk-ink);stroke-width:2.4;vector-effect:non-scaling-stroke}
+html body.tv.tp.ex .tk-top.tk-pl .tk-orb ellipse{stroke:#fff}
+html body.tv.tp.ex .tk-nm .tk-pn{position:relative;display:grid!important;justify-items:center;gap:4px;max-width:100%;font:400 clamp(44px,6.4vw,74px)/.9 var(--ink-f)!important;letter-spacing:.01em!important;text-transform:uppercase;color:var(--tk-ink);overflow-wrap:anywhere;text-align:center}
+html body.tv.tp.ex .tk-top.tk-pl .tk-nm .tk-pn{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+html body.tv.tp.ex .tk-nm .tk-pn .mpn-t{font:700 10.5px var(--mono)!important;letter-spacing:.12em;text-transform:uppercase}
+html body.tv.tp.ex .tk-rl{font:800 15px Archivo,sans-serif;letter-spacing:.14em;color:var(--tk-ink)}
+html body.tv.tp.ex .tk-tm{display:inline-flex;align-items:center;gap:7px;font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tk-ink)}
+html body.tv.tp.ex .tk-pill{display:block;width:72px;height:8px;border-radius:99px;border:1.5px solid var(--tk-ink);margin-top:4px}
+html body.tv.tp.ex .tk-top.tk-pl .tk-pill{border-color:#fff}
+
+/* talón */
+html body.tv.tp.ex .tk-stub{position:relative;padding:18px 18px 16px;border-radius:18px;color:var(--tk-ink);background:var(--tk-pap);
+  -webkit-mask:radial-gradient(circle 5px at 50% 0,#0000 96%,#000) 0 0/16px 100% repeat-x;mask:radial-gradient(circle 5px at 50% 0,#0000 96%,#000) 0 0/16px 100% repeat-x}
+html body.tv.tp.ex .tk-stub:before{content:"";position:absolute;left:0;top:22px;width:7px;height:22px;background:var(--tk-ink)}
+html body.tv.tp.ex .tk-r1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding-left:8px}
+html body.tv.tp.ex .tk-l1{display:grid;gap:8px;min-width:0}
+html body.tv.tp.ex .tk-l1 small,html body.tv.tp.ex .tk-since small{display:block;font:700 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#4c4858}
+html body.tv.tp.ex .tk-l1>b{font:400 clamp(22px,2.6vw,28px)/1 var(--ink-f);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+html body.tv.tp.ex .tk-since b{font:400 22px/1 var(--ink-f);letter-spacing:.03em}
+html body.tv.tp.ex .tk-mdw{position:relative;display:grid;justify-items:end;gap:6px;padding-left:14px;border-left:3px dotted var(--tk-ink)}
+html body.tv.tp.ex .tk-lv{padding:3px 8px;font:700 10px var(--mono);letter-spacing:.12em;color:#fff;background:var(--tk-ink);box-shadow:inset 3px 0 0 var(--c,#9aa0b8)}
+
+html body.tv.tp.ex .tk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 14px;border-top:1.5px solid var(--tk-ink);border-bottom:1.5px solid var(--tk-ink)}
+html body.tv.tp.ex .tk-grid div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 8px}
+html body.tv.tp.ex .tk-grid div:nth-child(odd){border-right:1.5px solid var(--tk-ink)}
+html body.tv.tp.ex .tk-grid div:nth-child(n+3){border-top:1px dashed rgba(18,16,24,.3)}
+html body.tv.tp.ex .tk-grid span{display:grid;line-height:1.15}
+html body.tv.tp.ex .tk-grid small{font:600 10px Archivo,sans-serif;color:#4c4858}
+html body.tv.tp.ex .tk-grid em{font:800 11px Archivo,sans-serif;font-style:normal;letter-spacing:.04em}
+html body.tv.tp.ex .tk-grid b{font:400 28px/1 var(--ink-f);text-align:right;white-space:nowrap}
+
+html body.tv.tp.ex .tk-ft{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+html body.tv.tp.ex .tk-fl{display:grid;gap:4px;min-width:0}
+html body.tv.tp.ex .tk-fl small{font:600 8.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#4c4858}
+html body.tv.tp.ex .tk-fl .tk-np{color:var(--tk-ink);font-weight:700}
+html body.tv.tp.ex .tk-chk{display:block;width:112px;height:12px;margin:3px 0;background:repeating-conic-gradient(var(--tk-ink) 0 25%,transparent 0 50%) 0 0/12px 12px}
+html body.tv.tp.ex .tk-bc{width:150px;max-width:100%;height:26px;margin-top:2px}
+html body.tv.tp.ex .tk-bc svg{display:block;width:100%;height:100%;fill:var(--tk-ink)}
+html body.tv.tp.ex .tk-stamp{position:relative;flex:0 0 auto;display:grid;place-items:center;width:64px;height:64px;margin:0 9px 9px 0;border-radius:50%;border:2px solid var(--tk-ink)}
+html body.tv.tp.ex .tk-stamp:after{content:"";position:absolute;inset:-9px;pointer-events:none;
+  background:linear-gradient(var(--tk-ink),var(--tk-ink)) 0 0/12px 2px no-repeat,linear-gradient(var(--tk-ink),var(--tk-ink)) 0 0/2px 12px no-repeat,linear-gradient(var(--tk-ink),var(--tk-ink)) 100% 0/12px 2px no-repeat,linear-gradient(var(--tk-ink),var(--tk-ink)) 100% 0/2px 12px no-repeat,linear-gradient(var(--tk-ink),var(--tk-ink)) 0 100%/12px 2px no-repeat,linear-gradient(var(--tk-ink),var(--tk-ink)) 0 100%/2px 12px no-repeat,linear-gradient(var(--tk-ink),var(--tk-ink)) 100% 100%/12px 2px no-repeat,linear-gradient(var(--tk-ink),var(--tk-ink)) 100% 100%/2px 12px no-repeat}
+html body.tv.tp.ex .tk-stamp b{font:400 22px var(--ink-f)}
+
+/* botones bajo el pase */
+
+
+/* escudo y número de ranking (en vez de la foto y la media del jugador) */
+html body.tv.tp.ex .tk-crest{margin-top:8px;filter:drop-shadow(6px 6px 0 rgba(18,16,24,.85))}
+html body.tv.tp.ex .tk-crest .cr{border-radius:24%!important}
+html body.tv.tp.ex .tk-big{display:grid;justify-items:end;line-height:1}
+html body.tv.tp.ex .tk-big b{font:400 60px/.9 var(--ink-f);color:var(--tk-ink)}
+html body.tv.tp.ex .tk-big small{font:700 9px var(--mono);letter-spacing:.18em;color:#4c4858}
+html body.tv.tp.ex .tk-nm .tk-pn{display:block!important}
+
+/* botones bajo el pase: seguir y compartir de siempre */
+html body.tv.tp.ex .tk-acts{display:flex;gap:8px;align-items:stretch}
+html body.tv.tp.ex .tk-acts .tp-fl{position:static!important;flex:1;display:grid!important;justify-items:start;gap:2px;margin:0!important;padding:10px 14px!important;border-radius:0!important;transform:none!important;background:linear-gradient(90deg,#ff5a6a,#7c4dff)!important;border:0!important;box-shadow:none!important;color:#fff!important;cursor:pointer;text-align:left}
+html body.tv.tp.ex .tk-acts .tp-fl span{font:400 20px/1 var(--ink-f)!important;letter-spacing:.04em;text-transform:uppercase}
+html body.tv.tp.ex .tk-acts .tp-fl small{font:700 10px var(--mono)!important;letter-spacing:.1em;opacity:.85;color:#fff!important}
+html body.tv.tp.ex .tk-acts .tp-fl.on{background:var(--pc)!important;border:1px solid #7c4dff!important}
+html body.tv.tp.ex .tk-acts .tk-sh{position:static!important;margin:0!important;padding:0 16px!important;border-radius:0!important;background:var(--pc)!important;border:1px solid var(--pln)!important;box-shadow:none!important;color:#f1eef7!important;font:700 10.5px var(--mono)!important;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+html body.tv.tp.ex .tk-acts .tk-sh:hover{border-color:#a78bfa!important}
+html body.tv.tp.ex .ex-tk .tp-ms{margin:0!important;color:#c9c3d9!important;font:600 13px Archivo,sans-serif!important}
+html body.tv.tp.ex .ex-tk .tp-ms:empty{display:none}
+
+/* ---------- competiciones: boletos pequeños ---------- */
+html body.tv.tp.ex .tk-comp{display:grid;gap:10px}
+html body.tv.tp.ex .tk-ix{font:700 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#ff5a6a}
+html body.tv.tp.ex .tk-comp .tp-hl{display:flex!important;flex-wrap:wrap;gap:8px!important;margin:0!important;padding:0!important;overflow:visible!important}
+html body.tv.tp.ex .tk-comp .tp-h{display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-width:0;padding:9px 16px 9px 10px!important;border-radius:0!important;background:var(--pc)!important;border:1px solid var(--pln)!important;border-left:4px solid var(--c,#7c4dff)!important;box-shadow:none!important;color:#f1eef7!important;text-decoration:none;transform:none!important;
+  -webkit-mask:radial-gradient(circle 6px at 100% 50%,#0000 96%,#000);mask:radial-gradient(circle 6px at 100% 50%,#0000 96%,#000)}
+html body.tv.tp.ex .tk-comp .tp-h i{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:0!important;background:color-mix(in srgb,var(--c,#7c4dff) 22%,transparent)!important;color:var(--c,#a78bfa)!important;font:400 15px var(--ink-f)!important;font-style:normal}
+html body.tv.tp.ex .tk-comp .tp-h b{font:400 17px/1 var(--ink-f)!important;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+html body.tv.tp.ex .tk-comp .tp-h small{font:700 9.5px var(--mono)!important;letter-spacing:.1em;text-transform:uppercase;color:var(--pmu)!important}
+html body.tv.tp.ex .tk-comp .tp-h.off{opacity:.6}
+html body.tv.tp.ex .tk-comp .tp-h:hover{border-color:var(--c,#7c4dff)!important;background:var(--pc2)!important}
+
+/* ---------- títulos de sección numerados ---------- */
+html body.tv.tp.ex .ex-sp.tkx .tp-sc{margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-sh{display:flex!important;align-items:baseline;gap:12px;margin:0 0 14px!important;padding:0 0 10px!important;border-bottom:1px solid var(--pln)!important;background:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-sh:before,html body.tv.tp.ex .ex-sp.tkx .tp-sh h2:before,html body.tv.tp.ex .ex-sp.tkx .tp-sh h2:after{display:none!important}
+html body.tv.tp.ex .tk-n{align-self:center;padding:4px 7px;font:700 11px var(--mono);letter-spacing:.08em;color:#fff;background:#7c4dff}
+html body.tv.tp.ex .ex-sp.tkx .tp-sh h2{margin:0!important;font:400 clamp(34px,4vw,52px)/.95 var(--ink-f)!important;letter-spacing:.01em!important;text-transform:uppercase;color:#f1eef7!important;-webkit-text-fill-color:#f1eef7!important;background:none!important;text-shadow:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-sh small{margin-left:auto!important;font:700 10px var(--mono)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--pmu)!important;white-space:nowrap}
+html body.tv.tp.ex .ex-sp.tkx .tp-e{padding:16px;border:1px dashed rgba(241,238,247,.2);color:#c9c3d9;background:var(--pc)}
+
+/* ---------- 01 jugadores: talones de entrada ---------- */
+html body.tv.tp.ex .ex-sp.tkx .tp-pl{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px!important;overflow:visible!important;padding:0!important;margin:0!important;scroll-snap-type:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-p{position:relative;display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"pa em" "cut cut" "nm nm" "rl rl";align-items:center;gap:0 10px;min-width:0!important;width:auto!important;height:auto!important;padding:14px 14px 12px!important;border-radius:14px!important;background:var(--tk-pap)!important;border:0!important;box-shadow:none!important;color:var(--tk-ink)!important;text-decoration:none;transform:none;transition:transform .2s;overflow:visible!important;
+  -webkit-mask:radial-gradient(circle 7px at 0 58%,#0000 96%,#000 100%) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 58%,#0000 96%,#000 100%) right/51% 100% no-repeat;mask:radial-gradient(circle 7px at 0 58%,#0000 96%,#000 100%) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 58%,#0000 96%,#000 100%) right/51% 100% no-repeat}
+html body.tv.tp.ex .ex-sp.tkx .tp-p:before,html body.tv.tp.ex .ex-sp.tkx .tp-p:after{display:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-p:hover{transform:translateY(-3px) rotate(-1deg)}
+html body.tv.tp.ex .ex-sp.tkx .tp-p.dt{background:linear-gradient(125deg,#cdbdff,#a9d6ff 35%,#d9f6ea 55%,#ffd0dc 80%)!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-pa{grid-area:pa;position:static!important;width:54px!important;height:54px!important;border-radius:50%!important;display:grid;place-items:center;overflow:hidden;background:linear-gradient(160deg,var(--tc,#7c4dff),#1a1030)!important;color:#fff!important;font:400 20px var(--ink-f)!important;box-shadow:0 0 0 2px var(--tk-ink)!important;border:0!important;inset:auto!important;transform:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-pa img{width:100%;height:100%;object-fit:cover}
+html body.tv.tp.ex .ex-sp.tkx .tp-p em{grid-area:em;justify-self:end;position:static!important;font:400 46px/.9 var(--ink-f)!important;font-style:normal!important;color:var(--tk-ink)!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;-webkit-text-stroke:0!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-p em:after{content:"MEDIA";display:block;margin-top:3px;text-align:right;font:700 8.5px var(--mono);letter-spacing:.16em;color:#4c4858}
+html body.tv.tp.ex .ex-sp.tkx .tp-p:before{content:"";grid-area:cut}
+html body.tv.tp.ex .ex-sp.tkx .tp-p>b{grid-area:nm;margin-top:22px;padding-top:10px;border-top:2px dashed rgba(18,16,24,.35);position:static!important;font:400 24px/1 var(--ink-f)!important;letter-spacing:.02em;text-transform:uppercase;color:var(--tk-ink)!important;overflow-wrap:anywhere;background:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-p>small{grid-area:rl;position:static!important;margin-top:4px;font:700 9.5px var(--mono)!important;letter-spacing:.12em;text-transform:uppercase;color:#4c4858!important;background:none!important}
+
+/* ---------- 02 partidos: boletos ---------- */
+html body.tv.tp.ex .ex-sp.tkx .tp-mt{display:grid!important;gap:8px!important;margin:0!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-m{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:0 0 0 14px!important;border-radius:0!important;background:var(--pc)!important;border:1px solid var(--pln)!important;border-left:4px solid #4a4556!important;box-shadow:none!important;color:#f1eef7!important;cursor:pointer;text-align:left;transform:none!important;min-height:74px}
+html body.tv.tp.ex .ex-sp.tkx .tp-m.w{border-left-color:#2ee59d!important}html body.tv.tp.ex .ex-sp.tkx .tp-m.l{border-left-color:#ff5a6a!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-m.nx{border-left-color:#7c4dff!important}html body.tv.tp.ex .ex-sp.tkx .tp-m.lv{border-left-color:#ff5a6a!important;background:linear-gradient(90deg,rgba(255,90,106,.14),var(--pc) 50%)!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-m:hover{background-color:var(--pc2)!important;border-color:rgba(167,139,250,.5)!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-t{display:flex!important;align-items:center;gap:8px;min-width:0}
+html body.tv.tp.ex .ex-sp.tkx .tp-t.r{flex-direction:row-reverse;text-align:right}
+html body.tv.tp.ex .ex-sp.tkx .tp-t b{font:400 clamp(16px,1.6vw,20px)/1 var(--ink-f)!important;letter-spacing:.02em;text-transform:uppercase;color:#f1eef7!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.tv.tp.ex .ex-sp.tkx .tp-sx{display:grid;justify-items:center;gap:3px;text-align:center}
+html body.tv.tp.ex .ex-sp.tkx .tp-sx strong{font:400 26px/1 var(--ink-f)!important;color:#f1eef7!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-m.w .tp-sx strong{color:#2ee59d!important}html body.tv.tp.ex .ex-sp.tkx .tp-m.l .tp-sx strong{color:#ff8b98!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-sx small{font:700 9.5px var(--mono)!important;letter-spacing:.1em;text-transform:uppercase;color:var(--pmu)!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-m.lv .tp-sx small{color:#ff8b98!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-go{position:static!important;align-self:stretch;display:grid;place-items:center;min-width:96px;max-width:150px;padding:0 14px!important;border-radius:0!important;border:0!important;border-left:2px dashed rgba(241,238,247,.22)!important;background:rgba(0,0,0,.25)!important;box-shadow:none!important;color:#c9c3d9!important;font:700 9.5px/1.3 var(--mono)!important;letter-spacing:.08em;text-transform:uppercase;text-align:center;transform:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-more{margin:10px 0 0!important;padding:11px 16px!important;border-radius:0!important;background:transparent!important;border:1px solid var(--pln)!important;box-shadow:none!important;color:#f1eef7!important;font:700 10.5px var(--mono)!important;letter-spacing:.12em;text-transform:uppercase;transform:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-more:hover{border-color:#a78bfa!important}
+
+/* ---------- 03 estadísticas ---------- */
+html body.tv.tp.ex .ex-sp.tkx .tp-gr{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;border:1px solid var(--pln);background:var(--pc)}
+html body.tv.tp.ex .ex-sp.tkx .tp-g{display:grid!important;gap:6px;align-content:start;padding:16px!important;border:0!important;border-right:1px solid rgba(241,238,247,.07)!important;border-bottom:1px solid rgba(241,238,247,.07)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-g:before{display:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-g:nth-child(3n){border-right:0!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-g b{order:2;font:400 clamp(30px,3.4vw,42px)/1 var(--ink-f)!important;color:#f1eef7!important;text-align:left!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-g span{order:1;font:700 9.5px var(--mono)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--pmu)!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-g .tp-fm{order:3;display:flex;gap:4px}
+html body.tv.tp.ex .ex-sp.tkx .tp-g .tp-fm i{display:grid;place-items:center;width:22px;height:22px;border-radius:0!important;font:700 10px var(--mono);font-style:normal;background:#22a06b;color:#fff}
+html body.tv.tp.ex .ex-sp.tkx .tp-g .tp-fm i.l{background:#c8384a}html body.tv.tp.ex .ex-sp.tkx .tp-g .tp-fm i.e{background:rgba(241,238,247,.08);color:var(--pmu)}
+html body.tv.tp.ex .ex-sp.tkx .tp-cp{display:grid!important;gap:6px;margin-top:12px!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-cp:before{display:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-c{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 14px!important;border-radius:0!important;background:var(--pc)!important;border:1px solid var(--pln)!important;box-shadow:none!important;color:#f1eef7!important;text-decoration:none}
+html body.tv.tp.ex .ex-sp.tkx .tp-c:after{display:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-c i{grid-row:1/3;width:10px;height:10px;border-radius:0!important;background:var(--c,#7c4dff)!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-c b{font:400 20px/1 var(--ink-f)!important;letter-spacing:.02em;text-transform:uppercase}
+html body.tv.tp.ex .ex-sp.tkx .tp-c span{font:700 9.5px var(--mono)!important;letter-spacing:.1em;text-transform:uppercase;color:var(--pmu)!important}
+
+/* ---------- 04 vitrina: sellos ---------- */
+html body.tv.tp.ex .ex-sp.tkx .tp-tr{display:flex!important;flex-wrap:wrap;gap:10px!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-tr span{display:inline-flex;align-items:center;gap:8px;padding:10px 14px!important;border-radius:0!important;border:2px dashed rgba(255,210,63,.6)!important;background:rgba(255,210,63,.06)!important;box-shadow:none!important;color:#ffd23f!important;font:700 11px var(--mono)!important;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-1.5deg)}
+html body.tv.tp.ex .ex-sp.tkx .tp-tr span:nth-child(even){transform:rotate(1.2deg)}
+html body.tv.tp.ex .ex-sp.tkx .tp-tr em{font:400 18px var(--ink-f);font-style:normal;color:#fff}
+
+@media (max-width:900px){
+  html body.tv.tp.ex .ex-sp.tkx{grid-template-columns:minmax(0,1fr)}
+  html body.tv.tp.ex .ex-tk{position:static;max-width:460px;width:100%;margin:0 auto}
+  html body.tv.tp.ex .ex-sp.tkx .tp-gr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body.tv.tp.ex .ex-sp.tkx .tp-g:nth-child(3n){border-right:1px solid rgba(241,238,247,.07)!important}
+  html body.tv.tp.ex .ex-sp.tkx .tp-g:nth-child(2n){border-right:0!important}
 }
-@media (max-width:480px){html body.tv.tp.ex .ex-jg .tp-p{height:200px!important}html body.tv.tp.ex .ex-jg .tp-p em{font-size:70px!important}}
-html body.tv.tp.ex .tp-nm h1:after,html body.tv.tp.ex .tp-sh h2:after{background:none!important;width:auto!important;height:auto!important;position:static!important;display:inline!important;border:0!important;box-shadow:none!important;transform:none!important;margin:0!important;padding:0!important}
-html body.tv.tp.ex .tp-cvb{top:16px!important;bottom:auto!important}
-html body.tv.tp.ex .tp-cv:after{inset:auto auto 18px 22px!important}
+@media (max-width:560px){
+  html body.tv.tp.ex .ex-sp.tkx .tp-pl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body.tv.tp.ex .ex-sp.tkx .tp-p em{font-size:36px!important}
+  html body.tv.tp.ex .ex-sp.tkx .tp-p>b{font-size:19px!important}
+  html body.tv.tp.ex .ex-sp.tkx .tp-pa{width:42px!important;height:42px!important}
+  html body.tv.tp.ex .ex-sp.tkx .tp-m{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:10px 12px!important;row-gap:8px}
+  html body.tv.tp.ex .ex-sp.tkx .tp-go{grid-column:1/-1;min-width:0;max-width:none;padding:8px!important;border-left:0!important;border-top:2px dashed rgba(241,238,247,.22)!important;margin:0 -12px -10px!important}
+  html body.tv.tp.ex .ex-sp.tkx .tp-t .cr{display:none}
+  html body.tv.tp.ex .tk-comp .tp-h b{white-space:normal}
+}
+
+/* ajustes: columnas que no se salen, títulos a la izquierda, talones sin esquina doblada */
+html body.tv.tp.ex .ex-sp.tkx .ex-r,html body.tv.tp.ex .ex-tk{grid-template-columns:minmax(0,1fr)}
+html body.tv.tp.ex .ex-sp.tkx .ex-r>*{min-width:0}
+html body.tv.tp.ex .ex-sp.tkx .tp-sh{justify-content:flex-start!important;flex-direction:row!important;text-align:left!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-sh h2{order:0!important;margin-left:0!important;text-align:left!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-p{clip-path:none!important}
+html body.tv.tp.ex .ex-sp.tkx .tp-c i{background:#a78bfa!important}
+@media (max-width:560px){html body.tv.tp.ex .ex-sp.tkx .tp-sh small{display:none}}
