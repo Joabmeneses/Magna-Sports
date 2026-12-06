@@ -162,27 +162,12 @@ window.PRED = (function () {
       .then(function () { render(); toast('🪄 Listo: tu predicción copia la tabla actual. Ajusta lo que quieras.'); }, function (e) { load(); toast((e && e.message) || 'No se pudo copiar', true); }); }
   function rounds() { var s = h('section', 'pd-s pd-paper'); s.appendChild(h('h2', 'x', '⚔️ Cruces')); var K = P.koMatches(cur);
     if (!K.length) { s.appendChild(h('p', null, 'Elige el ganador de cada cruce antes de que empiece.')); s.appendChild(h('div', 'pd-emp', 'La eliminatoria todavía no está armada. Cuando se definan los cruces aparecerán aquí para que elijas. Mientras tanto, ¡elige a tu campeón!')); out.appendChild(s); return; }
-    s.appendChild(h('p', null, 'Toca el equipo que crees que gana: queda marcado como tu ELECCIÓN. Cada cruce se cierra cuando empieza el partido.'));
-    var by = {}; K.forEach(function (m) { var r = m.round || 'Eliminatoria'; (by[r] = by[r] || []).push(m); });
-    function short(n) { n = String(n || ''); var w = n.trim().split(/\s+/); return w.length > 1 ? w.map(function (x) { return x[0]; }).join('').slice(0, 4).toUpperCase() : n.slice(0, 5).toUpperCase(); }
-    Object.keys(by).forEach(function (r) { var rd = h('div', 'pd-rd'), hh = h('h3', 'pd-rt', r.toUpperCase()); hh.appendChild(h('small', null, '+' + P.roundPts(r) + ' pts por acierto')); rd.appendChild(hh); var xs = h('div', 'pd-xs');
-      by[r].forEach(function (m, mi) { var lk = P.locked(m), w = P.winner(m), pick = mine[key('match', m.id)], x = h('div', 'pd-x2' + (lk ? ' lk' : '') + (pick != null ? ' has' : ''));
-        x.style.setProperty('--i', mi);
-        var hd = h('div', 'pd-xh'); hd.appendChild(h('b', null, r)); x.appendChild(hd);
-        var two = h('div', 'pd-two');
-        [m.home, m.away].forEach(function (tid, i) { var on = pick === tid, nm = MAGNA.teamName(tid), b = h('button', 'pd-sd ' + (i ? 'a' : 'h') + (on ? ' on' : '') + (pick != null && !on ? ' off' : '') + (w && on ? (w === tid ? ' ok' : ' ko') : '') + (w === tid ? ' win' : ''));
-          b.type = 'button'; b.disabled = lk || !me; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', 'Elegir a ' + nm);
-          var cw = h('span', 'pd-cw'); cw.appendChild(M.crest(tid, nm, 96)); b.appendChild(cw);
-          b.appendChild(h('span', 'pd-nm', nm.length > 9 ? short(nm) : nm.toUpperCase())); b.title = nm;
-          b.appendChild(h('span', 'pd-el', w && on ? (w === tid ? '✔ ACIERTO' : '✘ FALLASTE') : 'ELECCIÓN'));
-          if (!lk && me) b.onclick = function () { if (mine[key('match', m.id)] !== tid) save('match', m.id, tid, nm); };
-          two.appendChild(b); });
-        x.appendChild(two);
-        if (w && pick != null) x.appendChild(h('div', 'pd-res ' + (w === pick ? 'ok' : 'ko'), w === pick ? '✔ Acertaste · +' + P.roundPts(m.round) + ' pts' : '✘ Ganó ' + MAGNA.teamName(w)));
-        else if (lk && pick == null && me) x.appendChild(h('div', 'pd-res', 'No elegiste en este cruce'));
-        else if (!lk && pick == null) x.appendChild(h('div', 'pd-res hint', me ? '👆 Toca un equipo para elegir' : '🔒 Entra para elegir'));
-        var wr = h('div', 'pd-xwr'); wr.appendChild(x); wr.appendChild(h('div', 'pd-inf', (m.status === 'finished' ? 'Final · ' + m.hs + '-' + m.as : m.status === 'live' ? '● En juego' : m.at ? M.fdt(m.at) : 'Sin fecha') + ' · ' + (lk ? '🔒 Cerrado' : '✏️ Abierto')));
-        xs.appendChild(wr); }); rd.appendChild(xs); s.appendChild(rd); });
+    s.appendChild(h('p', null, 'Toca quién gana cada cruce: queda marcado en morado. Cada cruce se cierra cuando empieza su partido.'));
+    var by = {}, names = []; K.forEach(function (m) { var r = m.round || 'Eliminatoria'; if (!by[r]) { by[r] = []; names.push(r); } by[r].push(m); });
+    var TR = names.map(function (r) { return { name: r, pts: P.roundPts(r), lk: by[r].every(P.locked), slots: by[r].map(function (m) { var w = P.winner(m), pk = mine[key('match', m.id)];
+      return { a: m.home, b: m.away, pick: pk != null ? pk : null, win: w, lk: P.locked(m), m: m, res: w != null && pk != null ? (w === pk ? 'ok' : 'ko') : '', info: m.status === 'finished' ? 'Final ' + m.hs + '-' + m.as + (w != null && pk != null ? (w === pk ? ' · ✔ +' + P.roundPts(r) : ' · ✘') : '') : m.status === 'live' ? '● En juego' : (m.at ? M.fdt(m.at) : 'Sin fecha') + (P.locked(m) ? ' · 🔒' : '') }; }) }; });
+    var fr = TR.length ? TR[TR.length - 1] : null, champ = fr && fr.slots.length === 1 ? (fr.slots[0].win != null ? fr.slots[0].win : fr.slots[0].pick) : mine[key('champion')];
+    s.appendChild(treeView(TR, seedOrder(TR), function (ri, si, team) { var m = TR[ri].slots[si].m; if (mine[key('match', m.id)] !== team) save('match', m.id, team, MAGNA.teamName(team)); }, champ));
     out.appendChild(s); }
 
   // ---------- llave completa: lo que eliges en una ronda pasa a la siguiente con su rival ----------
@@ -218,15 +203,15 @@ window.PRED = (function () {
         else if (!lk && pick == null) x.appendChild(h('div', 'pd-res hint', me ? '👆 Toca quién pasa' : '🔒 Entra para elegir'));
         var inf = []; if (t.ida) inf.push('Ida ' + (t.ida.status === 'finished' ? t.ida.hs + '-' + t.ida.as : t.ida.at ? M.fdt(t.ida.at) : 'sin fecha')); if (t.vta) inf.push('Vuelta ' + (t.vta.status === 'finished' ? t.vta.hs + '-' + t.vta.as : t.vta.at ? M.fdt(t.vta.at) : 'sin fecha'));
         if (t.ida && t.ida.status === 'finished' && t.vta && t.vta.status === 'finished') inf.push('Global ' + t.ga + '-' + t.gb); if (!inf.length) inf.push('Llave ' + (i + 1)); inf.push(lk ? '🔒 Cerrada' : '✏️ Abierta');
-        var wr = h('div', 'pd-xwr'); wr.style.animationDelay = i * 80 + 'ms'; wr.appendChild(x); wr.appendChild(h('div', 'pd-inf', inf.join(' · '))); xs.appendChild(wr); });
-      rd.appendChild(xs); s.appendChild(rd); prev = r.ties; });
+        t.inf = inf.join(' · '); t.lk = lk; t.res = w != null && pick != null ? (w === pick ? 'ok' : 'ko') : ''; });
+      prev = r.ties; });
     // el cuadro dibujado con tus elecciones
-    var TRw = B.map(function (r) { return { name: r.round, pts: P.roundPts(r.round), lk: r.ties.every(function (t) { return !!(t.ida && P.locked(t.ida)); }), slots: r.ties.map(function (t) { var sh = t.shown || [null, null], pk = mine[key('tie', t.ref)]; return { a: sh[0] && sh[0].id, b: sh[1] && sh[1].id, ta: sh[0] && sh[0].real, tb: sh[1] && sh[1].real, pick: sh.some(function (x) { return x && x.id === pk; }) ? pk : null, win: t.win }; }) }; });
+    var TRw = B.map(function (r) { return { name: r.round, pts: P.roundPts(r.round), lk: r.ties.every(function (t) { return !!(t.ida && P.locked(t.ida)); }), slots: r.ties.map(function (t) { var sh = t.shown || [null, null], pk = mine[key('tie', t.ref)]; return { a: sh[0] && sh[0].id, b: sh[1] && sh[1].id, ta: sh[0] && sh[0].real, tb: sh[1] && sh[1].real, pick: sh.some(function (x) { return x && x.id === pk; }) ? pk : null, win: t.win, lk: t.lk, info: t.inf, res: t.res }; }) }; });
     var fin0 = B[B.length - 1].ties[0], tv = treeView(TRw, [], function (ri, si, team) { pickTie(B, ri, si, team, MAGNA.teamName(team)); }, fin0 && mine[key('tie', fin0.ref)]); s.insertBefore(tv, s.children[2] || null);
     // tu campeón = quien hiciste ganar la final
     var fin = B[B.length - 1].ties[0], ch = fin && mine[key('tie', fin.ref)], cb = h('div', 'pd-champ'); cb.appendChild(h('small', null, '🏆 TU CAMPEÓN'));
     if (ch != null) { cb.appendChild(M.crest(ch, MAGNA.teamName(ch), 84)); cb.appendChild(h('b', null, MAGNA.teamName(ch).toUpperCase())); } else cb.appendChild(h('b', null, 'COMPLETA LA LLAVE HASTA LA FINAL'));
-    s.appendChild(cb); out.appendChild(s); }
+    out.appendChild(s); }
   // elegir en una llave: si cambias de equipo, se borra en las rondas siguientes donde lo habías hecho avanzar
   function pickTie(B, ri, i, team, label) { if (!me) return toast('Entra con tu cuenta para jugar', true); if (sent) return toast('Ya enviaste tu predicción: no se puede cambiar', true);
     var steps = [[B[ri].ties[i].ref, team]], old = mine[key('tie', B[ri].ties[i].ref)];
@@ -249,8 +234,8 @@ window.PRED = (function () {
           if (tid == null) { b.className += ' tbd'; b.disabled = true; b.appendChild(h('i', null, '?')); b.appendChild(h('span', null, 'Por definir')); box.appendChild(b); return; }
           var on = s.pick === tid; if (on) b.className += ' on'; if (s.win != null && s.win === tid) b.className += ' win'; if (on && s.win != null) b.className += s.win === tid ? ' ok' : ' ko'; if (x[1] === false) b.className += ' guess';
           b.appendChild(M.crest(tid, MAGNA.teamName(tid), 22)); b.appendChild(h('span', null, short(MAGNA.teamName(tid)))); b.title = MAGNA.teamName(tid) + (x[1] === false ? ' (según tu predicción)' : '');
-          b.disabled = !onPick || r.lk || s.a == null || s.b == null || !!sent || !me; if (!b.disabled) b.onclick = function () { onPick(ri, si, tid); }; box.appendChild(b); });
-        grp.appendChild(box); });
+          b.disabled = !onPick || r.lk || s.lk || s.a == null || s.b == null || !!sent || !me; if (!b.disabled) b.onclick = function () { onPick(ri, si, tid); }; box.appendChild(b); });
+        var cell = h('div', 'pd-tcell'); cell.appendChild(box); if (s.info) cell.appendChild(h('small', 'pd-tinf' + (s.res ? ' ' + s.res : ''), s.info)); grp.appendChild(cell); });
       col.appendChild(body); tr.appendChild(col); });
     var cc = h('div', 'pd-tcol pd-tfin'), ch = h('div', 'pd-tch'); ch.appendChild(h('b', null, 'Campeón')); ch.appendChild(h('small', null, 'tu elección')); cc.appendChild(ch);
     var cb = h('div', 'pd-tbd'), cx = h('div', 'pd-tcup' + (champ != null ? ' on' : '')); cx.appendChild(h('span', 'pd-tcupi', '🏆'));
@@ -292,7 +277,7 @@ window.PRED = (function () {
   function progress() { var c = cur, done = 0, tot = 0;
     if (P.hasLeague(c) && P.zoneOpen(c)) { var L = P.zLim(c), n1 = 0, n2 = 0; c.teamIds.forEach(function (t) { var v = mine[key('zone', t)]; if (v === 1) n1++; if (v === 2) n2++; }); tot += L.d + L.p; done += Math.min(n1, L.d) + Math.min(n2, L.p); }
     if (P.isChamp(c)) koTree().forEach(function (r) { if (P.koLocked(c, r.code)) return; r.slots.forEach(function (s) { tot++; if (s.pick != null) done++; }); });
-    else if (P.isBracket(c)) P.bracket(c).forEach(function (r) { r.ties.forEach(function (t) { var lk = !!(t.ida && P.locked(t.ida)); if (lk) return; tot++; var sh = t.shown || []; if (mine[key('tie', t.ref)] != null && sh.some(function (x) { return x && x.id === mine[key('tie', t.ref)]; })) done++; }); });
+    else if (P.isBracket(c)) P.bracket(c).forEach(function (r) { r.ties.forEach(function (t) { var lk = !!(t.ida && P.locked(t.ida)); if (lk) return; tot++; if (mine[key('tie', t.ref)] != null) done++; }); });
     else { if (P.champOpen(c)) { tot++; if (mine[key('champion')] != null) done++; } P.koMatches(c).forEach(function (m) { if (P.locked(m)) return; tot++; if (mine[key('match', m.id)] != null) done++; }); }
     return { done: done, tot: tot }; }
   var askSend = false;
