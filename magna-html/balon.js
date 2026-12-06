@@ -43,7 +43,7 @@
       if (closed) sv.appendChild(h('p', 'bo-note', 'El apoyo terminó. La organización anunciará al ganador muy pronto.'));
       var g = h('div', 'bo-nom'), PS = MAGNA.playerStats(); g.style.setProperty('--n', Math.max(1, Math.min(3, (V.nominees || []).length)));
       (V.nominees || []).forEach(function (pid, i) { var p = by(S().players, pid); if (!p) return; var x = PS[pid] || {}, mine = myVote === pid, c = h('div', 'bo-c' + (mine ? ' mine' : '')); c.style.animationDelay = i * 60 + 'ms'; if (p.teamId != null && MAGNA.teamColor) c.style.setProperty('--tc', MAGNA.teamColor(p.teamId));
-        c.appendChild(av(p.name, pid, 110));
+        c.appendChild(h('span', 'bo-no', 'Nominado · ' + ('0' + (i + 1)).slice(-2))); c.appendChild(av(p.name, pid, 110));
         var nb = h('b'); nb.appendChild(M.pn(p.name, pid, { title: true })); c.appendChild(nb);
         var tm = h('span', 'bo-tm'); if (p.teamId != null) tm.appendChild(M.crest(p.teamId, MAGNA.teamName(p.teamId), 18)); tm.appendChild(document.createTextNode(p.teamId != null ? MAGNA.teamName(p.teamId) : 'Agente libre')); c.appendChild(tm);
         var ss = h('div', 'bo-ss'); [[Math.round(media(p)), 'Media'], [x.g || 0, 'Goles'], [x.mvp || 0, 'MVP']].forEach(function (k) { var d = h('div'); d.appendChild(h('b', null, String(k[0]))); d.appendChild(h('span', null, k[1])); ss.appendChild(d); }); c.appendChild(ss);

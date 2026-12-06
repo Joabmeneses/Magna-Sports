@@ -1,0 +1,69 @@
+/* ===== Sorteo · «la tómbola» en negro, morado y rojo suave (body.srx) =====
+   El premio gira dentro de un bombo de vidrio con una bolita por inscrito; los inscritos son boletos numerados. */
+html body.srp.srx{--pu:#7c4dff;--pu2:#a98bff;--rd:#ff5a6a;--pap:#f1eef7;--mut:#9a93b0;--pn:#14111c;--gold:#ffd27a;--fh:"Anton",Impact,"Arial Narrow",sans-serif;--fm:"JetBrains Mono","Space Mono",ui-monospace,monospace}
+/* portada */
+html body.srx .sr-h{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:32px;align-items:center;margin-top:26px!important;padding:8px 0 28px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid rgba(241,238,247,.12)!important;overflow:visible!important}
+html body.srx .sr-h:before,html body.srx .sr-h:after{display:none!important}
+html body.srx .sr-k{display:inline-block!important;padding:0!important;background:none!important;border:0!important;color:var(--rd)!important;font:700 11px var(--fm)!important;letter-spacing:.18em!important;text-transform:uppercase}
+html body.srx .sr-h h1{margin:12px 0 10px!important;font:400 clamp(48px,7vw,104px)/.9 var(--fh)!important;text-transform:uppercase;letter-spacing:.005em;color:var(--pap)!important;text-shadow:none!important;font-style:normal!important;hyphens:none;text-wrap:balance}
+html body.srx .sr-pz{color:#c9c3d9!important;font-size:17px!important}
+html body.srx .sr-pz b{color:var(--pu2)!important}
+html body.srx .sr-st{display:flex!important;gap:0!important;margin:20px 0!important;border:1px solid rgba(241,238,247,.14);width:fit-content;max-width:100%;flex-wrap:wrap}
+html body.srx .sr-st>div{padding:12px 18px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body.srx .sr-st>div+div{border-left:1px solid rgba(241,238,247,.14)!important}
+html body.srx .sr-st b{display:block;font:400 30px/1 var(--fh)!important;color:var(--pap)!important}
+html body.srx .sr-st small{display:block;margin-top:6px;color:var(--mut)!important;font:700 10px var(--fm)!important;letter-spacing:.12em;text-transform:uppercase}
+html body.srx .sr-st .sr-cd b{color:var(--rd)!important;font-variant-numeric:tabular-nums}
+html body.srx .sr-b{display:inline-flex!important;align-items:center;gap:8px;padding:15px 22px!important;border:0!important;border-radius:0!important;background:var(--pu)!important;color:#fff!important;box-shadow:none!important;font:700 12px var(--fm)!important;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+html body.srx .sr-b:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 24px -10px rgba(124,77,255,.9)!important}
+html body.srx .sr-b.ok{background:rgba(46,229,157,.12)!important;color:#2ee59d!important;border:1px solid rgba(46,229,157,.45)!important}
+html body.srx .sr-b.gh{background:transparent!important;border:1px solid rgba(241,238,247,.25)!important}
+html body.srx .sr-b:disabled{opacity:.6;cursor:default}
+html body.srx .sr-note{color:var(--mut)!important;font:500 12px var(--fm)!important;margin-top:10px!important}
+/* el bombo */
+html body.srx .sr-stage.sr-bombo{position:relative;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;display:grid!important;place-items:center;width:min(100%,400px);aspect-ratio:1;margin:0 auto;background:none!important;border:0!important}
+html body.srx .sr-bombo:before{content:"";position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.16),transparent 22%),radial-gradient(circle at 50% 55%,rgba(124,77,255,.22),rgba(20,17,28,.4) 62%,rgba(10,9,13,.9) 72%);box-shadow:inset 0 0 0 2px rgba(241,238,247,.16),inset 0 -24px 60px -20px rgba(124,77,255,.6),0 40px 80px -40px rgba(124,77,255,.7);animation:none!important}
+html body.srx .sr-bombo:after{content:"";position:absolute;left:50%;bottom:-2%;width:46%;height:9%;transform:translateX(-50%);background:linear-gradient(#2a2140,#0d0b13);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);border-top:2px solid var(--pu2)}
+html body.srx .sr-balls{position:absolute;inset:0;pointer-events:none}
+html body.srx .sr-ball{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;animation:srOrb var(--t,10s) linear infinite}
+html body.srx .sr-ball b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 58%,color-mix(in srgb,var(--c) 60%,#000));color:#0a090d;font:700 10px var(--fm);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+html body.srx .sr-ball.e b{opacity:.35;color:transparent}
+@keyframes srOrb{from{transform:rotate(0) translateX(var(--r,120px)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r,120px)) rotate(-360deg)}}
+html body.srx .sr-bombo>.tav{position:relative;z-index:2;--s:150px!important;width:150px!important;height:150px!important}
+html body.srx .sr-all{position:absolute;z-index:3;top:6%;left:50%;transform:translateX(-50%);padding:5px 10px!important;background:var(--rd)!important;color:#fff!important;border:0!important;border-radius:0!important;font:700 10px var(--fm)!important;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+html body.srx .sr-lv{position:absolute;z-index:3;bottom:12%;left:50%;transform:translateX(-50%);padding:5px 10px!important;background:#0a090d!important;color:var(--pap)!important;border:1px solid rgba(241,238,247,.25)!important;border-radius:0!important;font:700 11px var(--fm)!important;letter-spacing:.1em;white-space:nowrap}
+/* secciones */
+html body.srx .sr-s{margin-top:44px!important}
+html body.srx .sr-s h2.x{font:400 clamp(36px,5vw,60px)/1 var(--fh)!important;text-transform:uppercase;letter-spacing:.01em;color:var(--pap)!important;text-shadow:none!important;font-style:normal!important}
+html body.srx .sr-wall{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;gap:10px!important}
+html body.srx .sr-p{position:relative;display:flex!important;flex-direction:row!important;align-items:center;gap:10px;padding:12px 12px 12px 14px!important;background:#14111c!important;border:1px solid rgba(241,238,247,.1)!important;border-radius:0!important;box-shadow:none!important;text-align:left!important;
+  -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+html body.srx .sr-p .tav{--s:38px!important;width:38px!important;height:38px!important;flex:none}
+html body.srx .sr-p small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px Archivo,sans-serif!important;color:var(--pap)!important}
+html body.srx .sr-no{position:absolute;right:10px;top:6px;font:700 9px var(--fm);font-style:normal;letter-spacing:.1em;color:var(--mut)}
+html body.srx .sr-p.me{border-color:var(--pu2)!important;background:color-mix(in srgb,#7c4dff 16%,#14111c)!important}
+html body.srx .sr-emp{background:#14111c!important;border:1px dashed rgba(241,238,247,.18)!important;border-radius:0!important;color:var(--mut)!important}
+html body.srx .sr-win{display:flex!important;align-items:center;gap:18px;padding:18px 22px!important;background:linear-gradient(110deg,#2b1a5e,#14111c 70%)!important;border:0!important;border-left:4px solid var(--gold)!important;border-radius:0!important;box-shadow:none!important}
+html body.srx .sr-win small{color:var(--gold)!important;font:700 10px var(--fm)!important;letter-spacing:.16em}
+html body.srx .sr-win h3{font:400 clamp(34px,5vw,56px)/1 var(--fh)!important;text-transform:uppercase;margin:4px 0!important;color:var(--pap)!important}
+html body.srx .sr-hist{display:flex!important;flex-direction:column;gap:0!important;border-top:1px solid rgba(241,238,247,.12)}
+html body.srx .sr-hi{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 4px!important;background:none!important;border:0!important;border-bottom:1px solid rgba(241,238,247,.12)!important;border-radius:0!important}
+html body.srx .sr-hi b{font:400 20px var(--fh)!important;text-transform:uppercase;letter-spacing:.02em}
+html body.srx .sr-hi span{color:var(--mut)!important;font:500 12px var(--fm)!important}
+html body.srx .sr-hi em{font-style:normal;color:var(--gold)!important;font:700 12px var(--fm)!important}
+html body.srx .sr-tabs{display:flex!important;gap:6px!important;margin-top:22px!important;overflow-x:auto}
+html body.srx .sr-tabs button{border-radius:0!important;background:transparent!important;border:1px solid rgba(241,238,247,.16)!important;color:var(--pap)!important;box-shadow:none!important}
+html body.srx .sr-tabs button.on{border-color:var(--pu)!important;background:color-mix(in srgb,#7c4dff 18%,transparent)!important}
+/* la ruleta del ganador */
+html body.srx .sr-rl{background:#14111c!important;border:1px solid rgba(169,139,255,.35)!important;border-radius:0!important;box-shadow:0 40px 80px -30px rgba(124,77,255,.6)!important}
+html body.srx .sr-rl h3{font:400 30px var(--fh)!important;text-transform:uppercase}
+html body.srx .sr-win2{border-radius:0!important;border:2px solid var(--pu)!important;background:#0a090d!important}
+html body.srx .sr-reel div{font:400 40px/84px var(--fh)!important;text-transform:uppercase;color:var(--pap)!important}
+@media(max-width:860px){
+  html body.srx .sr-h{grid-template-columns:1fr;gap:10px}
+  html body.srx .sr-stage.sr-bombo{order:-1;width:min(100%,320px)}
+  html body.srx .sr-ball{--r:96px!important}
+  html body.srx .sr-bombo>.tav{--s:120px!important;width:120px!important;height:120px!important}
+  html body.srx .sr-hi{grid-template-columns:1fr auto}html body.srx .sr-hi span{display:none}
+}
+@media(prefers-reduced-motion:reduce){html body.srx .sr-ball{animation:none;transform:rotate(calc(var(--i,0) * 30deg)) translateX(var(--r))}}

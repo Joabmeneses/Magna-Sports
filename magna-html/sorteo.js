@@ -34,6 +34,11 @@
     // escenario: el premio pasando por sus niveles
     var stg = h('div', 'sr-stage'), a = r.status === 'drawn' ? av(r.winner_name, r.winner_player, 170, r.winner_avatar) : av(acc ? acc.display_name : 'Tú', null, 170);
     if (it) { a.classList.add('fr-' + it.style); a.dataset.lvx = '1'; a.dataset.lv = r.status === 'drawn' ? U.length : 1; if (window.MAGNA_COS) MAGNA_COS.deco(a); }
+    // el bombo: el premio en el centro y una bolita por inscrito dando vueltas alrededor
+    stg.classList.add('sr-bombo'); var balls = h('div', 'sr-balls'), BC = ['#7c4dff', '#ff5a6a', '#f1eef7', '#a98bff', '#ffd27a'], nb = Math.min(ents.length, 26);
+    for (var bi = 0; bi < Math.max(nb, 8); bi++) { var e0 = ents[bi], bl = h('span', 'sr-ball'), r0 = 112 + (bi % 3) * 18, t0 = 9 + (bi % 5) * 2.3; bl.style.setProperty('--r', r0 + 'px'); bl.style.setProperty('--t', t0 + 's'); bl.style.animationDelay = (-t0 * ((bi * 0.618) % 1)).toFixed(2) + 's'; bl.style.setProperty('--c', BC[bi % BC.length]);
+      bl.appendChild(h('b', null, e0 ? String(e0.name || '?').slice(0, 2).toUpperCase() : String(bi + 1))); if (!e0) bl.classList.add('e'); balls.appendChild(bl); }
+    stg.appendChild(balls);
     stg.appendChild(a); if (U.length > 1) stg.appendChild(h('span', 'sr-all', '¡Los ' + U.length + ' niveles!')); var lv = h('span', 'sr-lv'); stg.appendChild(lv); s.appendChild(stg);
     var i = r.status === 'drawn' ? U.length : 1; function show() { lv.textContent = r.status === 'drawn' ? '🏆 ' + (r.winner_name || 'Ganador') : 'Nv.' + i + (U[i - 1] && U[i - 1].lv ? '' : '') ; a.dataset.lv = i; }
     show(); clearInterval(CY); if (r.status !== 'drawn' && U.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) CY = setInterval(function () { if (!document.body.contains(a)) return clearInterval(CY); i = i % U.length + 1; show(); }, 2600);
@@ -42,7 +47,7 @@
 
   function wall(r) { var w = h('section', 'sr-s'); w.appendChild(h('h2', 'x', '🎟️ Inscritos (' + fmt(ents.length) + ')'));
     if (!ents.length) { w.appendChild(h('div', 'sr-emp', r.status === 'open' ? 'Todavía nadie se inscribe. ¡Sé el primero!' : 'Nadie se inscribió en este sorteo.')); return w; }
-    var g = h('div', 'sr-wall'); ents.forEach(function (e) { var c = h('div', 'sr-p' + (e.me ? ' me' : '')); c.appendChild(av(e.name, e.player_id, 56, e.avatar)); c.appendChild(h('small', null, e.me ? e.name + ' (tú)' : e.name)); g.appendChild(c); }); w.appendChild(g); return w; }
+    var g = h('div', 'sr-wall'); ents.forEach(function (e, i) { var c = h('div', 'sr-p' + (e.me ? ' me' : '')); c.appendChild(h('em', 'sr-no', 'Nº ' + ('00' + (i + 1)).slice(-3))); c.appendChild(av(e.name, e.player_id, 56, e.avatar)); c.appendChild(h('small', null, e.me ? e.name + ' (tú)' : e.name)); g.appendChild(c); }); w.appendChild(g); return w; }
 
   function winner(r) { var s = h('section', 'sr-s'), c = h('div', 'sr-win'), it = item(r.prize_item), a = av(r.winner_name, r.winner_player, 84, r.winner_avatar);
     if (it) { a.classList.add('fr-' + it.style); a.dataset.lvx = '1'; a.dataset.lv = levels(it).length; if (window.MAGNA_COS) MAGNA_COS.deco(a); }
