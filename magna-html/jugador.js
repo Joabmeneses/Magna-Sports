@@ -11,17 +11,49 @@
   function teamIdx(id) { for (var i = 0; i < S().teams.length; i++) if (S().teams[i].id === id) return i; return 0; }
   function ntCls(r) { return r == null ? '' : r >= 8 ? ' hi' : r >= 6 ? ' md' : ' lo'; }
 
+  // ---------- directorio: «el álbum de cromos» de Magna (por equipo o en ranking), con buscador ----------
+  var DV = (function () { try { return localStorage.getItem('magna_jd_view') || 'team'; } catch (e) { return 'team'; } })(), DT = 'all';
   function directory() {
-    document.title = 'Magna Arena · Jugadores'; document.body.classList.remove('pfp');
-    root.innerHTML = ''; var top = h('div', 'jp-dir-top'); top.appendChild(h('h1', 'x', 'Jugadores'));
-    var inp = h('input', 'jp-q'); inp.type = 'search'; inp.placeholder = 'Buscar jugador o equipo…'; inp.value = q; inp.setAttribute('aria-label', 'Buscar jugador'); top.appendChild(inp); root.appendChild(top);
-    var grid = h('div', 'jp-dir'); root.appendChild(grid); var PS = MAGNA.playerStats();
-    function draw() { grid.innerHTML = ''; var k = q.trim().toLowerCase();
-      var L = S().players.filter(function (p) { var tn = p.teamId ? MAGNA.teamName(p.teamId) : ''; return !k || p.name.toLowerCase().indexOf(k) >= 0 || tn.toLowerCase().indexOf(k) >= 0; })
-        .sort(function (a, b) { return ((PS[b.id] || {}).media || 0) - ((PS[a.id] || {}).media || 0) || a.name.localeCompare(b.name); });
-      if (!L.length) { grid.appendChild(h('div', 'jp-emp', 'No hay jugadores con ese nombre.')); return; }
-      L.forEach(function (p) { var x = PS[p.id] || {}, a = h('a', 'jd'); a.href = M.profileUrl(p.id); a.appendChild(M.tierAv(p.name, x.media, 46, p.id)); var d = h('div'); d.appendChild(M.pn(p.name, p.id, { plain: true }));
-        d.appendChild(h('small', null, (MAGNA.roleOf(p) === 'coach' ? 'DT · ' : '') + (p.teamId ? MAGNA.teamName(p.teamId) : 'Agente libre') + ' · Media ' + (x.media == null ? '—' : x.media))); a.appendChild(d); if (window.MAGNA_COS) { a.dataset.plh = p.id; MAGNA_COS.host(a); } grid.appendChild(a); }); }
+    document.title = 'Magna Arena · Jugadores'; document.body.classList.remove('pfp'); document.body.classList.add('jdx');
+    root.innerHTML = ''; var PS = MAGNA.playerStats(), P = S().players.slice(), T = S().teams.slice();
+    // número fijo de cromo: orden de alta de cada jugador
+    var NO = {}; P.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (p, i) { NO[p.id] = i + 1; });
+    var top = h('header', 'jd-top'), tl = h('div');
+    tl.appendChild(h('span', 'jd-ey', 'Comunidad · Magna Arena')); var t1 = h('h1'); t1.appendChild(document.createTextNode('El ')); t1.appendChild(h('em', null, 'álbum')); tl.appendChild(t1);
+    var owned = P.filter(function (p) { return p.teamId; }).length; tl.appendChild(h('p', null, P.length + ' cromos · ' + T.length + ' equipos · ' + (P.length - owned) + ' agentes libres. Toca un cromo para abrir el perfil del jugador.')); top.appendChild(tl);
+    // líderes: los tres de mejor media
+    var lead = P.slice().sort(function (a, b) { return ((PS[b.id] || {}).media || 0) - ((PS[a.id] || {}).media || 0); }).slice(0, 3), ld = h('div', 'jd-lead');
+    lead.forEach(function (p, i) { var x = PS[p.id] || {}, a = h('a', 'jd-ld p' + (i + 1)); a.href = M.profileUrl(p.id); a.appendChild(h('b', 'n', String(i + 1))); a.appendChild(M.tierAv(p.name, x.media, 40, p.id)); var d = h('div'); d.appendChild(h('span', null, p.name)); d.appendChild(h('small', null, 'Media ' + (x.media == null ? '—' : x.media))); a.appendChild(d); ld.appendChild(a); });
+    top.appendChild(ld); root.appendChild(top);
+    // barra: buscador, vista y filtro por equipo
+    var bar = h('div', 'jd-bar'), sw = h('label', 'jd-q'); sw.appendChild(h('span', null, '🔎')); var inp = h('input'); inp.type = 'search'; inp.placeholder = 'Buscar jugador o equipo…'; inp.value = q; inp.setAttribute('aria-label', 'Buscar jugador'); sw.appendChild(inp); bar.appendChild(sw);
+    var vw = h('div', 'jd-vw'); [['team', '📒 Por equipo'], ['rank', '🏅 Ranking']].forEach(function (v) { var x = h('button', DV === v[0] ? 'on' : '', v[1]); x.type = 'button'; x.onclick = function () { DV = v[0]; try { localStorage.setItem('magna_jd_view', DV); } catch (e) {} [].forEach.call(vw.children, function (y) { y.classList.toggle('on', y === x); }); draw(); }; vw.appendChild(x); }); bar.appendChild(vw); root.appendChild(bar);
+    var chips = h('div', 'jd-tm'); function chip(id, label, crest) { var c = h('button', DT === id ? 'on' : ''); c.type = 'button'; if (crest) c.appendChild(M.crest(id, label, 20)); c.appendChild(h('span', null, label)); c.onclick = function () { DT = DT === id && id !== 'all' ? 'all' : id; [].forEach.call(chips.children, function (y) { y.classList.toggle('on', y === c && DT !== 'all' || (DT === 'all' && y === chips.firstChild)); }); draw(); }; chips.appendChild(c); }
+    chip('all', 'Todos'); T.forEach(function (t) { chip(t.id, t.name, true); }); chip('free', 'Agentes libres'); root.appendChild(chips);
+    var out = h('div', 'jd-out'); root.appendChild(out);
+    function cromo(p, i) { var x = PS[p.id] || {}, md = x.media == null ? null : x.media, tier = md == null ? 'b' : md >= 50 ? 'o' : md >= 35 ? 'p' : 'b', a = h('a', 'jd-c t-' + tier); a.href = M.profileUrl(p.id); a.style.setProperty('--i', Math.min(i, 20));
+      if (p.teamId != null && MAGNA.teamColor) a.style.setProperty('--tc', MAGNA.teamColor(p.teamId));
+      var hd = h('div', 'jd-ch'); hd.appendChild(h('span', 'no', 'Nº ' + ('00' + NO[p.id]).slice(-3))); var mb = h('span', 'jd-md'); mb.appendChild(h('b', null, md == null ? '—' : String(md))); mb.appendChild(h('small', null, 'MEDIA')); hd.appendChild(mb); a.appendChild(hd);
+      var av = h('div', 'jd-av'); av.appendChild(M.tierAv(p.name, md, 86, p.id)); a.appendChild(av);
+      var nm = h('div', 'jd-nm'); nm.appendChild(M.pn(p.name, p.id, { plain: true })); a.appendChild(nm);
+      var ft = h('div', 'jd-ft'); if (p.teamId != null) ft.appendChild(M.crest(p.teamId, MAGNA.teamName(p.teamId), 16)); ft.appendChild(h('span', null, p.teamId != null ? MAGNA.teamName(p.teamId) : 'Agente libre')); if (MAGNA.roleOf(p) === 'coach') ft.appendChild(h('em', null, 'DT')); a.appendChild(ft);
+      var st = h('div', 'jd-st'); [[x.g || 0, 'Goles'], [x.mvp || 0, 'MVP'], [x.pj || x.games || 0, 'PJ']].forEach(function (k) { var d = h('div'); d.appendChild(h('b', null, String(k[0]))); d.appendChild(h('small', null, k[1])); st.appendChild(d); }); a.appendChild(st);
+      a.appendChild(h('i', 'jd-sh')); if (window.MAGNA_COS) { a.dataset.plh = p.id; try { MAGNA_COS.host(a); } catch (e) {} }
+      a.onpointermove = function (e) { if (e.pointerType !== 'mouse') return; var r = a.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; a.style.setProperty('--rx', (-py * 10) + 'deg'); a.style.setProperty('--ry', (px * 12) + 'deg'); a.style.setProperty('--mx', (px + .5) * 100 + '%'); };
+      a.onpointerleave = function () { a.style.removeProperty('--rx'); a.style.removeProperty('--ry'); };
+      return a; }
+    function draw() { out.innerHTML = ''; var k = q.trim().toLowerCase();
+      var L = P.filter(function (p) { var tn = p.teamId ? MAGNA.teamName(p.teamId) : ''; if (DT === 'free' && p.teamId) return false; if (DT !== 'all' && DT !== 'free' && p.teamId !== DT) return false; return !k || p.name.toLowerCase().indexOf(k) >= 0 || tn.toLowerCase().indexOf(k) >= 0; });
+      function byMedia(a, b) { return ((PS[b.id] || {}).media || 0) - ((PS[a.id] || {}).media || 0) || a.name.localeCompare(b.name); }
+      if (!L.length) { out.appendChild(h('div', 'jp-emp', 'No hay cromos con ese nombre.')); return; }
+      if (DV === 'rank') { var g = h('div', 'jd-g'); L.sort(byMedia).forEach(function (p, i) { var c = cromo(p, i); c.appendChild(h('span', 'jd-rk', '#' + (i + 1))); g.appendChild(c); }); out.appendChild(g); return; }
+      // por equipo: una página del álbum por equipo (y los agentes libres al final)
+      var groups = T.map(function (t) { return { t: t, L: L.filter(function (p) { return p.teamId === t.id; }) }; }).filter(function (x) { return x.L.length; });
+      var free = L.filter(function (p) { return !p.teamId; }); if (free.length) groups.push({ t: null, L: free });
+      groups.forEach(function (G, gi) { var pg = h('section', 'jd-pg'); if (G.t && MAGNA.teamColor) pg.style.setProperty('--tc', MAGNA.teamColor(G.t.id));
+        var ph = h('div', 'jd-ph'); if (G.t) ph.appendChild(M.crest(G.t.id, G.t.name, 44)); var tt = h('div'); tt.appendChild(h('small', null, 'Página ' + (gi + 1))); var hn = h(G.t ? 'a' : 'b', null, G.t ? G.t.name : 'Agentes libres'); if (G.t) hn.href = 'equipo.html?id=' + G.t.id; tt.appendChild(hn); ph.appendChild(tt);
+        var avg = G.L.map(function (p) { return (PS[p.id] || {}).media; }).filter(function (v) { return v != null; }); ph.appendChild(h('span', 'jd-pc', G.L.length + (G.L.length === 1 ? ' cromo' : ' cromos') + (avg.length ? ' · media ' + Math.round(avg.reduce(function (a, b) { return a + b; }, 0) / avg.length) : ''))); pg.appendChild(ph);
+        var g = h('div', 'jd-g'); G.L.sort(byMedia).forEach(function (p, i) { g.appendChild(cromo(p, i)); }); pg.appendChild(g); out.appendChild(pg); }); }
     inp.oninput = function () { q = inp.value; draw(); }; draw();
   }
 
@@ -39,7 +71,7 @@
   function render() {
     var id = pid(), p = id != null ? MAGNA.by(S().players, id) : null; if (!p) return directory();
     var PS = MAGNA.playerStats(), x = PS[p.id] || {}, t = p.teamId ? MAGNA.by(S().teams, p.teamId) : null, coachOf = S().teams.filter(function (tm) { return tm.coach === p.id; })[0];
-    document.title = 'Magna Arena · ' + p.name; root.innerHTML = ''; document.body.classList.add('pfp');
+    document.title = 'Magna Arena · ' + p.name; root.innerHTML = ''; document.body.classList.add('pfp'); document.body.classList.remove('jdx');
     var eq = (prof && prof.equipped) || M.eqOf(p.id), mine = meAcc && meAcc.player_id === p.id;
     var tr = MAGNA.tierOf(x.media), tm = t || coachOf, tcol = tm ? MAGNA.teamColor(tm.id) : '#ffb961', bo = MAGNA.ballonCount(p.id), cur = x.media == null ? 10 : x.media;
     var card = h('section', 'pf tkw'); card.style.setProperty('--tc', tcol); card.style.setProperty('--tr', tr.color);
