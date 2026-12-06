@@ -1,0 +1,43 @@
+/* ===== Fichajes · el catálogo de siempre en negro, morado y rojo suave (body.mkx) ===== */
+html body.mkp.mkx{--ink:#0a090d;--coal:#0a090d;--ash:#16131f;--ash2:#100e17;--line:rgba(241,238,247,.12);--con:#7c4dff;--paper:#f1eef7;--mut:#9a93b0;--lime:#a78bfa;--red:#ff5a6a;--up:#2ee59d;--gold:#ffd23f;
+  --fh:"Anton",Impact,"Arial Narrow",sans-serif;--fm:"JetBrains Mono","Space Mono",ui-monospace,monospace;background:#0a090d!important;background-image:radial-gradient(60% 40% at 85% 0,rgba(124,77,255,.16),transparent 70%),radial-gradient(40% 30% at 0 60%,rgba(255,90,106,.07),transparent 70%)!important}
+/* títulos */
+html body.mkx .mk-h h1{font:400 clamp(72px,12vw,160px)/.86 var(--fh)!important;letter-spacing:.005em!important;text-transform:uppercase;color:#f1eef7!important;-webkit-text-fill-color:#f1eef7!important;text-shadow:none!important;background:none!important}
+html body.mkx .mk-h p{color:#c9c3d9!important}
+html body.mkx h2.mk-s{font:400 clamp(30px,3.8vw,46px)/1 var(--fh)!important;letter-spacing:.01em!important}
+html body.mkx h2.mk-s:before{width:auto!important;height:auto!important;padding:3px 7px;background:#7c4dff!important;content:"//"!important;color:#fff;font:700 11px var(--fm)}
+/* estado del mercado */
+html body.mkx .mk-st{border-radius:0!important;background:#100e17!important;border:1px solid var(--line)!important;border-left:4px solid #ff5a6a!important;box-shadow:none!important}
+html body.mkx .mk-st.on{border-left-color:#2ee59d!important}
+html body.mkx .mk-st b{font:400 22px var(--fh)!important;letter-spacing:.04em}
+/* buscador y orden */
+html body.mkx .mk-q,html body.mkx .mk-sort{border-radius:0!important;background:#100e17!important;border:1px solid var(--line)!important;color:#f1eef7!important;box-shadow:none!important}
+html body.mkx .mk-q:focus,html body.mkx .mk-sort:focus{border-color:#a78bfa!important;outline:0}
+
+/* ---------- el libreto con la paleta nueva ---------- */
+html body.mkx .lb{--pp:#eceaf1;--pp2:#e2dfea;--pk:#121018;--pm:#5c5670;--pl:#cfc9db;--plm:#7c4dff;--pr:#ff5a6a;--pu:#22a06b;--pg:#b8860b;--fh:"Anton",Impact,"Arial Narrow",sans-serif}
+html body.mkx .lb-cv{background:radial-gradient(120% 80% at 100% 0%,rgba(124,77,255,.5),transparent 60%),radial-gradient(90% 60% at 0% 100%,rgba(255,90,106,.18),transparent 60%),#100e17!important}
+html body.mkx .lb-tab{border-radius:0!important}
+html body.mkx .lb-tab.on{box-shadow:inset 0 4px 0 var(--kc,#7c4dff)!important}
+html body.mkx .lb-sheet,html body.mkx .lb-page{border-radius:0!important}
+html body.mkx .lb-stamp{color:#ff5a6a!important;border-color:#ff5a6a!important}
+html body.mkx .lb-arr,html body.mkx .lb-nb{border-radius:0!important}
+
+/* ---------- movimientos, bucks, goleadores y niveles ---------- */
+html body.mkx .mk-ev,html body.mkx .mk-br,html body.mkx .mk-gr,html body.mkx .mk-tiers>div,html body.mkx .mk-em{border-radius:0!important;background:#100e17!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html body.mkx .mk-ev i{border-radius:0!important}
+html body.mkx .mk-ev.buy i{background:#2ee59d!important;color:#0a090d!important}html body.mkx .mk-ev.out i{background:#ff5a6a!important;color:#fff!important}html body.mkx .mk-ev.sale i{background:#ffd23f!important;color:#0a090d!important}
+html body.mkx .mk-br strong,html body.mkx .mk-gr .g{font-family:var(--fh)!important;font-weight:400!important}
+html body.mkx .mk-br em{border-radius:0!important;background:rgba(241,238,247,.08)!important}
+html body.mkx .mk-br em i{border-radius:0!important;background:linear-gradient(90deg,#7c4dff,#ff5a6a)!important}
+html body.mkx .mk-br:first-child em i{background:linear-gradient(90deg,#ffd23f,#ff5a6a)!important}
+html body.mkx .mk-gr .n{border-radius:0!important}
+html body.mkx .mk-gr:first-child .n{background:#7c4dff!important;color:#fff!important}
+html body.mkx .mk-tiers>div{border-top:3px solid var(--c)!important}
+html body.mkx .mk-more,html body.mkx .mk-btn{border-radius:0!important;box-shadow:none!important;background:transparent!important;border:1px solid var(--line)!important;color:#f1eef7!important}
+html body.mkx .mk-more:hover,html body.mkx .mk-btn:hover{border-color:#a78bfa!important}
+html body.mkx p.note{border-radius:0!important;background:#100e17!important;border:1px solid var(--line)!important;border-left:4px solid #7c4dff!important}
+html body.mkx p.note a{color:#a78bfa!important}
+/* ficha del jugador (ventana) */
+html body.mkx .mk-fm{border-radius:0!important;font-family:var(--fh)!important;font-weight:400!important}
+html body.mkx .mk-fv>div,html body.mkx .mk-fs>div,html body.mkx .mk-why{border-radius:0!important}
