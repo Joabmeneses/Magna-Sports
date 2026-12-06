@@ -96,27 +96,62 @@
     if (fr && fr.type === 'frame') { av.classList.add('fr-' + fr.style); if (fr.lv) av.dataset.lvi = fr.lv; if (window.MAGNA_COS && MAGNA_COS.deco) MAGNA_COS.deco(av); } var aw = h('div', 'tpb-av'); aw.appendChild(av); w.appendChild(aw);
     var n = h('span', 'mpn tpb-nm'); n.appendChild(h('span', 'mpn-n', nm)); M.nameStyle(n, eq); var ti = eq.title && M.item(eq.title); if (ti && ti.type === 'title') n.appendChild(h('small', 'mpn-t tr-' + (ti.rarity || 'comun'), ti.name)); w.appendChild(n);
     return w; }
-  function probador() {
-    var eq = tryEq(), base = eq0(), wrap = h('aside', 'tpb'), hd = h('div', 'tpb-h'); hd.appendChild(h('span', 'tpb-k', '● Probador')); hd.appendChild(h('small', null, 'Toca un cosmético para probártelo'));
-    if (acc) { var bal = h('span', 'tpb-bal'); bal.appendChild(MAGNA_BIT(18)); bal.appendChild(h('b', null, I.fmt(acc.bits))); hd.appendChild(bal); } wrap.appendChild(hd);
-    wrap.appendChild(bigCard(eq));
-    var diff = DR.map(function (d) { return eq[d[0]] && eq[d[0]] !== base[d[0]] ? M.item(eq[d[0]]) : null; }).filter(Boolean).map(function (x) { return SH().filter(function (y) { return y.id === x.id; })[0] || x; });
-    var ls = h('div', 'tpb-ls');
-    if (!diff.length) ls.appendChild(h('p', 'tpb-e', acc ? 'Así te ven ahora. Abre una categoría y pruébate algo.' : 'Abre una categoría y pruébate algo. Para comprar necesitas entrar.'));
-    diff.forEach(function (it) { var r = h('div', 'tpb-r r-' + (it.rarity || 'comun')); r.appendChild(h('i', null, ICO[it.type])); var t = h('div'); t.appendChild(h('b', null, it.name)); t.appendChild(h('small', null, M.KIND[it.type] + (owned(it.id) ? ' · ya es tuyo' : ''))); r.appendChild(t);
-      var x = h('button', 'tpb-x', '✕'); x.type = 'button'; x.title = 'Quitar'; x.onclick = function () { TRY[it.type] = base[it.type] || null; render(); }; r.appendChild(x); r.appendChild(actBtn(it, true)); ls.appendChild(r); });
-    wrap.appendChild(ls);
-    var buy = diff.filter(function (it) { return !owned(it.id) && !it.exclusive; }), tot = buy.reduce(function (a, it) { return a + Number(it.price || 0); }, 0);
-    if (diff.length) { var ft = h('div', 'tpb-ft'); var tt = h('div'); tt.appendChild(h('small', null, buy.length ? 'Total de lo que te probaste' : 'Todo lo que te probaste ya es tuyo')); if (buy.length) tt.appendChild(bits(tot, 20)); ft.appendChild(tt);
-      var rs = h('button', 'tpb-rs', 'Quitar todo'); rs.type = 'button'; rs.onclick = function () { TRY = eq0(); render(); }; ft.appendChild(rs); wrap.appendChild(ft); }
-    return wrap; }
+  // ---------- EL VESTIDOR: espejo con tu tarjeta + ticket de caja con lo que te pruebas ----------
+  function tried() { var eq = tryEq(), base = eq0();
+    return DR.map(function (d) { return eq[d[0]] && eq[d[0]] !== base[d[0]] ? M.item(eq[d[0]]) : null; }).filter(Boolean).map(function (x) { return SH().filter(function (y) { return y.id === x.id; })[0] || x; }); }
+  function mirror() {
+    var eq = tryEq(), m = h('aside', 'tpb vs-mir'), bl = h('div', 'vs-bl'); for (var k = 0; k < 12; k++) bl.appendChild(h('i')); m.appendChild(bl);
+    var hd = h('div', 'vs-mh'); hd.appendChild(h('span', 'vs-k', '● Espejo')); hd.appendChild(h('small', null, 'Así te verán en todo Magna'));
+    if (acc) { var bal = h('span', 'tpb-bal'); bal.appendChild(MAGNA_BIT(16)); bal.appendChild(h('b', null, I.fmt(acc.bits))); hd.appendChild(bal); } m.appendChild(hd);
+    var gl = h('div', 'vs-gl'); gl.appendChild(bigCard(eq)); m.appendChild(gl); return m; }
+  function ticket() {
+    var base = eq0(), diff = tried(), tk = h('div', 'vs-tk'); tk.id = 'ticket';
+    var hd = h('div', 'vs-th'); hd.appendChild(h('b', null, 'MAGNA ARENA · CAJA')); var d = new Date(); hd.appendChild(h('small', null, d.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Bogota' }) + ' · Probador Nº ' + ('000' + (acc && acc.player_id != null ? acc.player_id : 0)).slice(-4))); tk.appendChild(hd);
+    if (!diff.length) { tk.appendChild(h('p', 'vs-te', 'Tu ticket está vacío. Toca «👆 Probar» en cualquier prenda del perchero y aparecerá aquí con su precio.')); }
+    var buy = diff.filter(function (it) { return !owned(it.id) && !it.exclusive && !it.packOnly; }), tot = buy.reduce(function (a, it) { return a + Number(it.price || 0); }, 0);
+    var ls = h('div', 'vs-tl');
+    diff.forEach(function (it) { var r = h('div', 'vs-tr r-' + (it.rarity || 'comun')); r.appendChild(h('i', null, ICO[it.type]));
+      var t = h('div', 'vs-tn'); t.appendChild(h('b', null, it.name)); t.appendChild(h('small', null, M.KIND[it.type] + ' · ' + (M.RAR[it.rarity] || 'Común'))); r.appendChild(t);
+      r.appendChild(h('span', 'vs-td'));
+      var pr = h('span', 'vs-tp'); if (owned(it.id)) pr.textContent = 'TUYO'; else if (it.exclusive) pr.textContent = 'SE GANA'; else if (it.packOnly) pr.textContent = 'EN PACK'; else { if (it.price0) pr.appendChild(h('s', null, I.fmt(it.price0))); pr.appendChild(document.createTextNode(I.fmt(it.price))); } r.appendChild(pr);
+      var x = h('button', 'vs-tx', '✕'); x.type = 'button'; x.title = 'Quitártelo'; x.setAttribute('aria-label', 'Quitar ' + it.name); x.onclick = function () { TRY[it.type] = base[it.type] || null; render(); }; r.appendChild(x); ls.appendChild(r); });
+    tk.appendChild(ls);
+    if (diff.length) {
+      var sm = h('div', 'vs-ts'); function line(k, v, cls) { var a = h('div', cls || ''); a.appendChild(h('span', null, k)); var b = h('b'); b.appendChild(MAGNA_BIT(12)); b.appendChild(document.createTextNode(' ' + v)); a.appendChild(b); sm.appendChild(a); }
+      line(buy.length + (buy.length === 1 ? ' artículo por pagar' : ' artículos por pagar'), I.fmt(tot)); if (acc) { line('Tu saldo', I.fmt(acc.bits)); line('Te quedan', Number(acc.bits) - tot < 0 ? '—' : I.fmt(Number(acc.bits) - tot)); }
+      tk.appendChild(sm); var T = h('div', 'vs-tt'); T.appendChild(h('span', null, 'TOTAL')); var tb = h('b'); tb.appendChild(MAGNA_BIT(20)); tb.appendChild(document.createTextNode(' ' + I.fmt(tot))); T.appendChild(tb); tk.appendChild(T);
+      var ac = h('div', 'vs-ta'), wear2 = diff.filter(function (it) { return owned(it.id) || (!it.exclusive && !it.packOnly); });
+      if (!acc) ac.appendChild(btn('big', 'Entrar para comprar', function () { location.href = 'cuenta.html'; }));
+      else if (buy.length && tot > Number(acc.bits)) ac.appendChild(btn('poor big', 'Te faltan ' + I.fmt(tot - Number(acc.bits)) + ' Bits', function () { location.href = 'apuestas.html'; }));
+      else if (wear2.length) { var pb = btn('big', buy.length ? 'Pagar y ponérmelo · ' + I.fmt(tot) : 'Ponérmelo todo', function () { payDlg(buy, wear2); }); if (busy) pb.disabled = true; ac.appendChild(pb); }
+      var rs = h('button', 'vs-rs', 'Vaciar ticket'); rs.type = 'button'; rs.onclick = function () { TRY = eq0(); render(); }; ac.appendChild(rs); tk.appendChild(ac);
+      if (diff.some(function (it) { return it.packOnly && !owned(it.id); })) tk.appendChild(h('p', 'vs-tn2', '📦 Lo que dice «EN PACK» solo se consigue en su pack, más abajo.'));
+    }
+    var bc = h('div', 'vs-bc'), bars = '', xx = 0, sd = 7919 + diff.length * 131 + tot; for (var q = 0; q < 46; q++) { sd = (sd * 16807) % 2147483647; var bw = 1 + (sd % 3); if (q % 2 === 0) bars += '<rect x="' + xx + '" y="0" width="' + bw + '" height="26"/>'; xx += bw + 1; }
+    bc.innerHTML = '<svg viewBox="0 0 ' + xx + ' 26" preserveAspectRatio="none" aria-hidden="true">' + bars + '</svg>'; tk.appendChild(bc); tk.appendChild(h('small', 'vs-tf', 'Los Bits son ficticios · Gracias por tu visita'));
+    return tk; }
+  // pagar el ticket: compra lo que falta (uno tras otro) y se pone todo lo del ticket
+  function payDlg(buy, all) {
+    M.modal(function (b, close) { var w = h('div', 'cf r-epica'); w.appendChild(h('h3', null, buy.length ? '🧾 Pagar el ticket' : '👕 Ponértelo todo'));
+      var ul = h('div', 'cf-pk'); all.forEach(function (x) { ul.appendChild(h('div', owned(x.id) ? 'own' : '', ICO[x.type] + ' ' + x.name + (owned(x.id) ? ' · ya es tuyo' : ' · ' + I.fmt(x.price) + ' Bits'))); }); w.appendChild(ul);
+      var tot = buy.reduce(function (a, it) { return a + Number(it.price || 0); }, 0);
+      if (buy.length) { var sm = h('div', 'sum'); [['Total', I.fmt(tot)], ['Tu saldo', I.fmt(acc.bits)], ['Te quedan', I.fmt(Number(acc.bits) - tot)]].forEach(function (x) { sm.appendChild(h('span', null, x[0])); var v = h('b'); v.appendChild(MAGNA_BIT(14)); v.appendChild(document.createTextNode(' ' + x[1])); sm.appendChild(v); }); w.appendChild(sm); }
+      var r = h('div', 'r'); r.appendChild(btn('ghost', 'Cancelar', close));
+      var go = btn('', buy.length ? 'Pagar y ponérmelo' : 'Ponérmelo', function () { go.disabled = true; go.textContent = buy.length ? 'Pagando…' : 'Poniendo…'; busy = true;
+        var ch = Promise.resolve(); buy.forEach(function (it) { ch = ch.then(function () { return I.buy(it).then(function (nb) { acc.bits = nb; inv.rows.unshift({ item_id: it.id, kind: it.type, source: 'shop', price: it.price }); }); }); });
+        all.forEach(function (it) { ch = ch.then(function () { return I.equip(it.type, it.id).then(function () { inv.eq[it.type] = it.id; }); }); });
+        ch.then(function () { busy = false; close(); I.syncSelf(acc, inv.eq); TRY = null; if (buy.length) celebrate(buy[buy.length - 1]); else { render(); I.toast('👕 ¡Listo! Ya lo llevas puesto.'); } },
+          function (e) { busy = false; close(); TRY = null; render(); I.toast(e.message || 'No se pudo completar. Revisa tu inventario.', true); }); });
+      r.appendChild(go); w.appendChild(r); b.appendChild(w); }); }
   function drawers() {
     var eq = tryEq(), L = forSale(), box = h('div', 'tdw');
     var extra = [];
     if (inv && inv.rows && inv.rows.length) extra.push(['own', '🎒', 'Lo mío', 'Lo que ya tienes']);
     if (Object.keys(WISH).length) extra.push(['wish', '❤', 'Deseos', 'Lo que marcaste con corazón']);
     extra.push(['excl', '🔒', 'Exclusivos', 'No se compran: se ganan en la cancha']);
-    DR.concat(extra).forEach(function (d, i) {
+    var ALL = DR.concat(extra), avail = ALL.filter(function (d) { var k = d[0]; return k === 'own' || k === 'wish' || k === 'excl' ? true : L.some(function (x) { return x.type === k; }); }).map(function (d) { return d[0]; });
+    if (OPEN && avail.indexOf(OPEN) < 0 && avail.length) OPEN = avail[0];
+    ALL.forEach(function (d, i) {
       var k = d[0], items = k === 'own' ? SH().filter(function (x) { return owned(x.id) && !x.upg; }) : k === 'wish' ? SH().filter(function (x) { return WISH[x.id]; }) : k === 'excl' ? SH().filter(function (x) { return x.exclusive && x.active !== false && !x.upg; }) : L.filter(function (x) { return x.type === k; });
       if (!items.length) return; var RO = { comun: 0, rara: 1, epica: 2, legendaria: 3, mitica: 4 }; items.sort(function (a, b) { return (RO[b.rarity] || 0) - (RO[a.rarity] || 0) || a.price - b.price; });
       var on = OPEN === k, d1 = h('section', 'tdw-i k-' + k + (on ? ' on' : '')); d1.style.setProperty('--i', i);
@@ -128,7 +163,7 @@
       bar.onclick = function () { OPEN = on ? '' : k; try { sessionStorage.setItem('tn_open', OPEN); } catch (e) {} render(); if (!on) setTimeout(function () { var el = document.querySelector('.tdw-i.k-' + k); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); };
       d1.appendChild(bar);
       if (on) { var st = h('div', 'tdw-st');
-        items.forEach(function (it, j) { var tried = eq[it.type] === it.id, c = h('div', 'tdw-c r-' + (it.rarity || 'comun') + (tried ? ' tr' : '') + (owned(it.id) ? ' mine' : '')); c.style.setProperty('--j', j);
+        items.forEach(function (it, j) { var tried = eq[it.type] === it.id, c = h('div', 'tdw-c r-' + (it.rarity || 'comun') + (tried ? ' tr' : '') + (owned(it.id) ? ' mine' : '')); c.style.setProperty('--j', j); c.appendChild(h('i', 'vs-hg'));
           var art = h('button', 'tdw-art'); art.type = 'button'; art.title = tried ? 'Quitártelo' : 'Probártelo'; art.appendChild(M.cosPreview(it, acc ? acc.display_name : 'Tu nombre', acc && acc.player_id));
           art.appendChild(h('span', 'tdw-try', tried ? '✓ Puesto' : '👆 Probar'));
           art.onclick = function () { TRY = tryEq(); TRY[it.type] = tried ? (eq0()[it.type] || null) : it.id; render(); };
@@ -139,9 +174,12 @@
         d1.appendChild(st); }
       box.appendChild(d1); });
     return box; }
-  function shopTop() { var w = h('section', 'tnp'), hd = h('div', 'tnp-h'), t = h('h1'); t.appendChild(document.createTextNode('Pruébatelo ')); t.appendChild(h('span', null, 'antes')); hd.appendChild(h('span', 'tnp-ey', '🛍️ Tienda · Magna Arena')); hd.appendChild(t);
-    hd.appendChild(h('p', null, 'Abre una categoría, toca un cosmético y mira cómo te queda en tu tarjeta. Cuando te guste, lo compras con Bits.')); w.appendChild(hd);
-    var g = h('div', 'tnp-g'); g.appendChild(probador()); g.appendChild(drawers()); w.appendChild(g); return w; }
+  function shopTop() { var w = h('section', 'tnp vs'), hd = h('div', 'vs-hd'), t = h('h1');
+    hd.appendChild(h('span', 'vs-ey', '🛍️ Tienda · Magna Arena')); t.appendChild(h('span', null, 'El ')); t.appendChild(h('em', null, 'vestidor')); hd.appendChild(t);
+    hd.appendChild(h('p', null, 'Elige una prenda del perchero, pruébatela frente al espejo y paga todo junto en la caja. Colores, marcos, placas y títulos que se ven en todo el sitio.'));
+    var n = tried().length, fab = h('a', 'vs-fab' + (n ? ' on' : ''), '🧾 Ticket · ' + n); fab.href = '#ticket'; fab.onclick = function (e) { e.preventDefault(); var x = document.getElementById('ticket'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; hd.appendChild(fab); w.appendChild(hd);
+    var g = h('div', 'tnp-g vs-g'), l = h('div', 'vs-l'); l.appendChild(mirror()); l.appendChild(ticket()); g.appendChild(l);
+    var rk = h('div', 'vs-r'); rk.appendChild(h('div', 'vs-rh', 'Percheros')); rk.appendChild(drawers()); g.appendChild(rk); w.appendChild(g); return w; }
   // ---------- portada tipo marcador (como la página de Partidos) ----------
   function heroX() {
     var L = forSale(), C = L.filter(function (x) { return x.rarity === 'mitica' || x.rarity === 'legendaria' || x.rarity === 'epica'; }), day = Math.floor(Date.now() / 864e5), next = (day + 1) * 864e5;

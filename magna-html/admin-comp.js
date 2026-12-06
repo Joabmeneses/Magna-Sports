@@ -531,6 +531,8 @@ ADMIN_MOD('comp', function (A) {
           if (sx === 0) { card('Paso 1: elige los equipos', 'Inscribe al menos ' + F.min + ' equipos para poder generar el calendario.'); act.appendChild(btn('Elegir equipos', function () { pickTeams(c, 'tournament', draw); }, 'o')); }
           else { card(c.status === 'finished' ? 'Este torneo se cerró sin calendario' : 'Paso 2: genera el calendario', (c.status === 'finished' ? 'Se marcó como finalizado antes de crear los partidos, por eso no aparece en la web. ' : '') + p.t.replace(/<[^>]+>/g, ''));
             if (c.format === 'champions') { var lsel = h('select', 'in'); lsel.style.cssText = 'margin:0;max-width:340px'; [[2, 'Fase de liga: ida y vuelta'], [1, 'Fase de liga: solo ida']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; if ((c.legs || 2) === x[0]) o.selected = true; lsel.appendChild(o); }); lsel.onchange = function () { c.legs = Number(lsel.value); MAGNA.save(); draw(); }; act.appendChild(lsel); }
+            if (c.format === 'groups_knockout') { if (c.groups && c.groups.length) { syncGroups(c); nx.insertBefore(h('p', 'sub', '👥 Grupos armados por ti: ' + c.groups.map(function (g) { return g.name + ' (' + g.teamIds.map(MAGNA.teamName).join(', ') + ')'; }).join(' · ')), act); }
+              act.appendChild(btn(c.groups && c.groups.length ? '👥 Editar grupos' : '👥 Armar grupos', function () { if (!c.groups || !c.groups.length) { var n0 = c.gcfg ? c.gcfg.n : 2; c.groups = []; for (var g = 0; g < n0; g++) c.groups.push({ name: GN[g], teamIds: [] }); c.teamIds.forEach(function (t, i) { c.groups[i % n0].teamIds.push(t); }); } groupsDlg(c, function () { MAGNA.save(); draw(); }); })); }
             var gb = btn(c.status === 'finished' ? 'Reabrir y generar calendario' : 'Generar calendario', regen, 'o'); gb.disabled = !p.ok; act.appendChild(gb); act.appendChild(btn('Cambiar equipos', function () { pickTeams(c, 'tournament', draw); })); }
         } else if (st.phase === 'knockout' && c.legs === 2 && !st.ties) { pickTies(c, nx, act, card, done);
         } else if (st.phase === 'done') {
@@ -546,6 +548,8 @@ ADMIN_MOD('comp', function (A) {
             act.appendChild(btn(nl, function () { var r = st.phase === 'groups' ? toKnockout(c) : st.phase === 'league' ? proclaim(c) : advance(c); if (r && r.info) done(null, r.info); else done(r); }, 'o'));
           }
         }
+        if (st && st.phase === 'groups' && c.format === 'groups_knockout' && !mms(c).some(function (m) { return m.group && (m.status !== 'scheduled' || m.hs != null); })) act.appendChild(btn('👥 Editar grupos', function () { groupsDlg(c, function () { S().matches = S().matches.filter(function (m) { return !(m.type === 'tournament' && m.cid === c.id && m.group); }); groupMatches(c); MAGNA.addNews('tournament_bracket', c.name + ': así quedan los grupos · ' + c.groups.map(function (g) { return 'Grupo ' + g.name + ': ' + g.teamIds.map(MAGNA.teamName).join(', '); }).join(' · ') + '.'); done(null, 'Grupos guardados y partidos de grupo rehechos'); }); }));
+        if (st && tiesEditable(c)) act.appendChild(btn('✏️ Elegir cruces', function () { tiesDlg(c, function () { done(null, 'Cruces guardados'); }); }));
         if (st && c.format === 'champions' && c.groups) { var sp = MAGNA.champSplit(c.groups[0].teamIds.length); var tt = gmTable(c, c.groups[0], 'Fase de liga', function (r) { return r.pos <= sp.direct ? 'q' : r.pos <= sp.direct + sp.playoff ? 'po' : 'out'; }); tt.appendChild(h('p', 'sub', '🟩 directo a ' + (sp.direct === 1 ? 'la final' : MAGNA.koName(sp.direct * 2).toLowerCase()) + ' · 🟨 play-off' + (sp.out ? ' · sin color: eliminado' : ''))); box.appendChild(tt); }
         else if (st && c.groups) c.groups.forEach(function (g) { var q = c.gcfg.q; box.appendChild(gmTable(c, g, 'Grupo ' + g.name, function (r) { return r.pos <= q ? 'q' : ''; })); });
         else if (st && c.format === 'round_robin') box.appendChild(gmTable(c, { teamIds: c.teamIds }, 'Tabla'));
@@ -619,13 +623,14 @@ ADMIN_MOD('comp', function (A) {
     dialog('Grupos de ' + c.name, function (b, close) {
       var cur = {}, n = c.groups && c.groups.length ? c.groups.length : 1; (c.groups || []).forEach(function (g, i) { g.teamIds.forEach(function (id) { cur[id] = i; }); });
       var played = {}; mms(c).forEach(function (m) { if (m.group) { played[m.home] = 1; played[m.away] = 1; } });
-      b.appendChild(h('p', 'sub', 'Elige cuántos grupos quieres y en cuál juega cada equipo. Con 1 grupo es una sola tabla para todos. La gente verá los grupos en la página de Champions.'));
+      var MW = c.format === 'groups_knockout'; b.appendChild(h('p', 'sub', MW ? 'Elige cuántos grupos quieres y en cuál juega cada equipo (grupo A, B…). Clasifican ' + (c.gcfg ? c.gcfg.q : 2) + ' por grupo. La gente verá los grupos en la página del torneo.' : 'Elige cuántos grupos quieres y en cuál juega cada equipo. Con 1 grupo es una sola tabla para todos. La gente verá los grupos en la página de Champions.'));
       var ns = h('select', 'in'); for (var k = 1; k <= 8; k++) { var o = h('option', null, k === 1 ? '1 · una sola tabla' : k + ' grupos (A–' + GN[k - 1] + ')'); o.value = k; if (k === n) o.selected = true; ns.appendChild(o); }
       var ln = h('label', 'f', 'Número de grupos'); ln.appendChild(ns); b.appendChild(ln);
       // zonas de la tabla (solo para pintarla, como en la Champions: directo · play-off · eliminados)
       var z0 = c.zones || {}, zd = h('input', 'in'), zp = h('input', 'in'); [zd, zp].forEach(function (x) { x.type = 'number'; x.min = 0; x.max = 36; });
       var zw = h('div', 'tf-two'), l1 = h('label', 'f', 'Pasan directo (por grupo)'), l2 = h('label', 'f', 'Van al play-off (por grupo)'); l1.appendChild(zd); l2.appendChild(zp); zw.appendChild(l1); zw.appendChild(l2); b.appendChild(zw);
       b.appendChild(h('p', 'hint', 'Solo colorea la tabla pública (azul = directo, celeste = play-off, blanco = eliminado). Los cruces los sigues armando tú.'));
+      if (MW) { zw.style.display = 'none'; b.lastChild.style.display = 'none'; }
       function zdef() { var per = Math.max(2, Math.ceil(c.teamIds.length / n)); if (n === 1) { var sp = MAGNA.champSplit(c.teamIds.length) || { direct: 1, playoff: 0 }; return [sp.direct, sp.playoff]; } return [Math.min(2, per), 0]; }
       function zset(force) { var d = zdef(); if (force || z0.d == null) zd.value = d[0]; else zd.value = z0.d; if (force || z0.p == null) zp.value = d[1]; else zp.value = z0.p; }
       zset(false);
@@ -641,10 +646,11 @@ ADMIN_MOD('comp', function (A) {
       ns.onchange = function () { var old = n; n = Number(ns.value); if (Object.keys(played).length && old !== n) { err.textContent = 'Ya hay partidos de grupo jugados: si cambias el número de grupos, esos partidos dejan de contar en las tablas. Bórralos o vuelve al número anterior.'; } else err.textContent = ''; if (old !== n) { c.teamIds.forEach(function (id, i) { if (!played[id]) cur[id] = i % n; }); zset(true); } paint(); };
       paint();
       var r = h('div', 'row'); r.appendChild(btn('Cancelar', close)); r.appendChild(btn('Guardar grupos', function () {
-        var gs = []; for (var k = 0; k < n; k++) gs.push({ name: n === 1 ? 'Liga' : GN[k], teamIds: [] }); c.teamIds.forEach(function (id) { gs[cur[id]].teamIds.push(id); });
+        var gs = []; for (var k = 0; k < n; k++) gs.push({ name: n === 1 && !MW ? 'Liga' : GN[k], teamIds: [] }); c.teamIds.forEach(function (id) { gs[cur[id]].teamIds.push(id); });
         if (gs.some(function (g) { return g.teamIds.length < 2; })) { err.textContent = 'Cada grupo necesita al menos 2 equipos.'; return; }
         if (Object.keys(played).length && c.groups && gs.length !== c.groups.length) { err.textContent = 'Ya hay partidos de grupo: no puedes cambiar el número de grupos. Bórralos primero.'; return; }
         var dz = Math.max(0, Math.round(Number(zd.value) || 0)), pz = Math.max(0, Math.round(Number(zp.value) || 0)); c.zones = { d: dz, p: pz };
+        if (MW) { var q0 = c.gcfg ? c.gcfg.q : 1, sm = gs.filter(function (g) { return g.teamIds.length < q0; })[0]; if (sm) { err.textContent = 'El grupo ' + sm.name + ' tiene menos de ' + q0 + ' equipos y clasifican ' + q0 + ' por grupo.'; return; } c.gcfg = Object.assign({}, c.gcfg || {}, { n: gs.length }); delete c.zones; }
         c.groups = gs; close(); onSave(); }, 'o')); b.appendChild(r);
     });
   }
@@ -671,6 +677,41 @@ ADMIN_MOD('comp', function (A) {
   function addM(c, round, a, b) { S().matches.push({ id: MAGNA.id(), type: 'tournament', cid: c.id, round: round, home: a, away: b, at: null, status: 'scheduled', hs: null, as: null }); }
   function koRound(c, alive) { var size = 1; while (size < alive.length) size *= 2; var byes = alive.slice(0, size - alive.length), rest = alive.slice(size - alive.length), round = rname(size);
     for (var i = 0; i < rest.length / 2; i++) addM(c, round, rest[i], rest[rest.length - 1 - i]); c.state = { phase: 'knockout', byes: byes, round: round }; }
+  // partidos de la fase de grupos (Mundial): todos contra todos dentro de cada grupo
+  function groupMatches(c) { c.groups.forEach(function (gr) { rr(gr.teamIds).forEach(function (ps, i) { ps.forEach(function (p) { addM(c, 'Grupo ' + gr.name + ' · Jornada ' + (i + 1), p[0], p[1]); S().matches[S().matches.length - 1].group = gr.name; }); }); }); }
+  // ---------- elegir los cruces de la ronda actual (mientras no se haya jugado ningún partido de esa ronda) ----------
+  function roundMs(c) { var st = c.state; if (!st || !st.round || (st.phase !== 'knockout' && st.phase !== 'playoff')) return [];
+    return mms(c).filter(function (m) { return !m.group && (m.round === st.round || String(m.round || '').indexOf(st.round + ' · ') === 0); }); }
+  function tiesEditable(c) { var st = c.state; if (!st || (st.phase !== 'knockout' && st.phase !== 'playoff')) return false; if (c.legs === 2 && st.phase === 'knockout' && !st.ties) return false;
+    var ms = roundMs(c); return ms.length > 0 && ms.every(function (m) { return m.status === 'scheduled' && m.hs == null; }); }
+  function tiesDlg(c, onSave) {
+    var st = c.state, ms = roundMs(c), two = c.legs === 2 && st.phase === 'knockout' && st.ties, pairs;
+    if (two) pairs = st.ties.map(function (t) { return [t[0], t[1]]; });
+    else pairs = ms.map(function (m) { return [m.home, m.away]; });
+    var pool = []; pairs.forEach(function (p) { pool.push(p[0], p[1]); }); var byes = (st.phase === 'playoff' ? [] : (st.byes || [])).slice(); pool = pool.concat(byes);
+    dialog('Cruces · ' + st.round, function (b, close) {
+      b.appendChild(h('p', 'sub', (two ? 'Elige quién juega contra quién. El de la izquierda es local en la ida y el de la derecha en la vuelta. ' : 'Elige quién juega contra quién. El de la izquierda es local. ') + 'El ganador del cruce 1 se mide con el del cruce 2, el del 3 con el del 4, y así. Solo se puede cambiar mientras no se haya jugado ningún partido de esta ronda.'));
+      if (byes.length) b.appendChild(h('p', 'hint', 'Pasan directo a la siguiente ronda: ' + byes.map(MAGNA.teamName).join(', ') + '. Si pones a uno de ellos en un cruce, el equipo que quede libre pasa directo en su lugar.'));
+      var sels = [], gw = h('div'); gw.style.cssText = 'display:grid;gap:8px;margin:10px 0';
+      pairs.forEach(function (p, i) { var r = h('div'); r.style.cssText = 'display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center'; r.appendChild(h('b', null, (two ? 'Llave ' : 'Cruce ') + (i + 1)));
+        [0, 1].forEach(function (j) { var se = h('select', 'in'); se.style.margin = '0'; pool.forEach(function (t) { var o = h('option', null, MAGNA.teamName(t)); o.value = t; if (t === p[j]) o.selected = true; se.appendChild(o); }); se.onchange = mark; sels.push(se); r.appendChild(se); if (!j) r.appendChild(h('span', null, 'vs')); });
+        gw.appendChild(r); });
+      b.appendChild(gw); var fr = h('p', 'hint'); b.appendChild(fr); var er = h('p', 'err'); b.appendChild(er);
+      function vals() { return sels.map(function (x) { return Number(x.value); }); }
+      function mark() { var v = vals(), cnt = {}; v.forEach(function (t) { cnt[t] = (cnt[t] || 0) + 1; }); sels.forEach(function (x) { x.style.borderColor = cnt[x.value] > 1 ? 'var(--red,#ff4d6d)' : ''; });
+        er.textContent = Object.keys(cnt).some(function (t) { return cnt[t] > 1; }) ? 'Hay un equipo repetido.' : ''; var free = pool.filter(function (t) { return v.indexOf(t) < 0; }); fr.textContent = byes.length || free.length ? (free.length ? 'Pasan directo: ' + free.map(MAGNA.teamName).join(', ') : 'Nadie pasa directo.') : ''; }
+      mark();
+      var r2 = h('div', 'row'); r2.appendChild(btn('Cancelar', close));
+      r2.appendChild(btn('🎲 Al azar', function () { var ids = pool.slice(); for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; } sels.forEach(function (x, i) { x.value = ids[i]; }); mark(); }));
+      r2.appendChild(btn('Guardar cruces', function () { var v = vals(); if (new Set(v).size !== v.length) { er.textContent = 'Hay un equipo repetido.'; return; } if (!tiesEditable(c)) { er.textContent = 'Ya se empezó a jugar esta ronda: no se pueden cambiar los cruces.'; return; }
+        var np = []; for (var i = 0; i < v.length; i += 2) np.push([v[i], v[i + 1]]);
+        if (two) { ms.forEach(function (m) { var p = np[m.tie]; if (!p) return; if (m.leg === 2) { m.home = p[1]; m.away = p[0]; } else { m.home = p[0]; m.away = p[1]; } }); st.ties = np; }
+        else { ms.forEach(function (m, i) { m.home = np[i][0]; m.away = np[i][1]; }); if (st.phase === 'playoff') st.pairs = np; else st.byes = pool.filter(function (t) { return v.indexOf(t) < 0; }); }
+        MAGNA.addNews('tournament_bracket', c.name + ': cruces de ' + st.round.toLowerCase() + ' · ' + np.map(function (p) { return MAGNA.teamName(p[0]) + ' vs ' + MAGNA.teamName(p[1]); }).join(' · ') + '.');
+        close(); onSave(); }, 'o'));
+      b.appendChild(r2);
+    });
+  }
   function generate(c) {
     if (c.status !== 'active') return 'Activa el torneo antes.'; if (c.teamIds.length < 2) return 'Inscribe al menos 2 equipos.'; if (c.state) return 'Ya tiene calendario.';
     if (c.format === 'round_robin') { rr(c.teamIds).forEach(function (ps, i) { ps.forEach(function (p) { addM(c, 'Jornada ' + (i + 1), p[0], p[1]); }); }); c.state = { phase: 'league' }; }
@@ -678,11 +719,11 @@ ADMIN_MOD('comp', function (A) {
       var n = c.gcfg.n, q = c.gcfg.q, ids = c.teamIds.slice();
       if (ids.length < n * 2) return 'Con ' + n + ' grupos necesitas al menos ' + n * 2 + ' equipos (2 por grupo).';
       if (Math.floor(ids.length / n) < q) return 'Cada grupo debe tener al menos ' + q + ' equipos para que clasifiquen ' + q + '. Inscribe más equipos o reduce los clasificados por grupo.';
-      for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp; }
-      c.groups = []; for (var g = 0; g < n; g++) c.groups.push({ name: 'ABCDEFGH'[g], teamIds: [] });
-      ids.forEach(function (t, i) { c.groups[i % n].teamIds.push(t); });
-      c.groups.forEach(function (gr) { rr(gr.teamIds).forEach(function (ps, i) { ps.forEach(function (p) { addM(c, 'Grupo ' + gr.name + ' · Jornada ' + (i + 1), p[0], p[1]); S().matches[S().matches.length - 1].group = gr.name; }); }); });
-      c.state = { phase: 'groups' };
+      if (c.groups && c.groups.length === n) { syncGroups(c); var bad = c.groups.filter(function (gr) { return gr.teamIds.length < Math.max(2, q); })[0]; if (bad) return 'El grupo ' + bad.name + ' tiene ' + bad.teamIds.length + ' equipos: cada grupo necesita al menos ' + Math.max(2, q) + '. Revisa «Armar grupos».'; }
+      else { for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp; }
+        c.groups = []; for (var g = 0; g < n; g++) c.groups.push({ name: 'ABCDEFGH'[g], teamIds: [] });
+        ids.forEach(function (t, i) { c.groups[i % n].teamIds.push(t); }); }
+      groupMatches(c); c.state = { phase: 'groups' };
     }
     else if (c.format === 'champions') {
       // Champions a mano: no se crea ningún partido. La administración arma cada jornada y luego los cruces.

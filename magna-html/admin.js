@@ -849,6 +849,7 @@
     { id: 'ligas', g: 'Competición', l: 'Ligas', i: 'league', c: '#4cc3ff', f: function (b) { compV(b, 'leagues'); }, d: 'Crea ligas, inscribe equipos y sigue la clasificación.', p: 'ligas.html' },
     { id: 'torneos', g: 'Competición', l: 'Torneos y Mundial', i: 'cup', c: '#ffc53d', f: function (b) { compV(b, 'tournaments'); }, d: 'Eliminatorias, Champions, todos contra todos o formato Mundial con fase de grupos.', p: 'mundial.html' },
     { id: 'balon', g: 'Competición', l: 'Balón de Oro', i: 'ball', c: '#ffd23f', f: balonV, d: 'Registra los ganadores de cada edición o abre el apoyo de la afición a los nominados (tú eliges al ganador).', p: 'balon.html', ct: function () { return S().ballonVote ? 1 : 0; } },
+    { id: 'temporada', g: 'Competición', l: 'Temporadas', i: 'cup', c: '#ff5a6a', f: temporadaV, d: 'Finaliza la temporada: se guarda la foto final, el ranking vuelve a cero y lo de siempre queda en las categorías históricas.', p: 'ranking.html' },
     { id: 'historial', g: 'Competición', l: 'Historial', i: 'league', c: '#9b8cff', f: histV, d: 'Torneos anteriores al sitio: marcadores y campeones. Ajustan el nivel de los equipos y los títulos de los jugadores.', p: 'competiciones.html' },
     { id: 'equipos', g: 'Comunidad', l: 'Equipos', i: 'shield', c: '#b07cff', f: teamsV, d: 'Equipos, escudos, plantillas y trofeos.', p: 'equipos.html' },
     { id: 'jugadores', g: 'Comunidad', l: 'Jugadores y roles', i: 'user', c: '#4cc3ff', f: playersV, d: 'Personas de la comunidad y su rol: Jugador, Coach y jugador o Solo coach. Al registrar a alguien se crea su cuenta con un código fijo de 6 dígitos.', p: 'mercado.html' },
@@ -866,7 +867,7 @@
   function go(t) { if (t === 'datos') t = 'respaldo'; if (t === 'registro' && tab !== 'registro') RLOG = null; if (!TABS.some(function (x) { return x.id === t; })) t = 'resumen'; tab = t; document.body.classList.remove('nv-open'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   window.ADMIN_GO = go;
   // ---------- secciones que se cargan al abrirlas (admin-<módulo>.js): el panel abre más rápido ----------
-  var MODDEF = {}, MODS = {}, MODV = '2612061200', MODOF = { vivo: 'live', stream: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', mercado: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
+  var MODDEF = {}, MODS = {}, MODV = '2612061300', MODOF = { vivo: 'live', stream: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', mercado: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
   window.ADMIN_MOD = function (n, f) { MODDEF[n] = f; };
   var $ = {}; Object.defineProperties($, { ACCS: { get: function () { return ACCS; }, set: function (v) { ACCS = v; } }, BKK: { get: function () { return BKK; }, set: function (v) { BKK = v; } }, EVC: { get: function () { return EVC; }, set: function (v) { EVC = v; } }, EVK: { get: function () { return EVK; }, set: function (v) { EVK = v; } }, INV: { get: function () { return INV; }, set: function (v) { INV = v; } }, LIVE: { get: function () { return LIVE; }, set: function (v) { LIVE = v; } }, MF: { get: function () { return MF; }, set: function (v) { MF = v; } }, NEXT: { get: function () { return NEXT; }, set: function (v) { NEXT = v; } }, ST: { get: function () { return ST; }, set: function (v) { ST = v; } }, TF: { get: function () { return TF; }, set: function (v) { TF = v; } }, TICK: { get: function () { return TICK; }, set: function (v) { TICK = v; } }, UNDO: { get: function () { return UNDO; }, set: function (v) { UNDO = v; } }, exBusy: { get: function () { return exBusy; }, set: function (v) { exBusy = v; } }, tab: { get: function () { return tab; }, set: function (v) { tab = v; } } });
   function modApi() { return { $: $, S: S, ibtn: ibtn, ppSum: ppSum, ppChips: ppChips, ppSearch: ppSearch, stack: stack, ask: ask, banner: banner, btn: btn, by: by, closesDlg: closesDlg, commit: commit, compName: compName, confirmBox: confirmBox, dialog: dialog, evRpc: evRpc, fdate: fdate, go: go, h: h, loadAccs: loadAccs, nk: nk, okName: okName, render: render, rr: rr, setsDlg: setsDlg, shareDlg: shareDlg, showCode: showCode, table: table, resultDlg: resultDlg, matchDlg: matchDlg, streamDlg: streamDlg, toLocal: toLocal, toUtc: toUtc, toast: toast }; }
@@ -885,6 +886,7 @@
   function streamV() { modRun('live', 'streamV', arguments); }
   function compV() { modRun('comp', 'compV', arguments); }
   function balonV() { modRun('balon', 'balonV', arguments); }
+  function temporadaV() { modRun('temporada', 'temporadaV', arguments); }
   function histV() { modRun('hist', 'histV', arguments); }
   function econV() { modRun('econ', 'econV', arguments); }
   function mercadoV() { modRun('econ', 'mercadoV', arguments); }

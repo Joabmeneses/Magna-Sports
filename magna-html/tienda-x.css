@@ -1,0 +1,135 @@
+/* ===== Tienda · «El vestidor» en negro, morado y rojo suave (body.vsx) =====
+   Espejo con luces y tu tarjeta, percheros con las prendas colgadas y el ticket de caja.
+   Va encima de los estilos de tienda.html: por eso todo empieza con html body.tnx.vsx. */
+html body.tnx.vsx{--ink:#0a090d;--coal:#0a090d;--panel:#14111c;--panel2:#1b1726;--pur:#7c4dff;--pur2:#a98bff;--lime:#a98bff;--lime2:#4b2bb0;--red:#ff5a6a;--paper:#f1eef7;--mut:#9a93b0;--gold:#ffd27a;
+  --fh:"Anton",Impact,"Arial Narrow",sans-serif;--fm:"JetBrains Mono","Space Mono",ui-monospace,monospace;--stripes:none;--dots:none;color:var(--paper)}
+html body.tnx.vsx em{color:var(--pur2)}
+
+/* ---------- botones ---------- */
+html body.tnx.vsx .ts-b{background:var(--pur);color:#fff;box-shadow:none!important;border-radius:0!important;font:700 11px var(--fm)!important;letter-spacing:.12em}
+html body.tnx.vsx .ts-b:hover:not(:disabled){transform:translateY(-1px);background:#8f66ff;box-shadow:0 8px 22px -8px rgba(124,77,255,.8)!important}
+html body.tnx.vsx .ts-b.big{font-size:12px!important;padding:14px 20px}
+html body.tnx.vsx .ts-b.ghost{background:transparent!important;color:var(--paper)!important;border:1px solid rgba(241,238,247,.25)!important}
+html body.tnx.vsx .ts-b.own{background:transparent!important;color:var(--pur2)!important;border:1px solid var(--pur)!important}
+html body.tnx.vsx .ts-b.eqp{background:rgba(46,229,157,.12)!important;color:#2ee59d!important;border:1px solid rgba(46,229,157,.45)!important}
+html body.tnx.vsx .ts-b.poor{background:rgba(255,90,106,.1)!important;color:#ff9aa6!important;border:1px solid rgba(255,90,106,.4)!important}
+html body.tnx.vsx .ts-b.lock{background:transparent!important;border:1px dashed rgba(241,238,247,.2)!important}
+
+/* ---------- cabecera ---------- */
+html body.tnx.vsx .tnp{margin-top:26px}
+html body.tnx.vsx .vs-hd{position:relative;padding:8px 0 22px;border-bottom:1px solid rgba(241,238,247,.12)}
+html body.tnx.vsx .vs-ey{display:inline-block;font:700 11px var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+html body.tnx.vsx .vs-hd h1{margin:10px 0 12px;font:400 clamp(54px,15vw,150px)/.86 var(--fh);hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;text-transform:uppercase;letter-spacing:.005em;color:var(--paper)}
+html body.tnx.vsx .vs-hd h1 em{color:transparent;-webkit-text-stroke:2px var(--pur2);font-style:normal}
+html body.tnx.vsx .vs-hd p{margin:0;max-width:60ch;color:#c9c3d9;font-size:16px}
+html body.tnx.vsx .vs-fab{display:none}
+
+/* ---------- distribución ---------- */
+html body.tnx.vsx .vs-g{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start;margin-top:26px}
+html body.tnx.vsx .vs-l{position:sticky;top:84px;display:flex;flex-direction:column;gap:0}
+html body.tnx.vsx .vs-r{min-width:0}
+html body.tnx.vsx .vs-rh{margin:0 0 12px;font:700 11px var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+html body.tnx.vsx .vs-rh:before{content:"02 · ";color:var(--red)}
+
+/* ---------- el espejo ---------- */
+html body.tnx.vsx .tpb.vs-mir{position:relative;top:auto;padding:16px 14px 14px;border:0;border-radius:190px 190px 6px 6px;background:linear-gradient(160deg,#2a2140,#120f19 55%,#211936);box-shadow:inset 0 0 0 1px rgba(169,139,255,.35),0 30px 60px -30px rgba(124,77,255,.6)!important}
+html body.tnx.vsx .vs-bl{position:absolute;inset:6px 6px auto;height:52%;pointer-events:none;border-radius:184px 184px 0 0}
+html body.tnx.vsx .vs-bl i{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffe6b0;box-shadow:0 0 10px 3px rgba(255,214,140,.7);animation:vsBulb 2.4s infinite}
+html body.tnx.vsx .vs-bl i:nth-child(1){left:2%;top:96%}html body.tnx.vsx .vs-bl i:nth-child(2){left:3%;top:72%}html body.tnx.vsx .vs-bl i:nth-child(3){left:8%;top:48%}
+html body.tnx.vsx .vs-bl i:nth-child(4){left:17%;top:26%}html body.tnx.vsx .vs-bl i:nth-child(5){left:30%;top:9%}html body.tnx.vsx .vs-bl i:nth-child(6){left:44%;top:1%}
+html body.tnx.vsx .vs-bl i:nth-child(7){right:44%;top:1%}html body.tnx.vsx .vs-bl i:nth-child(8){right:30%;top:9%}html body.tnx.vsx .vs-bl i:nth-child(9){right:17%;top:26%}
+html body.tnx.vsx .vs-bl i:nth-child(10){right:8%;top:48%}html body.tnx.vsx .vs-bl i:nth-child(11){right:3%;top:72%}html body.tnx.vsx .vs-bl i:nth-child(12){right:2%;top:96%}
+html body.tnx.vsx .vs-bl i:nth-child(odd){animation-delay:1.2s}
+@keyframes vsBulb{0%,100%{opacity:1}50%{opacity:.55;box-shadow:0 0 5px 1px rgba(255,214,140,.4)}}
+html body.tnx.vsx .vs-mh{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:46px 0 12px;text-align:center}
+html body.tnx.vsx .vs-k{font:700 10px var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+html body.tnx.vsx .vs-mh small{color:var(--mut);font:700 10px var(--fm);letter-spacing:.08em;text-transform:uppercase}
+html body.tnx.vsx .vs-mh .tpb-bal{font:400 15px var(--fh)}
+html body.tnx.vsx .vs-gl{position:relative;overflow:hidden;border-radius:150px 150px 4px 4px;background:radial-gradient(90% 60% at 50% 0,rgba(169,139,255,.18),transparent 70%),#0d0b13;box-shadow:inset 0 0 0 1px rgba(241,238,247,.08),inset 0 -30px 60px -30px rgba(124,77,255,.35)}
+html body.tnx.vsx .vs-gl:after{content:"";position:absolute;inset:-20% -60%;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.08) 47%,rgba(255,255,255,.02) 52%,transparent 56%);animation:vsSheen 7s ease-in-out infinite}
+@keyframes vsSheen{0%,60%{transform:translateX(-40%)}100%{transform:translateX(40%)}}
+html body.tnx.vsx .tpb-card{padding:0 16px 22px;background:transparent}
+html body.tnx.vsx .tpb-bn{height:124px;border-radius:0}
+html body.tnx.vsx .tpb-bn.e{background:linear-gradient(115deg,#2b1a5e,#14111c)}
+html body.tnx.vsx .tpb-nm{font-size:26px}
+
+/* ---------- el ticket de caja ---------- */
+html body.tnx.vsx .vs-tk{position:relative;margin:18px 10px 0;padding:18px 18px 16px;background:#f4f1ea;color:#16131f;font:500 12px/1.45 var(--fm);box-shadow:0 18px 30px -18px rgba(0,0,0,.8);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;padding-bottom:26px;animation:vsPrint .45s ease-out}
+@keyframes vsPrint{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+html body.tnx.vsx .vs-tk:before{content:"";position:absolute;left:-10px;right:-10px;top:-8px;height:8px;border-radius:4px;background:#0a090d;box-shadow:inset 0 2px 0 #26202f}
+html body.tnx.vsx .vs-th{text-align:center;padding-bottom:10px;border-bottom:1px dashed #b9b2a6}
+html body.tnx.vsx .vs-th b{display:block;font:400 18px/1 var(--fh);letter-spacing:.06em}
+html body.tnx.vsx .vs-th small{display:block;margin-top:4px;color:#6b6478;font-size:10px;letter-spacing:.08em}
+html body.tnx.vsx .vs-te{margin:12px 0 4px;color:#6b6478;text-align:center}
+html body.tnx.vsx .vs-tl{display:flex;flex-direction:column}
+html body.tnx.vsx .vs-tr{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dotted #cfc8bc;animation:vsLine .3s ease-out both}
+@keyframes vsLine{from{opacity:0;transform:translateY(-4px)}}
+html body.tnx.vsx .vs-tr>i{font-style:normal;font-size:15px;width:20px;text-align:center}
+html body.tnx.vsx .vs-tn{min-width:0;max-width:52%}
+html body.tnx.vsx .vs-tn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;text-transform:uppercase}
+html body.tnx.vsx .vs-tn small{display:block;color:#7a7386;font-size:10px}
+html body.tnx.vsx .vs-td{flex:1;min-width:8px;border-bottom:2px dotted #bdb5a8;transform:translateY(-4px)}
+html body.tnx.vsx .vs-tp{font-weight:700;white-space:nowrap}
+html body.tnx.vsx .vs-tp s{margin-right:5px;color:#9a93a6;font-weight:500}
+html body.tnx.vsx .vs-tx{flex:none;width:24px;height:24px;border:1px solid #cfc8bc;background:transparent;color:#6b6478;cursor:pointer;font-size:11px}
+html body.tnx.vsx .vs-tx:hover{border-color:var(--red);color:var(--red)}
+html body.tnx.vsx .vs-ts{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-bottom:1px dashed #b9b2a6}
+html body.tnx.vsx .vs-ts>div{display:flex;justify-content:space-between;gap:10px;color:#4f4860}
+html body.tnx.vsx .vs-ts b,html body.tnx.vsx .vs-tt b{display:inline-flex;align-items:center;gap:4px}
+html body.tnx.vsx .vs-tt{display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;font:400 26px/1 var(--fh)}
+html body.tnx.vsx .vs-ta{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+html body.tnx.vsx .vs-ta .ts-b{width:100%}
+html body.tnx.vsx .vs-ta .ts-b.poor{background:#ffe3e6!important;color:#c1273a!important;border-color:#f4a7b1!important}
+html body.tnx.vsx .vs-rs{border:0;background:none;color:#6b6478;font:700 10px var(--fm);letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;cursor:pointer;padding:4px}
+html body.tnx.vsx .vs-tn2{margin:8px 0 0;color:#6b6478;font-size:10.5px}
+html body.tnx.vsx .vs-bc{height:30px;margin-top:12px;opacity:.85}
+html body.tnx.vsx .vs-bc svg{display:block;width:100%;height:100%;fill:#16131f}
+html body.tnx.vsx .vs-tf{display:block;margin-top:6px;text-align:center;color:#8a8396;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- los percheros ---------- */
+html body.tnx.vsx .tdw{gap:14px}
+html body.tnx.vsx .tdw-i{--dc:var(--pur);background:var(--panel);box-shadow:none!important;border:1px solid rgba(241,238,247,.1)}
+html body.tnx.vsx .tdw-i.k-color{--dc:#ff5a6a}html body.tnx.vsx .tdw-i.k-frame{--dc:#a98bff}html body.tnx.vsx .tdw-i.k-plate{--dc:#ffb86b}html body.tnx.vsx .tdw-i.k-title{--dc:#5ad1ff}
+html body.tnx.vsx .tdw-i.k-own{--dc:#2ee59d}html body.tnx.vsx .tdw-i.k-wish{--dc:#ff7a9c}html body.tnx.vsx .tdw-i.k-excl{--dc:#ffd27a}
+html body.tnx.vsx .tdw-b{border-left:0;padding:16px 18px}
+html body.tnx.vsx .tdw-b:before{background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 14%,transparent),transparent 60%)!important}
+html body.tnx.vsx .tdw-ic{width:46px;height:46px;background:transparent;border:1px solid var(--dc);box-shadow:none;transform:none;font-size:21px}
+html body.tnx.vsx .tdw-i.on .tdw-ic{transform:none;background:color-mix(in srgb,var(--dc) 18%,transparent)}
+html body.tnx.vsx .tdw-tx b{font:400 clamp(24px,2.8vw,32px)/1 var(--fh);letter-spacing:.01em}
+html body.tnx.vsx .tdw-tx small{font-family:var(--fm)}
+html body.tnx.vsx .tdw-n{background:transparent;border:1px solid rgba(241,238,247,.14);color:var(--paper);font-family:var(--fm)}
+html body.tnx.vsx .tdw-pv i{border-color:var(--panel)}
+/* la barra del perchero y las prendas colgando */
+html body.tnx.vsx .tdw-st{position:relative;padding:34px 16px 18px!important;background:linear-gradient(#100d16,#14111c 40%)}
+html body.tnx.vsx .tdw-st:before{content:"";position:absolute;left:10px;right:10px;top:16px;height:6px;border-radius:3px;background:linear-gradient(#e9e4f5,#8c84a3 60%,#4a4458);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+html body.tnx.vsx .tdw-c{position:relative;overflow:visible!important;margin-top:16px;background:var(--panel2)!important;border:1px solid rgba(241,238,247,.1)!important;border-top:3px solid var(--rc,var(--pur))!important;box-shadow:0 14px 24px -16px rgba(0,0,0,.9)!important;transform-origin:50% -18px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+html body.tnx.vsx .tdw-c:hover{transform:rotate(-2deg)}
+html body.tnx.vsx .tdw-c.tr{border-color:var(--pur2)!important;box-shadow:0 0 0 1px var(--pur2),0 18px 34px -16px rgba(124,77,255,.8)!important}
+html body.tnx.vsx .vs-hg{position:absolute;left:50%;top:-22px;width:18px;height:20px;margin-left:-9px;border:2px solid #b9b2c9;border-bottom:0;border-radius:10px 10px 0 0;pointer-events:none}
+html body.tnx.vsx .vs-hg:after{content:"";position:absolute;left:50%;bottom:-6px;width:2px;height:6px;margin-left:-1px;background:#b9b2c9}
+html body.tnx.vsx .tdw-try{background:var(--pur)!important;color:#fff!important}
+html body.tnx.vsx .tdw-t b{font:400 16px var(--fh)!important;letter-spacing:.02em}
+html body.tnx.vsx .tdw-t small,html body.tnx.vsx .tdw-n{font-family:var(--fm)!important}
+html body.tnx.vsx .tdw-in{background:transparent;border:1px solid rgba(241,238,247,.2)}
+
+/* ---------- especiales y cierre ---------- */
+html body.tnx.vsx .ts-sph h2{font:400 clamp(40px,6vw,72px)/.95 var(--fh)!important;text-transform:uppercase;color:var(--paper)!important;-webkit-text-fill-color:var(--paper)}
+html body.tnx.vsx .ts-spk{color:var(--red)!important;background:none!important;font-family:var(--fm)!important}
+html body.tnx.vsx .ts-spc{box-shadow:none!important;border:1px solid rgba(241,238,247,.1)!important}
+html body.tnx.vsx .ts-cta{background:linear-gradient(110deg,#2b1a5e,#14111c 70%)!important;border-left:0;border-top:1px solid rgba(169,139,255,.35)}
+html body.tnx.vsx .ts-cta:before{background:none}
+html body.tnx.vsx .ts-cta h2{font:400 clamp(40px,6vw,72px)/.95 var(--fh)!important}
+
+/* ---------- celular ---------- */
+@media(max-width:900px){
+  html body.tnx.vsx .vs-g{grid-template-columns:1fr;gap:20px}
+  html body.tnx.vsx .vs-l{display:contents}
+  html body.tnx.vsx .vs-mir{order:1;max-width:420px;width:100%;justify-self:center}
+  html body.tnx.vsx .vs-r{order:2}
+  html body.tnx.vsx .vs-tk{order:3;margin:0 4px;scroll-margin:80px}
+  html body.tnx.vsx .vs-fab.on{display:inline-flex;position:fixed;z-index:40;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));padding:11px 14px;background:#f4f1ea;color:#16131f;font:700 11px var(--fm);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,.8)}
+  html body.tnx.vsx .tpb-av{margin-top:-46px}
+  html body.tnx.vsx .vs-mh{margin-top:36px}
+}
+@media(prefers-reduced-motion:reduce){html body.tnx.vsx .vs-bl i,html body.tnx.vsx .vs-gl:after,html body.tnx.vsx .vs-tk,html body.tnx.vsx .vs-tr{animation:none}}
