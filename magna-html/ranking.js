@@ -115,7 +115,7 @@
     var R = rowsFor(tab), P = past(tab);
     if (!R.length) { pn.appendChild(h('div', 'r2-emp', { equipos: 'Todavía no hay equipos.', jugadores: 'Todavía no hay jugadores.', goleadores: '⚽ Aún no hay goles. Aparecerán cuando se narren partidos.', mvp: '⭐ Aún no hay MVP. Se eligen en cada partido.', bits: 'Todavía no hay cuentas de miembros.' }[tab])); return; }
     R.forEach(function (r, i) { r.pos = i + 1; r.d = P ? (P[r.id] == null ? 'new' : P[r.id] - i) : null; });
-    podiumX(pn, R); summary(pn, R, P); movers(pn, R, P); tools(pn, R); if (view === 'table') list(pn, R); else gridX(pn, R); cmpBar();
+    (document.body.classList.contains('rdx') ? roadX : document.body.classList.contains('rcx') ? raceX : podiumX)(pn, R); summary(pn, R, P); movers(pn, R, P); tools(pn, R); if (view === 'table') list(pn, R); else gridX(pn, R); cmpBar();
     if (tab === 'equipos') { var leg = h('div', 'r2-leg'); leg.appendChild(h('b', null, 'Cómo se suman los puntos:')); [['Liga', 'league'], ['Champions', 'champions'], ['Mundial', 'mundial'], ['Otros torneos', 'tournament'], ['Amistoso', 'friendly']].forEach(function (x) { var s2 = h('span'); s2.appendChild(h('em', null, fmt(MAGNA.PTS[x[1]]))); s2.appendChild(document.createTextNode(' ' + x[0].toLowerCase())); leg.appendChild(s2); }); pn.appendChild(leg); }
   }
   function swipe(el) { var x0 = null, y0 = 0; el.addEventListener('touchstart', function (e) { if (e.target.closest('input,select,.r2-tbl')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -174,18 +174,18 @@
       c.appendChild(h('span', 'rkx-big', String(i + 1))); c.appendChild(h('i', 'rkx-dots'));
       if (i === 0) { var tg = h('span', 'rkx-tag', '👑 ' + lbl); tg.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); confetti(); }; tg.title = '¡Celebrar!'; c.appendChild(tg); }
       c.appendChild(portrait(r, 'rkx-ph'));
-      var pl = h('div', 'rkx-pl'), nm = h('b', 'rkx-nm'); nm.appendChild(nameOf(r, true)); pl.appendChild(nm); pl.appendChild(teamMini(r));
+      var pl = h('div', 'rkx-pl'); pl.dataset.pos = i + 1; var nm = h('b', 'rkx-nm'); nm.appendChild(nameOf(r, true)); pl.appendChild(nm); pl.appendChild(teamMini(r));
       var v = h('div', 'rkx-v'), vn = h('b', null, '0'); v.appendChild(vn); v.appendChild(h('small', null, T().unit)); pl.appendChild(v); countUp(vn, r.v, big); c.appendChild(pl);
       if (isMe(r)) c.classList.add('me'); pod.appendChild(c); if (r.p && window.MAGNA_COS && MAGNA_COS.card) { c.dataset.plc = r.p.id; } });
     pn.appendChild(pod);
     if (R.length >= 2 && tab !== 'bits') { var dz = h('button', 'r3-duelb rkx-duel', '⚔️ Duelo por el trono: ' + nmTxt(R[0]) + ' vs ' + nmTxt(R[1])); dz.type = 'button'; dz.onclick = function () { compare(R[0], R[1]); }; pn.appendChild(dz); } }
   function gridX(pn, R) { var k = q.trim().toLowerCase(), F = R.filter(function (r) { if (tf === 'free' && (!r.p || r.p.teamId)) return false; if (tf && tf !== 'free' && (!r.p || String(r.p.teamId) !== tf)) return false; if (!k) return true; return (nmTxt(r) + ' ' + subOf(r)).toLowerCase().indexOf(k) >= 0; });
-    if (!k && !tf) F = F.filter(function (r) { return r.pos > 3; });
+    if (!k && !tf) F = F.filter(function (r) { return r.pos > (document.body.classList.contains('rcx') || document.body.classList.contains('rdx') ? LANES : 3); });
     var g = h('div', 'rkx-grid'); if (!F.length) { if (k || tf) g.appendChild(h('div', 'r2-emp', 'Nadie coincide con tu búsqueda.')); pn.appendChild(g); return; }
     var big = tab === 'equipos' || tab === 'bits' || tab === 'ricos', L = R[0], lastZ = null, zoned = tab === 'jugadores' && !k && !tf;
     F.slice(0, shown).forEach(function (r, i) {
       if (zoned) { var tz = MAGNA.tierOf(r.media); if (tz.id !== lastZ) { lastZ = tz.id; var zd = h('div', 'r2-zone r3-zone rkx-zone'); zd.style.setProperty('--zc', tz.color); zd.appendChild(h('b', null, { elite: '💎 Zona Élite', oro: '🥇 Zona Oro', plata: '🥈 Zona Plata', bronce: '🥉 Zona Bronce' }[tz.id] || tz.name)); zd.appendChild(h('small', null, { elite: 'media 80 o más', oro: 'media 60 a 79', plata: 'media 40 a 59', bronce: 'menos de 40' }[tz.id] || '')); g.appendChild(zd); } }
-      var c = h('button', 'rkx-c' + (isMe(r) ? ' me' : '') + (cmp && cmp.id === r.id ? ' cmp' : '')); c.type = 'button'; c.id = 'rk-' + r.id; c.style.setProperty('--tc', colOf(r)); c.style.animationDelay = Math.min(i, 18) * 40 + 'ms';
+      var c = h('button', 'rkx-c' + (isMe(r) ? ' me' : '') + (cmp && cmp.id === r.id ? ' cmp' : '')); c.type = 'button'; c.id = 'rk-' + r.id; c.style.setProperty('--tc', colOf(r)); c.style.animationDelay = Math.min(i, 18) * 40 + 'ms'; c.style.setProperty('--p', Math.max(4, Math.min(100, L.v ? r.v / L.v * 100 : 0)).toFixed(1) + '%');
       c.appendChild(h('span', 'rkx-n', (r.pos < 10 ? '0' : '') + r.pos));
       var tx = h('span', 'rkx-tx'); tx.appendChild(h('small', null, r.t ? (r.tro ? r.tro + ' 🏆' : 'Equipo') : subOf(r))); var nb = h('b'); nb.appendChild(nameOf(r, true)); tx.appendChild(nb);
       var gp = Math.round((L.v - r.v) * 10) / 10, vl = h('em'); vl.appendChild(h('strong', null, valTxt(r) + ' ' + (r.v === 1 && T().unit === 'goles' ? 'gol' : T().unit))); vl.appendChild(document.createTextNode(gp > 0 ? '  −' + (big ? fmt(gp) : String(gp).replace('.', ',')) : '  = líder')); tx.appendChild(vl); c.appendChild(tx);
@@ -194,6 +194,70 @@
       c.onclick = function () { detail(r); }; g.appendChild(c); });
     pn.appendChild(g);
     if (F.length > shown) { var more = h('button', 'r2-more', 'Mostrar ' + Math.min(20, F.length - shown) + ' más (' + (F.length - shown) + ' restantes)'); more.type = 'button'; more.onclick = function () { shown += 20; render(); }; pn.appendChild(more); } }
+  // ---------- la carrera: cada uno corre en su carril hasta donde le alcanzan sus números ----------
+  var LANES = 10;
+  function raceX(pn, R) { var top = R.slice(0, LANES), L = R[0]; if (!top.length) return; var big = tab === 'equipos' || tab === 'bits' || tab === 'ricos';
+    var w = h('section', 'rc'), hd = h('div', 'rc-hd'), tt = h('div'); tt.appendChild(h('small', null, 'La carrera por la corona · ' + T().unit));
+    var gap = R[1] ? Math.round((L.v - R[1].v) * 10) / 10 : 0; tt.appendChild(h('b', null, R[1] ? (gap > 0 ? nmTxt(L) + ' saca ' + (big ? fmt(gap) : String(gap).replace('.', ',')) + ' de ventaja' : '¡Empate en la punta!') : nmTxt(L) + ' corre solo')); hd.appendChild(tt);
+    var rp = h('button', 'rc-rp', '🏁 Repetir carrera'); rp.type = 'button'; hd.appendChild(rp); w.appendChild(hd);
+    var tr = h('div', 'rc-tr'); tr.appendChild(h('div', 'rc-st', 'Salida')); var fin = h('div', 'rc-fin'); fin.appendChild(h('span', 'cr', '👑')); tr.appendChild(fin);
+    top.forEach(function (r, i) { var p = L.v > 0 ? Math.max(6, Math.min(100, r.v / L.v * 100)) : 6, ln = h('button', 'rc-ln' + (i === 0 ? ' lead' : '') + (isMe(r) ? ' me' : '')); ln.type = 'button'; ln.style.setProperty('--tc', colOf(r)); ln.style.setProperty('--p', p.toFixed(1)); ln.style.setProperty('--i', i);
+      ln.appendChild(h('span', 'no', String(r.pos).padStart(2, '0')));
+      var run = h('span', 'run'); run.appendChild(h('i', 'trail')); var who = h('span', 'who'); var du = h('span', 'dust'); for (var d = 0; d < 5; d++) du.appendChild(h('i')); who.appendChild(du); var av = portrait(r, 'av'); who.appendChild(av); var tx = h('span', 'tx'); tx.appendChild(h('b', null, nmTxt(r))); tx.appendChild(h('em', null, valTxt(r) + ' ' + (r.v === 1 && T().unit === 'goles' ? 'gol' : T().unit))); who.appendChild(tx); if (i === 0) who.appendChild(h('span', 'crown', '👑')); run.appendChild(who); ln.appendChild(run);
+      var g = i ? Math.round((L.v - r.v) * 10) / 10 : 0; ln.appendChild(h('span', 'gp', i ? (g > 0 ? '−' + (big ? fmt(g) : String(g).replace('.', ',')) : '=') : 'Líder'));
+      ln.onclick = function () { detail(r); }; tr.appendChild(ln); });
+    w.appendChild(tr);
+    if (R.length > LANES) w.appendChild(h('p', 'rc-more', 'Y ' + (R.length - LANES) + ' más en la tabla de abajo ↓'));
+    pn.appendChild(w);
+    // efectos: cuenta regresiva, polvo al correr, llegada con rebote, foto finish y confeti cuando el líder cruza la meta
+    var cd = h('div', 'rc-cd'); tr.appendChild(cd); var fl = h('div', 'rc-flash'); tr.appendChild(fl);
+    var close = R[1] && L.v > 0 && (L.v - R[1].v) / L.v < .1, T0 = [];
+    function clr() { T0.forEach(clearTimeout); T0 = []; }
+    function at(ms, f) { T0.push(setTimeout(f, ms)); }
+    function go() { clr(); w.classList.remove('on', 'done', 'fin'); [].forEach.call(tr.querySelectorAll('.rc-ln'), function (x) { x.classList.remove('in'); }); void w.offsetWidth;
+      var quick = RM(), steps = quick ? [] : ['3', '2', '1', '¡YA!'];
+      steps.forEach(function (n, k) { at(k * 520, function () { cd.textContent = n; cd.className = 'rc-cd show' + (k === 3 ? ' go' : ''); }); });
+      var t0 = steps.length * 520; at(t0, function () { cd.className = 'rc-cd'; w.classList.add('on'); });
+      [].forEach.call(tr.querySelectorAll('.rc-ln'), function (x, i) { at(t0 + 1500 + i * 90, function () { x.classList.add('in'); }); });
+      at(t0 + 1500, function () { w.classList.add('fin'); fl.className = 'rc-flash show'; if (close) { var pf = h('span', 'rc-pf', '📸 Foto finish'); tr.appendChild(pf); at(1800, function () { pf.remove(); }); } if (tab !== 'bits') confetti(); });
+      at(t0 + 2600, function () { w.classList.add('done'); fl.className = 'rc-flash'; }); }
+    rp.onclick = go;
+    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); go(); } }, { threshold: .35 }); io.observe(w); } else setTimeout(go, 60); }
+  // ---------- camino de trofeos: un camino que sube hacia el castillo; cada uno parado a la altura de sus números ----------
+  function roadX(pn, R) { var top = R.slice(0, LANES), L = R[0]; if (!top.length) return; var n = top.length, big = tab === 'equipos' || tab === 'bits' || tab === 'ricos', NS = 'http://www.w3.org/2000/svg';
+    var w = h('section', 'rd'), sky = h('div', 'rd-sky'); w.appendChild(sky);
+    var hd = h('div', 'rd-hd'); hd.appendChild(h('small', null, 'Camino de trofeos · ' + T().unit)); var gap = R[1] ? Math.round((L.v - R[1].v) * 10) / 10 : 0;
+    hd.appendChild(h('b', null, R[1] ? (gap > 0 ? nmTxt(L) + ' está en la cima' : '¡Empate en la cima!') : nmTxt(L) + ' está en la cima')); if (R[1] && gap > 0) hd.appendChild(h('span', null, nmTxt(R[1]) + ' sube a ' + (big ? fmt(gap) : String(gap).replace('.', ',')) + ' ' + T().unit + ' de alcanzarlo')); w.appendChild(hd);
+    var mob = innerWidth < 700, H = (mob ? 150 : 175) * (n + 1) + 120, W = 1000, svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('class', 'rd-svg'); svg.setAttribute('preserveAspectRatio', 'none');
+    var box = h('div', 'rd-box'); box.style.height = H + 'px'; box.appendChild(svg); w.appendChild(box); pn.appendChild(w);
+    // el camino: zigzag suave de abajo (salida) hacia arriba (castillo)
+    var turns = Math.max(3, Math.ceil(n / 2)), amp = mob ? 260 : 300, pts = []; for (var k = 0; k <= turns; k++) { var y = H - 60 - (H - 160) * k / turns; pts.push([W / 2 + (k % 2 ? amp : -amp) * (k === turns ? 0 : 1), y]); }
+    var d = 'M' + W / 2 + ' ' + (H - 20) + ' L' + pts[0][0] + ' ' + pts[0][1]; for (var k2 = 1; k2 < pts.length; k2++) { var a0 = pts[k2 - 1], a1 = pts[k2], my = (a0[1] + a1[1]) / 2; d += ' C' + a0[0] + ' ' + my + ' ' + a1[0] + ' ' + my + ' ' + a1[0] + ' ' + a1[1]; }
+    function path(cls) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', cls); svg.appendChild(p); return p; }
+    path('rd-p0'); path('rd-p1'); var lit = path('rd-p2'); path('rd-p3');
+    var len = lit.getTotalLength ? lit.getTotalLength() : 3000; lit.style.strokeDasharray = len; lit.style.strokeDashoffset = len;
+    // dónde va cada uno: según su valor, pero sin encimarse
+    var tt = [], gapMin = .82 / n; top.forEach(function (r, i) { var f = L.v > 0 ? r.v / L.v : 0, t = .1 + .86 * Math.max(0, Math.min(1, f)); if (i) t = Math.min(t, tt[i - 1] - gapMin); tt.push(Math.max(.04, t)); });
+    // hitos del camino
+    [.25, .5, .75].forEach(function (f) { var pt = lit.getPointAtLength(len * (.1 + .86 * f)), m = h('span', 'rd-ms'); m.style.left = pt.x / W * 100 + '%'; m.style.top = pt.y + 'px'; m.appendChild(h('i', null, '🏆')); m.appendChild(h('small', null, big ? fmt(L.v * f) : String(Math.round(L.v * f * 10) / 10).replace('.', ','))); box.appendChild(m); });
+    var gate = h('div', 'rd-gate'); gate.appendChild(h('span', null, '👑')); gate.appendChild(h('b', null, 'La cima')); box.appendChild(gate);
+    var start = h('div', 'rd-start', 'Salida'); box.appendChild(start);
+    var nodes = top.map(function (r, i) { var pt = lit.getPointAtLength(len * tt[i]), side = pt.x < W / 2 ? 'r' : 'l', nd = h('button', 'rd-n ' + side + (i === 0 ? ' lead' : '') + (isMe(r) ? ' me' : '')); nd.type = 'button'; nd.style.left = pt.x / W * 100 + '%'; nd.style.top = pt.y + 'px'; nd.style.setProperty('--tc', colOf(r)); nd.dataset.t = tt[i];
+      var md = h('span', 'md'); md.appendChild(portrait(r, 'av')); md.appendChild(h('em', 'ps', String(r.pos))); nd.appendChild(md);
+      var cd = h('span', 'cd'); cd.appendChild(h('b', null, nmTxt(r))); var vv = h('strong', null, valTxt(r)); cd.appendChild(vv); cd.appendChild(h('small', null, (r.v === 1 && T().unit === 'goles' ? 'gol' : T().unit) + (i ? ' · −' + (big ? fmt(L.v - r.v) : String(Math.round((L.v - r.v) * 10) / 10).replace('.', ',')) : ' · líder'))); nd.appendChild(cd);
+      if (i === 0) nd.appendChild(h('span', 'crown', '👑'));
+      nd.onclick = function () { detail(r); }; box.appendChild(nd); return nd; });
+    if (R.length > LANES) w.appendChild(h('p', 'rd-more', 'Y ' + (R.length - LANES) + ' más en la tabla de abajo ↓'));
+    // cuando el camino aparece en pantalla, la luz sube desde la salida y cada uno aparece cuando la luz lo alcanza
+    var f = 0, t0 = 0, run = false;
+    function paint() { lit.style.strokeDashoffset = (len * (1 - f)).toFixed(0); sky.style.setProperty('--sy', (f * 60).toFixed(1) + 'px');
+      nodes.forEach(function (nd) { nd.classList.toggle('in', f >= Number(nd.dataset.t) - .01); }); gate.classList.toggle('in', f > .97);
+      if (f >= 1 && !w.classList.contains('top')) { w.classList.add('top'); if (!RM() && tab !== 'bits') confetti(); } }
+    function step(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 2800); f = 1 - Math.pow(1 - k, 2.2); paint(); if (k < 1 && document.body.contains(w)) requestAnimationFrame(step); else run = false; }
+    function play() { if (run) return; run = true; f = 0; t0 = 0; w.classList.remove('top'); if (RM()) { f = 1; paint(); run = false; return; } requestAnimationFrame(step); }
+    paint();
+    if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: .15 }); io.observe(box); } else play();
+    var sk = h('button', 'rd-skip', '↻ Subir otra vez'); sk.type = 'button'; sk.onclick = function () { box.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block: 'start' }); setTimeout(play, 350); }; hd.appendChild(sk); }
   // ---------- movimientos de la semana ----------
   function movers(pn, R, P) { if (!P) return; var up = R.filter(function (r) { return typeof r.d === 'number' && r.d > 0; }).sort(function (a, b) { return b.d - a.d; }).slice(0, 3), dn = R.filter(function (r) { return typeof r.d === 'number' && r.d < 0; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3), nw = R.filter(function (r) { return r.d === 'new'; }).slice(0, 3);
     if (!up.length && !dn.length && !nw.length) return; var w = h('div', 'r3-mv');
