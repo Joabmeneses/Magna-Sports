@@ -47,7 +47,7 @@
     var nota = x.rated ? String(Math.round(x.sum / x.rated * 10) / 10).replace('.', ',') : '—', nTit = (x.titles || []).length + bo, pct = x.pj ? Math.round(x.w / x.pj * 100) : 0;
     // ---------- el pase: parte de arriba holográfica ----------
     var tk = h('div', 'tk'), tt = h('div', 'tk-top'); tt.appendChild(h('i', 'tk-hole l')); tt.appendChild(h('i', 'tk-hole r'));
-    var eqp = eq.plate && M.item(eq.plate); if (eqp && eqp.type === 'plate' && window.MAGNA_COS && MAGNA_COS.banner) { MAGNA_COS.banner(tt, eqp.style); tt.classList.add('tk-pl'); if (eqp.lv) tt.dataset.plv = eqp.lv; }
+    var eqp = eq.plate && M.item(eq.plate); if (!(eqp && eqp.type === 'plate' && window.MAGNA_COS && MAGNA_COS.banner)) eqp = null;
     var hd = h('div', 'tk-hd'); hd.appendChild(h('small', null, 'MAGNA ARENA · PASE DE ' + (role === 'coach' ? 'DT' : 'JUGADOR'))); tt.appendChild(hd);
     // foto con su marco (cosmético)
     var av = h('div', 'pf-av tk-av'), pt = h('div', 'pf-pt'), img = M.pav(p.id) || (prof && prof.avatar && /^a\d\d$/.test(prof.avatar) ? 'avatars/' + prof.avatar + '.webp' : null);
@@ -58,7 +58,11 @@
     var nm = h('div', 'tk-nm'); nm.innerHTML = '<svg class="tk-orb" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="200" cy="60" rx="194" ry="40" transform="rotate(-8 200 60)"/></svg>';
     var pn = M.pn(p.name, p.id, { plain: true, title: true });
     if (prof) { M.nameStyle(pn, eq); var ti = eq.title && M.item(eq.title), old = pn.querySelector('.mpn-t'); if (old) old.remove(); if (ti && ti.type === 'title') pn.appendChild(h('small', 'mpn-t tr-' + (ti.rarity || 'comun'), ti.name)); pn.removeAttribute('data-pn'); }
-    pn.classList.add('tk-pn'); nm.appendChild(pn); tt.appendChild(nm);
+    // la placa ya es el fondo del pase: el nombre va sin su cajita de placa
+    pn.className = pn.className.replace(/(^|\s)pl-\S+/g, ' ').trim(); pn.classList.add('in-plh'); delete pn.dataset.plv;
+    pn.classList.add('tk-pn'); nm.appendChild(pn);
+    // la placa es la tarjeta del nombre: una franja con su arte, como en el juego
+    if (eqp) { var band = h('div', 'tk-plate'); MAGNA_COS.banner(band, eqp.style); if (eqp.lv) band.dataset.plv = eqp.lv; band.appendChild(nm); tt.appendChild(band); nm.classList.add('on-pl'); } else tt.appendChild(nm);
     tt.appendChild(h('div', 'tk-rl', '+ ' + roleTx.toUpperCase() + ' +'));
     var tmr = h('div', 'tk-tm'); if (tm) { tmr.appendChild(M.crest(tm.id, tm.name, 22)); tmr.appendChild(h('span', null, (coachOf && !t ? 'DT de ' : '') + tm.name)); } else tmr.appendChild(h('span', null, 'Agente libre')); tt.appendChild(tmr);
     tt.appendChild(h('i', 'tk-pill'));

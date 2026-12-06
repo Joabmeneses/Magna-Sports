@@ -142,3 +142,14 @@ body.jpx .mv-guide em{color:#9a93b0!important}
   body.jpx .tk-bc{width:120px}
 }
 @media (prefers-reduced-motion:reduce){body.jpx .tk-top{animation:none}}
+
+/* placa: franja con su arte detrás del nombre (proporción de placa) */
+body.jpx .tk-plate{position:relative;isolation:isolate;width:calc(100% + 16px);margin:6px -8px 0;aspect-ratio:3/1;max-height:150px;display:grid;place-items:center;overflow:hidden;border-radius:10px;box-shadow:0 0 0 2px var(--tk-ink),6px 6px 0 rgba(18,16,24,.85)}
+body.jpx .tk-plate>.pbx{position:absolute;inset:0;z-index:0}
+body.jpx .tk-plate:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(10,9,13,.55),rgba(10,9,13,.1) 60%,transparent)}
+body.jpx .tk-plate .tk-nm{position:relative;z-index:2;padding:6px 10px}
+body.jpx .tk-plate .tk-nm .tk-pn{color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.75)}
+body.jpx .tk-plate .tk-orb ellipse{stroke:rgba(255,255,255,.85)}
+/* marco: el avatar centrado con aire para que el marco no choque con el resto */
+body.jpx .pf-av.tk-av{margin:14px 0 6px!important}
+body.jpx .tk-myf{margin-top:4px!important}
