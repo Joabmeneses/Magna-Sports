@@ -55,18 +55,21 @@ var MAGNA = (function () {
   function mScale() { var px = (S.mrules || {}).priceX; if (typeof px === 'number' && px > 0) return px; return S.mscale > 0 ? S.mscale : mAutoScale(); }
   function mIsLegend(p) { return pMedia(p) >= 101; }
   function mDemand(pid) { var tm = {}; (S.offers || []).forEach(function (o) { if (o.player === pid && mOfferAlive(o)) tm[o.buyer] = 1; }); var a = mAuction(pid); if (a) a.bids.forEach(function (b) { tm[b.team] = 1; }); var n = Object.keys(tm).length; return { n: n, f: 1 + Math.min(0.3, 0.08 * n) }; }
+  // Peso de cada título en el prestigio (los de temporadas pasadas valen la mitad)
+  var TITLEW = { mundial: 0.20, champions: 0.15, omega: 0.12, liga: 0.10, supernova: 0.08, centerium: 0.06, magnacup: 0.05, rey: 0.05, oro: 0.04, other: 0.05 };
   // Factores del jugador: forma, rol, experiencia, prestigio y contrato (se guardan al publicar desde el panel).
   function mFactorsLive(p) { var x = playerStats()[p.id] || {}, rc = (x.recent || []).slice(-5), rated = rc.filter(function (r) { return r[1] != null; }), form = 1;
     if (rated.length >= 2) form = 1 + (rated.reduce(function (a, r) { return a + r[1]; }, 0) / rated.length - 7) * 0.1; else if (rc.length >= 3) form = 0.9 + 0.2 * rc.filter(function (r) { return r[0]; }).length / rc.length;
     form = Math.max(0.8, Math.min(1.2, form));
     var role = !p.teamId ? 1 : p.slot === 'reserve' ? 0.92 : 1.05, pj = x.pj || 0, exp = pj < 3 ? 0.85 : pj < 8 ? 0.93 : 1;
-    var prest = 1 + Math.min(0.25, 0.04 * (x.titles || []).length + 0.01 * (x.mvp || 0) + 0.1 * ballonCount(p.id));
+    var tw = 0; (x.tdet || (x.titles || []).map(function (n) { return { n: n, k: 'other', cur: false }; })).forEach(function (q) { var w = TITLEW[q.k] || TITLEW.other; tw += q.cur ? w : w / 2; });
+    var prest = 1 + Math.min(0.8, tw + 0.01 * (x.mvp || 0) + 0.15 * ballonCount(p.id));
     var ct = (S.contracts || []).filter(function (c) { return c.playerId === p.id && c.ends; })[0], contract = 1;
     if (ct && p.teamId) { var left = (Date.parse(ct.ends + 'T00:00:00Z') - Date.now()) / 86400e3; contract = left < 30 ? 0.8 : left < 90 ? 0.9 : 1; }
     var r2 = function (v) { return Math.round(v * 100) / 100; }, f = { form: r2(form), role: r2(role), exp: r2(exp), prest: r2(prest), contract: r2(contract) };
-    f.total = r2(Math.max(0.6, Math.min(1.6, f.form * f.role * f.exp * f.prest * f.contract))); return f; }
+    f.total = r2(Math.max(0.6, Math.min(2.2, f.form * f.role * f.exp * f.prest * f.contract))); return f; }
   function mFactors(p) { if (p && p.vfx && p.vf != null) { var f = {}, k; for (k in p.vfx) f[k] = p.vfx[k]; f.total = p.vf; return f; } return mFactorsLive(p); }
-  function mValue(p) { if (!p) return 0; return mNice(mBase(pMedia(p)) * Math.max(0.6, Math.min(1.6, mFactors(p).total)) * mDemand(p.id).f * mScale()); }
+  function mValue(p) { if (!p) return 0; return mNice(mBase(pMedia(p)) * Math.max(0.6, Math.min(2.2, mFactors(p).total)) * mDemand(p.id).f * mScale()); }
   function mPrice(m) { return mNice(mBase(m) * mScale()); }
   function mClause(p) { var R = mRules(); return mNice(mValue(p) * (mIsLegend(p) ? Math.max(3, R.clauseX) : R.clauseX)); }
   function mBuyNow(p) { return mIsLegend(p) ? null : mNice(mValue(p) * mRules().buyNowX); }
@@ -441,16 +444,17 @@ var MAGNA = (function () {
       S.matches.forEach(function (m) { if (m.type !== T.type || m.cid !== T.c.id || m.status !== 'finished' || !m.live) return; var sd = m.home === T.team ? 'h' : m.away === T.team ? 'a' : null; if (!sd) return;
         ((m.live.lineup && m.live.lineup[sd]) || []).forEach(function (id) { who[id] = 1; }); (m.live.ev || []).forEach(function (e) { if (e.k === 'sub' && e.side === sd && e.in) who[e.in] = 1; }); });
       if (!Object.keys(who).length) S.players.forEach(function (p) { if (p.teamId === T.team) who[p.id] = 1; });
-      Object.keys(who).forEach(function (id) { var x = st[id]; if (!x) return; x.titles = x.titles || []; x.titles.push(T.c.name); x.floor = (x.floor || 15) + T.w; }); });
+      var tk0 = T.type === 'league' ? 'liga' : tier(T.c), cms = S.matches.filter(function (m) { return m.cid === T.c.id && m.type === (T.type === 'league' ? 'league' : 'tournament'); }), sn = seasonFrom(), cur = sn == null || (cms.length && cms.some(function (m) { return inSeason(m); }));
+      Object.keys(who).forEach(function (id) { var x = st[id]; if (!x) return; x.titles = x.titles || []; x.titles.push(T.c.name); (x.tdet = x.tdet || []).push({ n: T.c.name, k: tk0, cur: !!cur }); x.floor = (x.floor || 15) + T.w; }); });
     // Un título del historial (por ejemplo «Champions III») reemplaza al título anterior genérico del jugador con el mismo nombre («Champions»): es el mismo trofeo, no se cuenta dos veces.
     var prevLeft = {}; S.players.forEach(function (p) { prevLeft[p.id] = (p.prevTitles || []).slice(); });
     (S.history || []).forEach(function (e) { (e.champIds || []).forEach(function (id) { var x = st[id], p = by(S.players, id); if (!x || !p) return; var L = prevLeft[id] || [], k = -1;
       L.forEach(function (n, i) { if (k < 0 && hnk(n) === hnk(e.name)) k = i; }); if (k < 0) L.forEach(function (n, i) { if (k < 0 && hnk(baseName(n)) === hnk(baseName(e.name)) && editionNo(n) == null) k = i; });
-      if (k >= 0) L.splice(k, 1); x.titles = x.titles || []; x.titles.push(e.name); x.floor = (x.floor || 15) + (e.mundial ? 15 : 10); }); });
+      if (k >= 0) L.splice(k, 1); x.titles = x.titles || []; x.titles.push(e.name); (x.tdet = x.tdet || []).push({ n: e.name, k: e.mundial ? 'mundial' : e.cat === 'champions' ? 'champions' : e.cat === 'liga' ? 'liga' : tier({ name: e.name }), cur: false }); x.floor = (x.floor || 15) + (e.mundial ? 15 : 10); }); });
     // Títulos anteriores (historial cargado por la administración): Mundial +15, otros +10, igual que los del sitio.
     // MVP y goles anteriores al sitio (totales cargados a mano): suman a sus números e insignias, no cambian la media
     S.players.forEach(function (p) { var x = st[p.id], pv = p.prevStats; if (!x || !pv) return; x.mvp += Number(pv.mvp) || 0; x.g += Number(pv.g) || 0; });
-    S.players.forEach(function (p) { var x = st[p.id]; (prevLeft[p.id] || []).forEach(function (n) { x.titles = x.titles || []; x.titles.push(n); x.floor = (x.floor || 15) + (/mundial|world/i.test(n) ? 15 : 10); }); });
+    S.players.forEach(function (p) { var x = st[p.id]; (prevLeft[p.id] || []).forEach(function (n) { x.titles = x.titles || []; x.titles.push(n); (x.tdet = x.tdet || []).push({ n: n, k: /liga/i.test(n) ? 'liga' : tier({ name: n }), cur: false }); x.floor = (x.floor || 15) + (/mundial|world/i.test(n) ? 15 : 10); }); });
     Object.keys(st).forEach(function (id) { var x = st[id]; if (x.rated) x.nota = Math.round(x.sum / x.rated * 10) / 10; x.titles = x.titles || []; x.floor = x.floor ? Math.min(60, x.floor) : 10; if (x.floor > x.media) x.media = x.floor; if (!x.pj) return;
       x.opp = Math.round(x.opp / x.pj); var avg = x.score / x.pj, wgt = x.pj / (x.pj + 3);
       x.media = Math.max(x.floor, Math.min(100, Math.round(10 + (avg - 10) * wgt))); });
