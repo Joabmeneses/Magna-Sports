@@ -3,8 +3,9 @@
 <title>Magna Arena · Noticias</title>
 <meta name="description" content="Noticias de la comunidad Magna Sports: ligas, torneos, fichajes, resultados y comunicados oficiales.">
 <meta property="og:title" content="Noticias · Magna Arena"><meta property="og:description" content="Lo último de la comunidad Magna Sports."><meta property="og:image" content="logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&family=Archivo+Black&family=Space+Mono:wght@400;700&display=swap"><link rel="stylesheet" href="site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&family=Archivo+Black&family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,900;1,800;1,900&family=Anton&display=swap"><link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="calle.css">
+<link rel="stylesheet" href="tv.css?v=13">
 <style>
 body.nwp{background:#0b0a1f}
 body.nwp:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45% 35% at 0 0,rgba(255,90,54,.22),transparent 70%),radial-gradient(40% 35% at 100% 10%,rgba(139,92,246,.28),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgba(34,211,238,.12),transparent 70%)}
@@ -319,28 +320,38 @@ html body.nwp .cmp .cmp-ti{font:900 17px "Archivo Black",Archivo,sans-serif}html
 html body.nwp .cmp-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}html body.nwp .cmp-n{flex:1;color:#b9aee0;font:700 11px "Space Mono",monospace}html body.nwp .cmp-r small{color:#b9aee0;font:700 11px "Space Mono",monospace}
 @media(max-width:600px){html body.nwp .pst-c{font-size:12px!important;gap:5px!important}html body.nwp .rp-e{width:40px;height:40px;font-size:26px}}
 @media(prefers-reduced-motion:reduce){html body.nwp .rp-e,html body.nwp .rpick,html body.nwp .rbtn.on .rb-e{animation:none}}
-</style></head>
-<body class="nwp ac ck"><header class="top" id="top"></header><script src="nav.js"></script>
-<main class="wrap">
-  <section class="nh">
-    <div><div class="ey"><i></i>Magna Sports · Comunidad</div><h1 class="x" aria-label="Noticias"><span>N</span><span>O</span><span>T</span><span>I</span><span>C</span><span>I</span><span>A</span><span>S</span></h1>
-      <p class="sub">Lo último de Magna Sports: ligas, torneos, fichajes, resultados y comunicados oficiales.</p>
-      <div class="nh-ks" id="nhStats"></div><a class="ncreate" id="create" href="admin.html#crear-noticia" hidden>+ Crear noticia</a></div>
-    <img class="nh-m" src="mascota/senalando.webp" alt="" decoding="async">
-    <i class="nh-pp" style="left:8%;bottom:-40px"></i><i class="nh-pp" style="left:46%;bottom:-40px;animation-delay:-3s"></i><i class="nh-pp" style="left:70%;bottom:-40px;animation-delay:-6s"></i>
+</style>
+<link rel="stylesheet" href="noticias-x.css?v=3"><link rel="stylesheet" href="noticias-xf.css?v=2"></head>
+<body class="tv nwp nwx nxf ac ck"><header class="top" id="top"></header><script src="nav.js"></script>
+<main class="xf-page">
+  <aside class="xf-l">
+    <div class="xf-brand"><small>Magna Sports</small><h1>Noticias</h1><p id="nxDate"></p></div>
+    <div class="ftr xf-cats" id="ftr" role="tablist" aria-label="Categorías"></div>
+    <button class="xf-reels" type="button" data-reels><span>▶</span> Modo Reels</button>
+    <button class="xf-btn" id="xfPost" type="button" hidden>+ Publicar</button><a class="xf-btn" id="create" href="admin.html#crear-noticia" hidden>+ Crear noticia</a>
+  </aside>
+  <section class="xf-mid" aria-label="Noticias">
+    <div class="xf-tabs" role="tablist"><button class="xt-tab on" data-t="para" type="button" role="tab" aria-selected="true">Para ti</button><button class="xt-tab" data-t="sig" type="button" role="tab" aria-selected="false">Siguiendo</button></div>
+    <div id="xtl"><div class="xp-ld">Cargando noticias…</div></div>
+    <div class="xf-more-w"><button class="xf-more" id="more" type="button" hidden>Mostrar más noticias</button></div>
   </section>
-  <div class="tk" id="tk" hidden><div class="tk-l"><i></i>Última hora</div><div class="tk-v"><div class="tk-t" id="tkT"></div></div></div>
-  <section id="featWrap" hidden><div class="sec-t"><h2 class="x" id="featT">Destacadas</h2></div><div class="feat" id="feat" tabindex="0" aria-roledescription="carrusel"></div></section>
-  <div class="sec-t"><h2 class="x">Publicaciones</h2><span class="cnt" id="cnt"></span></div>
-  <div class="nbar"><div class="ftr" id="ftr" role="tablist" aria-label="Categorías"></div><div class="srch"><input class="search" id="q" type="search" placeholder="Buscar noticia…" aria-label="Buscar noticia"></div></div>
-  <div class="nlay">
-    <div><div class="ng" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-      <div class="more"><button class="rd" id="more" hidden>Ver más noticias</button></div></div>
-    <aside class="side-w"><div class="side ag-box"><h3>Cuentas oficiales</h3><div id="agL"></div></div><div class="side" id="topN" hidden><h3 id="topT">Lo más reaccionado</h3><div id="topL"></div></div></aside>
-  </div>
-  <p class="foot">Magna Sports es una comunidad independiente y gratuita. No es una plataforma oficial de Supercell ni está afiliada a ella.</p>
+  <aside class="xf-r">
+    <div class="xf-q srch"><input class="search" id="q" type="search" placeholder="Buscar noticias" aria-label="Buscar noticia"><span class="cnt" id="cnt"></span></div>
+    <div class="xf-box" id="topN" hidden><h3 id="topT">Tendencias</h3><div id="topL"></div></div>
+    <div class="xf-box"><h3>A quién seguir</h3><div id="agL"></div></div>
+    <p class="xf-foot">Magna Sports es una comunidad independiente y gratuita. No es una plataforma oficial de Supercell ni está afiliada a ella.</p>
+  </aside>
+  <div hidden><div id="tk"><div id="tkT"></div></div><div id="nhStats"></div></div>
 </main>
+<button class="xf-fab" type="button" data-reels aria-label="Abrir modo Reels">▶</button>
+<div class="xf-ov" id="xfOv" hidden role="dialog" aria-modal="true" aria-label="Noticias en modo Reels">
+  <button class="xf-x" id="xfClose" type="button" aria-label="Cerrar modo Reels">×</button>
+  <div class="rl-mid"><div class="rl-frame"><div class="rl-prog" id="rlProg" aria-hidden="true"></div><div class="rl-feed" id="grid" tabindex="0" aria-label="Noticias, desliza hacia arriba para ver la siguiente"></div></div>
+    <div class="rl-nav"><button id="rlUp" type="button" aria-label="Noticia anterior">↑</button><button id="rlDn" type="button" aria-label="Noticia siguiente">↓</button></div></div>
+  <aside class="rl-side" id="rlSide" aria-label="Comentarios"></aside>
+</div>
 <div id="toast2" role="status"></div>
-<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js"></script><script src="live.js" defer></script><script src="news-core.js"></script><script src="accounts.js"></script><script src="noticias.js"></script>
+<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js"></script><script src="live.js" defer></script><script src="news-core.js"></script><script src="accounts.js"></script><script src="noticias.js?v=8"></script>
 <script src="mov.js" defer></script>
+<script src="tv.js"></script>
 </body></html>

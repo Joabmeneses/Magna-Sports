@@ -1,0 +1,44 @@
+/* ===== Champions · la página original con el estilo nuevo del sitio (negro, morado y rojo suave) ===== */
+html body.chx{--ink-f:"Anton",Impact,"Arial Narrow",sans-serif;--cpu:#7c4dff;--cpu2:#a78bfa;--crd:#ff5a6a}
+/* portada: el papel rasgado pasa a negro y morado */
+html body.ck.chx.chx.chx main>section.top{margin-top:clamp(18px,3vw,34px)!important;padding:clamp(22px,3vw,34px) clamp(18px,3vw,34px)!important;background:radial-gradient(70% 90% at 100% 0%,rgba(124,77,255,.28),transparent 65%),radial-gradient(50% 70% at 0% 100%,rgba(255,90,106,.12),transparent 70%),#100e17!important;border:1px solid rgba(241,238,247,.12)!important;border-radius:0!important;clip-path:none!important;box-shadow:none!important;transform:none!important;color:var(--pap)!important}
+html body.ck.chx.chx.chx main>section.top:before,html body.ck.chx.chx.chx main>section.top:after{display:none!important}
+html body.ck.chx.chx.chx main>section.top .tag{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;padding:0!important;font:700 11px var(--mono)!important;letter-spacing:.2em!important;text-transform:uppercase!important}
+html body.ck.chx.chx.chx main>section.top .tag,html body.ck.chx.chx.chx main>section.top .tag span{color:var(--crd)!important}
+html body.ck.chx.chx.chx main>section.top .tag .lv{background:var(--crd)!important;box-shadow:0 0 8px var(--crd)!important}
+html body.ck.chx.chx.chx main>section.top h1.x{margin:8px 0 10px!important;font:400 clamp(64px,11vw,140px)/.86 var(--ink-f)!important;font-style:normal!important;letter-spacing:.005em!important;text-transform:uppercase!important;color:var(--pap)!important;-webkit-text-fill-color:var(--pap)!important;text-shadow:none!important;background:none!important;transform:none!important}
+html body.ck.chx.chx.chx main>section.top .sub,html body.ck.chx.chx.chx main>section.top p{color:#bdb6d2!important;max-width:62ch;font:500 15px/1.55 var(--hd)!important}
+html body.ck.chx.chx.chx main>section.top a[href^="prediccion.html"]{background:linear-gradient(90deg,var(--crd),var(--cpu))!important;color:#fff!important;border-radius:0!important;box-shadow:none!important;border:0!important;font:700 12px var(--mono)!important;letter-spacing:.08em!important;text-transform:uppercase!important;text-decoration:none!important;padding:11px 16px!important}
+/* pestañas */
+html body.chx .top .tabs{display:inline-flex!important;gap:0!important;padding:0!important;border:1px solid rgba(241,238,247,.14)!important;border-radius:0!important;background:none!important;box-shadow:none!important;margin-top:18px!important}
+html body.chx .top .tabs button{border:0!important;border-left:1px solid rgba(241,238,247,.14)!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;color:#bdb6d2!important;font:700 11.5px var(--mono)!important;letter-spacing:.12em!important;text-transform:uppercase!important;padding:12px 18px!important}
+html body.chx .top .tabs button:first-child{border-left:0!important}
+html body.chx .top .tabs button.on{background:var(--pap)!important;color:#0a090d!important}
+/* tabla: azul pasa a morado */
+html body.chx .ust{border-color:#000!important;box-shadow:10px 10px 0 var(--cpu)!important;background:linear-gradient(160deg,#1c1238,#100c22 60%,#22164a)!important}
+html body.chx .ust-h h3{text-shadow:3px 3px 0 var(--cpu)!important}
+html body.chx .ust-h span,html body.chx .ust-t th{color:#b9a8ee!important}
+html body.chx .ust-t tr.d{--zc:var(--cpu);--zt:#fff;--rb:#2a1d5c;--rb2:#31226a;--rc:#fff}
+html body.chx .ust-t tr.p{--zc:var(--crd);--zt:#fff;--rb:#f3efff;--rb2:#e9e2fd;--rc:#1c1238}
+html body.chx .ust-t tr.e{--zc:#e9e6f0;--zt:#1c1238;--rb:#ffffff;--rb2:#f2f0f6;--rc:#1c1238}
+html body.chx .ust-t tr.n{--zc:#3e2c80;--zt:#fff;--rb:#2a1d5c;--rb2:#31226a;--rc:#fff}
+html body.chx .ust-t tr.cut td{border-top-color:var(--crd)!important}html body.chx .ust-t tr.cut2 td{border-top-color:var(--cpu2)!important}
+html body.chx .ust-r .p span{color:#ff9aa5!important}
+html body.chx .ust-j{background:rgba(167,139,250,.08)!important}html body.chx .ust-m{background:#2a1d5c!important}html body.chx .ust-j b,html body.chx .ust-m em small{color:#b9a8ee!important}
+/* fichas de zona, controles y textos */
+html body.chx .zc{border-radius:0!important;border-color:rgba(241,238,247,.14)!important;color:#d9d4e6!important;font:700 11px var(--mono)!important;letter-spacing:.06em}
+html body.chx .note,html body.chx .sub2{color:#8f88a6!important}
+/* eliminatorias */
+html body.chx .lockko{border-radius:0!important;border:1px dashed rgba(167,139,250,.35)!important;background:radial-gradient(70% 90% at 50% 0,rgba(124,77,255,.22),transparent 70%),#100e17!important}
+html body.chx .lockko h3{font:400 clamp(26px,3.4vw,38px)/1 var(--ink-f)!important;text-transform:uppercase;color:var(--pap)!important}
+html body.chx .lockko p,html body.chx .lockko small{color:#bdb6d2!important}
+html body.chx .lockko .lk-p i{background:linear-gradient(90deg,var(--crd),var(--cpu))!important}
+html body.chx .lockko .lk-s span b{color:var(--cpu2)!important}
+html body.chx .pb{border-radius:0!important;background:var(--pap)!important;color:#0a090d!important;border:0!important;box-shadow:none!important;font:700 11px var(--mono)!important;letter-spacing:.1em;text-transform:uppercase}
+html body.chx .pb.g{background:none!important;color:var(--pap)!important;border:1px solid rgba(241,238,247,.3)!important}
+html body.chx .ch-bo{border-radius:0!important;border:0!important;background:linear-gradient(90deg,var(--crd),var(--cpu))!important;color:#fff!important}
+/* onda al tocar */
+.mv-rp{position:absolute;z-index:6;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.4),rgba(255,90,106,.15) 60%,transparent 70%);transform:scale(0);animation:mvRp .6s ease-out forwards;pointer-events:none}
+@keyframes mvRp{to{transform:scale(1);opacity:0}}
+html body.ck.chx.chx.chx main>section.top h1.x{font-size:clamp(52px,14.5vw,140px)!important;overflow-wrap:normal}
+html body.ck.chx.chx.chx main>section.top{margin-bottom:22px!important}

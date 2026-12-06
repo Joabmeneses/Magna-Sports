@@ -104,10 +104,11 @@ h1{margin:14px 0 6px;font-size:clamp(40px,11vw,96px);line-height:.95;background:
 .foot{color:var(--muted);font-size:12px;margin:40px 0 30px;border-top:1px solid var(--line);padding-top:16px}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rd,.champ{width:220px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+tr.bq td:first-child{box-shadow:inset 3px 0 0 #ffd23f!important}tr.bq{background:rgba(255,210,63,.06)!important}
 </style>
 <link rel="stylesheet" href="cos.css">
-<link rel="stylesheet" href="calle.css"></head>
-<body class="ac ck">
+<link rel="stylesheet" href="calle.css"><link rel="stylesheet" href="tv.css?v=13"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="copas-x.css?v=6"></head>
+<body class="ac ck tv cpx">
 <header>
 <div class="wrap hd">
 <a class="logo x" href="index.html"><i></i>Magna Arena</a>
@@ -151,16 +152,16 @@ function pick(c){cur=c;document.querySelectorAll('.chip').forEach(function(b){b.
  var st=c.state,ph=!st?'Sorteo pendiente':st.phase==='groups'?'Fase de grupos':st.phase==='done'?'Finalizado':st.round;
  $('#tag').textContent='Mundial · '+ph;$('#tn').textContent=c.name;$('#ds').textContent=c.description||'Fase de grupos y eliminatoria directa. Las tablas y los cruces se actualizan con cada resultado que registra el administrador.';
  var all=ms(c).filter(function(m){return m.status!=='cancelled'}),done=all.filter(function(m){return m.status==='finished'}).length,q=c.gcfg?c.gcfg.q:2;
- var sx=$('#stats');sx.innerHTML='';[[c.teamIds.length,'Equipos'],[c.gcfg?c.gcfg.n:0,'Grupos'],[q+' por grupo','Clasifican'],[done+'/'+all.length,'Partidos jugados',1]].forEach(function(k){var d=el('div','stat'+(k[2]?' hl':''));d.appendChild(el('b',null,k[0]));d.appendChild(el('span','mono',k[1]));sx.appendChild(d)});
+ var sx=$('#stats');sx.innerHTML='';[[c.teamIds.length,'Equipos'],[c.gcfg?c.gcfg.n:0,'Grupos'],[q+' por grupo'+(c.gcfg&&c.gcfg.best?' + '+c.gcfg.best+' mejores '+(q+1)+'.º':''),'Clasifican'],[done+'/'+all.length,'Partidos jugados',1]].forEach(function(k){var d=el('div','stat'+(k[2]?' hl':''));d.appendChild(el('b',null,k[0]));d.appendChild(el('span','mono',k[1]));sx.appendChild(d)});
  groups(c);bracket(c);show(tab||(st&&(st.phase==='knockout'||st.phase==='done')?'k':'g'))}
 function groups(c){var pg=$('#pg');pg.innerHTML='';
  if(!c.groups){var e=el('div','empty');e.appendChild(el('b',null,'Sorteo pendiente'));e.appendChild(document.createTextNode('Los grupos aparecerán cuando el administrador genere el calendario.'));pg.appendChild(e);return}
- var q=c.gcfg.q,lg=el('div','leg');lg.innerHTML='<span><i style="background:var(--green)"></i>Clasifica a la eliminatoria ('+q+' por grupo)</span><span>Victoria = 3 pts · No hay empates</span>';pg.appendChild(lg);
+ var q=c.gcfg.q,bst=c.gcfg.best||0,BS={};if(bst)MAGNA.groupSeeds(c).forEach(function(x){if(/^Mejor/.test(x.label)&&x.t!=null)BS[x.t]=1});var lg=el('div','leg');lg.innerHTML='<span><i style="background:var(--green)"></i>Clasifica a la eliminatoria ('+q+' por grupo)</span>'+(bst?'<span><i style="background:#ffd23f"></i>Entre los '+bst+' mejores '+(q+1)+'.º (también clasifica)</span>':'')+'<span>Victoria = 3 pts · No hay empates</span>';pg.appendChild(lg);
  var gw=el('div','groups');pg.appendChild(gw);
  c.groups.forEach(function(g,gi){var card=el('article','gc');card.dataset.l=g.name;card.style.animationDelay=gi*60+'ms';
   var gh=el('div','gh'),h3=el('h3','x');h3.innerHTML='Grupo <em></em>';h3.querySelector('em').textContent=g.name;gh.appendChild(h3);gh.appendChild(el('small','mono',g.teamIds.length+' equipos'));card.appendChild(gh);
   var t=el('table','gt'),hr=el('tr');['#','Equipo','PJ','G','P','DG','Pts'].forEach(function(x){hr.appendChild(el('th',null,x))});t.appendChild(hr);
-  MAGNA.groupTable(c,g).forEach(function(r){var tr=el('tr',r.pos<=q?'q':'');tr.appendChild(el('td',null,r.pos));var td=el('td','t');td.appendChild(team(r.team_id));tr.appendChild(td);[r.pj,r.g,r.p,(r.dg>0?'+':'')+r.dg].forEach(function(v){tr.appendChild(el('td',null,v))});tr.appendChild(el('td','p',r.pts));t.appendChild(tr)});
+  MAGNA.groupTable(c,g).forEach(function(r){var tr=el('tr',r.pos<=q?'q':BS[r.team_id]?'q bq':'');tr.appendChild(el('td',null,r.pos));var td=el('td','t');td.appendChild(team(r.team_id));tr.appendChild(td);[r.pj,r.g,r.p,(r.dg>0?'+':'')+r.dg].forEach(function(v){tr.appendChild(el('td',null,v))});tr.appendChild(el('td','p',r.pts));t.appendChild(tr)});
   card.appendChild(t);
   var gm=ms(c).filter(function(m){return m.group===g.name}),dt=el('details','gm'),sm=el('summary',null,'Partidos del grupo ('+gm.filter(function(m){return m.status==='finished'}).length+'/'+gm.length+' jugados)');dt.appendChild(sm);
   var ml=el('div','ml');gm.forEach(function(m){var r=el('div','mr'),a=team(m.home);a.classList.add('h');r.appendChild(a);var w=when(m),s=m.status==='finished'?el('span','s',m.hs+' - '+m.as):m.status==='live'?el('span','s lvm',(m.hs||0)+' - '+(m.as||0)):el('span','s '+w[1],w[0]);r.appendChild(s);r.appendChild(team(m.away));ml.appendChild(r)});dt.appendChild(ml);card.appendChild(dt);gw.appendChild(card)})}

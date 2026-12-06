@@ -261,7 +261,15 @@ var MAGNA = (function () {
   // Con 2 por grupo se cruzan grupos (1.º A vs 2.º B, 1.º B vs 2.º A...). Los primeros reciben los pases directos si sobran equipos.
   function groupSeeds(c) {
     var G = c.groups || [], k = (c.gcfg && c.gcfg.q) || 2, tabs = G.map(function (g) { return groupTable(c, g); }), seed = function (gi, place) { var row = tabs[gi][place - 1]; return { t: row ? row.team_id : null, label: place + '.º ' + G[gi].name }; };
-    var out = [];
+    var out = [], best = (c.gcfg && c.gcfg.best) || 0;
+    // con grupos impares: pasan los k primeros de cada grupo y se completa la llave con los mejores (k+1).º
+    if (best > 0) { var rk = function (a, b) { var x = tabs[a.gi][a.p - 1] || {}, y = tabs[b.gi][b.p - 1] || {}; return (y.pts || 0) - (x.pts || 0) || ((y.gf || 0) - (y.gc || 0)) - ((x.gf || 0) - (x.gc || 0)) || (y.gf || 0) - (x.gf || 0); };
+      for (var p0 = 1; p0 <= k; p0++) { var L0 = G.map(function (g, i) { return { gi: i, p: p0 }; }).sort(rk); L0.forEach(function (x) { out.push(seed(x.gi, x.p)); }); }
+      G.map(function (g, i) { return { gi: i, p: k + 1 }; }).filter(function (x) { return tabs[x.gi][x.p - 1]; }).sort(rk).slice(0, best).forEach(function (x) { var s0 = seed(x.gi, x.p); s0.label = 'Mejor ' + (k + 1) + '.º (' + G[x.gi].name + ')'; s0.g = x.gi; out.push(s0); });
+      // evita que en la primera ronda se crucen dos equipos del mismo grupo
+      var grp = function (sd) { var gi = -1; G.forEach(function (g, i) { if (g.teamIds.indexOf(sd.t) >= 0) gi = i; }); return gi; }, nn = out.length;
+      for (var a0 = 0; a0 < nn / 2; a0++) { var b0 = nn - 1 - a0; if (out[a0].t != null && grp(out[a0]) === grp(out[b0])) { for (var c0 = nn / 2; c0 < nn; c0++) { if (c0 === b0) continue; var a1 = nn - 1 - c0; if (grp(out[c0]) !== grp(out[a0]) && grp(out[b0]) !== grp(out[a1])) { var tmp = out[b0]; out[b0] = out[c0]; out[c0] = tmp; break; } } } }
+      return out; }
     if (k === 2 && G.length >= 2) {
       var firsts = G.map(function (g, i) { return seed(i, 1); }), rival = G.map(function (g, i) { return G.length % 2 ? (i + 1) % G.length : (i % 2 ? i - 1 : i + 1); });
       out = firsts.concat(rival.map(function (j) { return seed(j, 2); }).reverse());

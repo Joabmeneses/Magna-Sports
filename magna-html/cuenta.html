@@ -72,8 +72,8 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
 .lg2-tc{margin:6px 0 0;text-align:center;color:#9ca3af;font-size:11.5px}.lg2-tc a{color:#6b7280}
 @media(max-width:760px){.lg2{grid-template-columns:1fr;margin-top:16px}.lg2-art{min-height:220px}.lg2-mot span{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.lg2,.lg2-mot span,body.lgp:before{animation:none}}
-</style><link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="login.css?v=3"><style>body:not(.lgp) .lgx-scene{display:none}</style></head>
-<body><header class="top" id="top"></header><script src="nav.js"></script>
+</style><link rel="stylesheet" href="arena.css"><link rel="stylesheet" href="login.css?v=3"><link rel="stylesheet" href="tv.css?v=13"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="cuenta-x.css?v=1"><style>body:not(.lgp) .lgx-scene{display:none}</style></head>
+<body class="tv acx"><header class="top" id="top"></header><script src="nav.js"></script>
 <main class="wrap acw"><div class="eyebrow mono">Comunidad</div><h1 class="x">Mi cuenta</h1><div id="app"><div class="skel" role="status" aria-label="Cargando" style="margin-top:24px"><div class="skel-card" style="height:120px"></div><div class="skel-row"><i class="c"></i><div><i class="l1"></i><i class="l2"></i></div><i class="s"></i></div><div class="skel-row"><i class="c"></i><div><i class="l1"></i><i class="l2"></i></div><i class="s"></i></div></div></div>
 </main>
 <script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js"></script><script src="accounts.js"></script><script src="login-scene.js?v=3"></script><script src="live.js" defer></script><script src="site.js"></script><script src="arena.js"></script><script src="inventario.js"></script>
@@ -134,12 +134,25 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
     Promise.all([A.me(), A.myBets().catch(function () { return []; })]).then(function (r) { var acc = r[0], bets = r[1]; if (!acc) return login(); draw(acc, bets); sub(acc); });
   }
   function draw(acc, bets) {
-    app.innerHTML = ''; var tp = h('div', 'top2'); tp.appendChild(h('p', 'sub', 'Hola, ' + acc.display_name + ' · usuario ' + acc.username)); var out = h('button', 'btn2', 'Salir'); out.type = 'button'; out.onclick = function () { A.logout().then(login); }; tp.appendChild(out); app.appendChild(tp); app.appendChild(photo(acc));
-    var bl = h('div', 'bal'); bl.appendChild(h('small', null, 'Tu saldo')); var b = h('b'), bic = MAGNA_BIT('.78em'); b.appendChild(bic); setTimeout(function () { MAGNA_BIT.burst(bic, 18); }, 500); b.appendChild(document.createTextNode(fmt(acc.bits))); bl.appendChild(b); bl.appendChild(h('small', null, 'Bits'));
-    var ac = h('div', 'acts'), ap = h('a', 'btn2 o', 'Ir a Apuestas'); ap.href = 'apuestas.html'; ac.appendChild(ap); if (acc.role === 'admin') { var pn = h('a', 'btn2', 'Ir al panel'); pn.href = 'admin.html'; ac.appendChild(pn); } if (acc.player_id && MAGNA.S.teams.some(function (q) { return q.coach === acc.player_id; })) { var ce = h('a', 'btn2 o', 'Gestionar mi equipo'); ce.href = 'mi-equipo.html'; ac.insertBefore(ce, ac.firstChild); } if (acc.player_id) { var mp = h('a', 'btn2', 'Mi perfil público'); mp.href = 'jugador.html?id=' + acc.player_id; ac.appendChild(mp); } var tn = h('a', 'btn2', '🛍️ Tienda'); tn.href = 'tienda.html'; ac.appendChild(tn); bl.appendChild(ac); app.appendChild(bl); if (window.MAGNA_INV) app.appendChild(MAGNA_INV.mount(acc));
-    if (acc.player_id) { var p = MAGNA.by(MAGNA.S.players, acc.player_id); if (p) { var x = MAGNA.playerStats()[p.id] || {}, tr = MAGNA.tierOf(x.media), t = MAGNA.by(MAGNA.S.teams, p.teamId), pl = h('div', 'pl'), md = h('div', 'md', x.media == null ? '—' : x.media); md.style.setProperty('--c', tr.color); pl.appendChild(md);
-      var w = h('div'); w.appendChild(h('h3', 'x', p.name)); var dtT = MAGNA.S.teams.filter(function (q) { return q.coach === p.id; })[0], sb = h('p', 'sub', MAGNA.roleName(p) + ' · ' + (t ? t.name : MAGNA.plays(p) ? 'Agente libre' : 'Sin equipo') + (dtT ? ' · DT de ' + dtT.name : '') + '  '); sb.style.margin = '4px 0'; var bd = h('span', 'tb2', tr.name); bd.style.setProperty('--c', tr.color); sb.appendChild(bd); w.appendChild(sb);
-      var sl = h('div', 'stl'); [['Partidos', x.pj || 0], ['Trofeos', (x.titles || []).length], ['Récord', (x.w || 0) + 'V · ' + (x.l || 0) + 'D'], ['Victorias vs fuertes', x.topW || 0], ['Nota media', x.nota == null ? '—' : String(x.nota).replace('.', ',')], ['Goles', x.g || 0], ['MVP', x.mvp || 0]].forEach(function (k) { sl.appendChild(h('span', null, k[0] + ': ' + k[1])); }); w.appendChild(sl); pl.appendChild(w); app.appendChild(pl); } }
+    app.innerHTML = ''; document.body.classList.add('acx-in');
+    var P = acc.player_id ? MAGNA.by(MAGNA.S.players, acc.player_id) : null, X = P ? (MAGNA.playerStats()[P.id] || {}) : {}, TR = P ? MAGNA.tierOf(X.media) : null, TM = P ? MAGNA.by(MAGNA.S.teams, P.teamId) : null, DT = P ? MAGNA.S.teams.filter(function (q) { return q.coach === P.id; })[0] : null;
+    // carnet: foto, nombre, rol y saldo
+    var hero = h('section', 'acx-hero'); if (TM && MAGNA.teamColor) hero.style.setProperty('--tc', MAGNA.teamColor(TM.id));
+    var out = h('button', 'acx-out', 'Salir'); out.type = 'button'; out.onclick = function () { A.logout().then(login); }; hero.appendChild(out);
+    var pic = photo(acc); pic.classList.add('acx-pic'); hero.appendChild(pic);
+    var id = h('div', 'acx-id'); id.appendChild(h('small', 'acx-k', 'Carnet de la comunidad'));
+    id.appendChild(h('h2', 'acx-nm', acc.display_name)); var line = h('p', 'acx-ln'); line.appendChild(h('span', null, '@' + acc.username));
+    if (P) { line.appendChild(h('span', null, MAGNA.roleName(P))); line.appendChild(h('span', null, TM ? TM.name : MAGNA.plays(P) ? 'Agente libre' : 'Sin equipo')); if (DT) line.appendChild(h('span', null, 'DT de ' + DT.name)); }
+    if (acc.role === 'admin') line.appendChild(h('span', 'adm', 'Administración')); id.appendChild(line);
+    if (P) { var md = h('div', 'acx-md'); md.style.setProperty('--c', TR.color); md.appendChild(h('b', null, X.media == null ? '—' : String(X.media))); md.appendChild(h('small', null, 'Media · ' + TR.name)); id.appendChild(md); }
+    hero.appendChild(id);
+    var bl = h('div', 'acx-bal'); bl.appendChild(h('small', null, 'Tu saldo')); var bb = h('b'), bic = MAGNA_BIT('.7em'); bb.appendChild(bic); setTimeout(function () { MAGNA_BIT.burst(bic, 18); }, 500); bb.appendChild(document.createTextNode(fmt(acc.bits))); bl.appendChild(bb); bl.appendChild(h('span', null, 'Bits · moneda ficticia'));
+    hero.appendChild(bl);
+    var ac = h('div', 'acx-acts'); function lk(t, u, o) { var x = h('a', 'acx-b' + (o ? ' o' : ''), t); x.href = u; ac.appendChild(x); }
+    if (P && DT) lk('Gestionar mi equipo', 'mi-equipo.html', 1); lk('Ir a Apuestas', 'apuestas.html', 1); if (P) lk('Mi perfil público', 'jugador.html?id=' + P.id); lk('Tienda', 'tienda.html'); if (acc.role === 'admin') lk('Ir al panel', 'admin.html');
+    hero.appendChild(ac); app.appendChild(hero);
+    // números del jugador
+    if (P) { var sl = h('div', 'acx-st'); [['Partidos', X.pj || 0], ['Récord', (X.w || 0) + 'V · ' + (X.l || 0) + 'D'], ['Goles', X.g || 0], ['MVP', X.mvp || 0], ['Nota media', X.nota == null ? '—' : String(X.nota).replace('.', ',')], ['Vs fuertes', X.topW || 0], ['Trofeos', (X.titles || []).length]].forEach(function (k) { var d = h('div'); d.appendChild(h('b', null, String(k[1]))); d.appendChild(h('small', null, k[0])); sl.appendChild(d); }); app.appendChild(sl); }
     // traspasos que esperan mi respuesta
     if (acc.player_id) { var DL = (MAGNA.S.deals || []).filter(function (d) { return d.status === 'awaiting' && d.player === acc.player_id; });
       DL.forEach(function (d) { var bx = h('div', 'dlx'), KN = { auction: 'ganó la subasta por ti', sign: 'te fichó', buy: 'te compró', offer: 'cerró tu traspaso', clause: 'pagó tu cláusula', loan: 'te pide a préstamo por ' + d.matches + ' partidos oficiales' };
@@ -150,12 +163,17 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
         var r = h('div', 'acts'), y = h('button', 'btn2 o', 'Acepto ir'), n = h('button', 'btn2', 'No quiero'); y.type = n.type = 'button';
         function go(ok) { y.disabled = n.disabled = true; ACCOUNTS.coach('player_deal_reply', { p_deal: d.id, p_accept: ok }).then(function () { return ACCOUNTS.pullState(); }).then(function () { bx.innerHTML = ''; bx.appendChild(h('h3', 'x', ok ? '¡Listo! Ya eres de ' + MAGNA.teamName(d.to) + '.' : 'Rechazaste el traspaso: sigues donde estabas.')); }, function (e) { y.disabled = n.disabled = false; bx.appendChild(h('p', 'sub', (e && e.message) || 'No se pudo. Inténtalo de nuevo.')); }); }
         y.onclick = function () { go(true); }; n.onclick = function () { go(false); }; r.appendChild(y); r.appendChild(n); bx.appendChild(r); app.appendChild(bx); }); }
-    app.appendChild(h('h2', 'x', 'Mis apuestas'));
+    // dos columnas: apuestas e inventario
+    var cols = h('div', 'acx-cols'), cb = h('section', 'acx-col'), ci = h('section', 'acx-col'); cols.appendChild(cb); cols.appendChild(ci); app.appendChild(cols);
+    var bh = h('div', 'acx-h'); bh.appendChild(h('h2', 'x', 'Mis apuestas')); var won = bets.filter(function (x) { return x.status === 'won'; }), lost = bets.filter(function (x) { return x.status === 'lost'; }), open = bets.filter(function (x) { return x.status === 'open'; });
+    var net = won.reduce(function (s, x) { return s + (x.payout || 0) - x.stake; }, 0) - lost.reduce(function (s, x) { return s + x.stake; }, 0);
+    var sm = h('div', 'acx-sm'); [[won.length, 'Ganadas', 'w'], [open.length, 'En juego', 'o'], [lost.length, 'Perdidas', 'l'], [(net > 0 ? '+' : '') + fmt(net), 'Balance', net >= 0 ? 'w' : 'l']].forEach(function (k) { var d = h('div', k[2]); d.appendChild(h('b', null, String(k[0]))); d.appendChild(h('small', null, k[1])); sm.appendChild(d); }); bh.appendChild(sm); cb.appendChild(bh);
     var bs = h('div', 'bets'); if (!bets.length) bs.appendChild(h('div', 'em2', 'Todavía no has apostado. Entra a Apuestas y elige un partido.'));
-    bets.forEach(function (x, i) { var m = MAGNA.by(MAGNA.S.matches, x.match_id), r = h('div', 'bt'); r.style.animationDelay = Math.min(i, 10) * 30 + 'ms'; var l = h('div'); l.appendChild(h('b', null, m ? MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away) : 'Partido #' + x.match_id));
-      l.appendChild(h('small', null, ' · Gana ' + (m ? MAGNA.teamName(x.side === 'h' ? m.home : m.away) : '') + ' @' + String(x.odds).replace('.', ',') + ' · ' + new Date(x.created_at).toLocaleDateString('es', { day: 'numeric', month: 'short' }))); r.appendChild(l);
-      var rr = h('div', 'r'); rr.appendChild(h('span', 'chip2 ' + x.status, ST[x.status] || x.status)); rr.appendChild(h('small', null, ' ' + fmt(x.stake) + ' → ' + (x.status === 'open' ? fmt(Math.round(x.stake * x.odds)) + ' posible' : fmt(x.payout || 0)))); r.appendChild(rr); bs.appendChild(r); });
-    app.appendChild(bs);
+    bets.forEach(function (x, i) { var m = MAGNA.by(MAGNA.S.matches, x.match_id), r = h('div', 'bt ' + x.status); r.style.animationDelay = Math.min(i, 10) * 30 + 'ms'; var l = h('div'); l.appendChild(h('b', null, m ? MAGNA.teamName(m.home) + ' vs ' + MAGNA.teamName(m.away) : 'Partido #' + x.match_id));
+      l.appendChild(h('small', null, 'Gana ' + (m ? MAGNA.teamName(x.side === 'h' ? m.home : m.away) : '') + ' @' + String(x.odds).replace('.', ',') + ' · ' + new Date(x.created_at).toLocaleDateString('es', { day: 'numeric', month: 'short' }))); r.appendChild(l);
+      var rr = h('div', 'r'); rr.appendChild(h('span', 'chip2 ' + x.status, ST[x.status] || x.status)); rr.appendChild(h('small', null, fmt(x.stake) + ' → ' + (x.status === 'open' ? fmt(Math.round(x.stake * x.odds)) + ' posible' : fmt(x.payout || 0)))); r.appendChild(rr); bs.appendChild(r); });
+    cb.appendChild(bs);
+    if (window.MAGNA_INV) ci.appendChild(MAGNA_INV.mount(acc)); else cols.classList.add('one');
   }
   var subbed = false;
   function sub(acc) { if (subbed) return; subbed = true; window.MAGNA_SB().then(function (c) { var t = null, re = function () { clearTimeout(t); t = setTimeout(show, 300); };

@@ -11,6 +11,6 @@ window.MAGNA_LIGAS = function () {
         live: S.matches.some(function (m) { return m.status === 'live' && m.type === 'league' && m.cid === l.id && (m.home === id || m.away === id); }) ? 1 : 0 };
     });
     var cf = l.config && l.config.win != null ? l.config : { win: 3, loss: 0 };
-    return { n: l.name, jw: Number(cf.win) || 0, jl: Number(cf.loss) || 0, jn: '', c: COL[k % COL.length], z: Math.min(2, Math.max(1, T.length - 1)), T: T };
+    return { id: l.id, n: l.name, jw: Number(cf.win) || 0, jl: Number(cf.loss) || 0, jn: '', c: COL[k % COL.length], z: Math.min(2, Math.max(1, T.length - 1)), T: T };
   }).filter(function (l) { return l.T.length; });
 };

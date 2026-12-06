@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest?v=9c894469"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=76ba40c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
 <title>Magna Arena · Equipos</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@1,900&display=swap">
 <link rel="stylesheet" href="calle.css">
-<link rel="stylesheet" href="equipos.css">
+<link rel="stylesheet" href="tv.css?v=13">
+<link rel="stylesheet" href="equipos-x.css?v=7">
 </head>
-<body class="ac eqx">
+<body class="tv ac lkx">
 <header>
 <div class="wrap hd">
 <div class="logo x"><i></i>Magna Arena</div>
@@ -16,20 +17,16 @@
 
 </div>
 </header><script src="nav.js"></script>
-<main class="wrap" id="top">
-<header class="ex-h">
-  <h1>Equipos</h1>
-  <p>Elige una categoría y desliza para ver los equipos de 3 en 3. <b>Toca la tarjeta</b> para entrar a su página.</p>
+<main class="wrap lk-page" id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lkInk" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lkInkL" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<header class="lk-h">
+  <div class="lk-ht"><small>Magna Sports · Vestuario</small><h1>Equipos</h1><p>Cada equipo tiene su casillero. <b>Tócalo para abrirlo</b> y ver su camiseta, su plantel, su DT y sus trofeos.</p></div>
+  <span class="lk-ct" id="lkCt"></span>
 </header>
-<div class="ex-tabs" id="tabs" role="tablist" aria-label="Categorías"></div>
-<section class="ex-car" aria-label="Equipos de la categoría" aria-roledescription="carrusel">
-  <button class="ex-ar l" id="pv" type="button" aria-label="Equipo anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div class="ex-track" id="track"></div>
-  <button class="ex-ar r" id="nx" type="button" aria-label="Equipo siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-</section>
-<div class="ex-nav"><div class="ex-dots" id="dots"></div><span class="ex-ct" id="ct"></span></div>
+<div class="lk-bar"><div class="lk-tabs" id="tabs" role="tablist" aria-label="Categorías"></div><div class="lk-view" id="lkView" role="group" aria-label="Forma de ver"></div></div>
+<section class="lk-room" aria-label="Casilleros de los equipos"><div class="lk-grid" id="lkGrid"></div><i class="lk-bench" aria-hidden="true"></i></section>
 </main>
 <script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js" defer></script><script src="live.js" defer></script>
-<script src="equipos-panel.js" defer></script><script src="mov.js" defer></script>
+<script src="equipos-x.js?v=7" defer></script><script src="mov.js" defer></script><script src="tv.js"></script>
 </body>
 </html>
