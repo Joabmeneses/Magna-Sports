@@ -133,7 +133,7 @@
   function bannerDlg(t) {
     var TB = window.TEAM_BANNER; if (!TB) return toast('Falta team-banner.js', true);
     dialog('Banner de ' + t.name, function (b, close) {
-      var st = { mode: t.bannerOff ? 'off' : t.banner ? 'img' : 'auto', file: null, url: t.banner || null, fx: t.bannerFx || 'brillo', pos: t.bannerPos || 'center', c: t.bannerC || MAGNA.teamColor(t.id) || '#8b5cf6' };
+      var st = { mode: t.bannerOff ? 'off' : t.banner ? 'img' : 'auto', file: null, url: t.banner || null, fx: t.bannerFx || 'brillo', pos: t.bannerPos || 'center', c: t.bannerC || MAGNA.teamColor(t.id) || '#8b5cf6', mood: t.bannerMood !== false };
       var MODES = { auto: '✨ Automático: el nombre del equipo en estilo grafiti', img: '🖼️ Imagen propia (subir un diseño)', off: 'Sin banner' };
       var ms = h('select', 'in'); Object.keys(MODES).forEach(function (k) { var o = h('option', null, MODES[k]); o.value = k; ms.appendChild(o); }); ms.value = st.mode; var lm = h('label', 'f', 'Tipo de banner'); lm.appendChild(ms); b.appendChild(lm);
       var pv = h('div'); b.appendChild(pv);
@@ -141,12 +141,13 @@
         if (st.mode === 'off') { pv.appendChild(h('div', 'box', 'La portada del equipo se verá sin banner.')); return; }
         if (st.mode === 'img' && !st.url) { pv.appendChild(h('div', 'box', 'Elige una imagen para verla aquí.')); return; }
         var el = h('div', 'tbh-prev'), nm = h('div', 'tbh-pn'); nm.appendChild(M.crest(t.id, t.name, 56)); var tx = h('div'); tx.appendChild(h('b', null, t.name)); tx.appendChild(h('small', null, 'Así se verá la portada del equipo')); nm.appendChild(tx); el.appendChild(nm);
-        TB.cover(el, { id: t.id, name: t.name, banner: st.mode === 'img' ? st.url : null, bannerFx: st.fx, bannerPos: st.pos, bannerC: st.c }); pv.appendChild(el); }
+        TB.cover(el, { id: t.id, name: t.name, banner: st.mode === 'img' ? st.url : null, bannerFx: st.fx, bannerPos: st.pos, bannerC: st.c, bannerMood: false }); pv.appendChild(el); }
       var fwrap = h('div'), fi = h('input', 'in'); fi.type = 'file'; fi.accept = 'image/png,image/jpeg,image/webp'; var lf = h('label', 'f', 'Imagen (PNG, JPG o WEBP; se reduce sola)'); lf.appendChild(fi); fwrap.appendChild(lf); b.appendChild(fwrap);
       var opts = h('div'), two = h('div', 'two2'); opts.appendChild(two); b.appendChild(opts);
       var fs = h('select', 'in'); Object.keys(TB.FX).forEach(function (k) { var o = h('option', null, TB.FX[k]); o.value = k; fs.appendChild(o); }); fs.value = st.fx; var l1 = h('label', 'f', 'Animación'); l1.appendChild(fs); two.appendChild(l1);
       var co = h('input', 'in'); co.type = 'color'; co.value = /^#[0-9a-f]{6}$/i.test(st.c) ? st.c : '#8b5cf6'; co.style.height = '48px'; var l2 = h('label', 'f', 'Color'); l2.appendChild(co); two.appendChild(l2);
       var ft = h('select', 'in'); Object.keys(TB.POS).forEach(function (k) { var o = h('option', null, TB.POS[k]); o.value = k; ft.appendChild(o); }); ft.value = st.pos; var l3 = h('label', 'f', 'Encuadre de la imagen'); l3.appendChild(ft); opts.appendChild(l3);
+      var mw = h('label', 'f'), mc = h('input'); mc.type = 'checkbox'; mc.checked = st.mood; mc.style.marginRight = '8px'; mw.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer'; mw.appendChild(mc); mw.appendChild(document.createTextNode('Ánimo automático: el banner cambia solo (en vivo late, 3 victorias seguidas = fuego, 3 derrotas = lluvia, campeón = fuegos artificiales una semana)')); opts.appendChild(mw); mc.onchange = function () { st.mood = mc.checked; };
       var err = h('p', 'err'); b.appendChild(err);
       ms.onchange = function () { st.mode = ms.value; prev(); }; ft.onchange = function () { st.pos = ft.value; prev(); };
       fi.onchange = function () { var f = fi.files && fi.files[0]; if (!f) return; err.textContent = 'Procesando…'; TB.shrink(f).then(function (r) { st.file = r; st.url = r.preview; st.c = r.color; co.value = r.color; err.textContent = ''; prev(); }, function (e) { err.textContent = e.message; }); };
@@ -156,7 +157,7 @@
         function done(url, path) { var old = t.bannerPath;
           if (st.mode === 'off') t.bannerOff = true; else delete t.bannerOff;
           if (st.mode === 'img') { if (url) { t.banner = url; t.bannerPath = path; } } else { delete t.banner; delete t.bannerPath; }
-          t.bannerFx = st.fx; t.bannerC = st.c; t.bannerPos = st.pos; delete t.bannerFit;
+          t.bannerFx = st.fx; t.bannerC = st.c; t.bannerPos = st.pos; delete t.bannerFit; if (st.mood) delete t.bannerMood; else t.bannerMood = false;
           if (old && (st.mode !== 'img' || path)) window.MAGNA_SB().then(function (c) { return c.storage.from('team-banners').remove([old]); }).catch(function () {});
           close(); commit(st.mode === 'off' ? 'Banner desactivado' : 'Banner guardado'); }
         if (st.mode !== 'img' || !st.file) { if (st.mode === 'img' && !t.banner) return err.textContent = 'Elige una imagen.'; return done(null, null); }
@@ -867,7 +868,7 @@
   function go(t) { if (t === 'datos') t = 'respaldo'; if (t === 'registro' && tab !== 'registro') RLOG = null; if (!TABS.some(function (x) { return x.id === t; })) t = 'resumen'; tab = t; document.body.classList.remove('nv-open'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   window.ADMIN_GO = go;
   // ---------- secciones que se cargan al abrirlas (admin-<módulo>.js): el panel abre más rápido ----------
-  var MODDEF = {}, MODS = {}, MODV = '2612061340', MODOF = { vivo: 'live', stream: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', mercado: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
+  var MODDEF = {}, MODS = {}, MODV = '2612061800', MODOF = { vivo: 'live', stream: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', mercado: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
   window.ADMIN_MOD = function (n, f) { MODDEF[n] = f; };
   var $ = {}; Object.defineProperties($, { ACCS: { get: function () { return ACCS; }, set: function (v) { ACCS = v; } }, BKK: { get: function () { return BKK; }, set: function (v) { BKK = v; } }, EVC: { get: function () { return EVC; }, set: function (v) { EVC = v; } }, EVK: { get: function () { return EVK; }, set: function (v) { EVK = v; } }, INV: { get: function () { return INV; }, set: function (v) { INV = v; } }, LIVE: { get: function () { return LIVE; }, set: function (v) { LIVE = v; } }, MF: { get: function () { return MF; }, set: function (v) { MF = v; } }, NEXT: { get: function () { return NEXT; }, set: function (v) { NEXT = v; } }, ST: { get: function () { return ST; }, set: function (v) { ST = v; } }, TF: { get: function () { return TF; }, set: function (v) { TF = v; } }, TICK: { get: function () { return TICK; }, set: function (v) { TICK = v; } }, UNDO: { get: function () { return UNDO; }, set: function (v) { UNDO = v; } }, exBusy: { get: function () { return exBusy; }, set: function (v) { exBusy = v; } }, tab: { get: function () { return tab; }, set: function (v) { tab = v; } } });
   function modApi() { return { $: $, S: S, ibtn: ibtn, ppSum: ppSum, ppChips: ppChips, ppSearch: ppSearch, stack: stack, ask: ask, banner: banner, btn: btn, by: by, closesDlg: closesDlg, commit: commit, compName: compName, confirmBox: confirmBox, dialog: dialog, evRpc: evRpc, fdate: fdate, go: go, h: h, loadAccs: loadAccs, nk: nk, okName: okName, render: render, rr: rr, setsDlg: setsDlg, shareDlg: shareDlg, showCode: showCode, table: table, resultDlg: resultDlg, matchDlg: matchDlg, streamDlg: streamDlg, toLocal: toLocal, toUtc: toUtc, toast: toast }; }
