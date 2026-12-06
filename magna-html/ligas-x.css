@@ -209,3 +209,22 @@ html body.lgx .ev{align-items:center}html body.lgx .ev-panel{align-self:center!i
 .mv-rp{position:absolute;z-index:6;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.4),rgba(255,90,106,.15) 60%,transparent 70%);transform:scale(0);animation:mvRp .6s ease-out forwards;pointer-events:none}
 @keyframes mvRp{to{transform:scale(1);opacity:0}}
 .mv-clip{overflow:hidden}
+
+/* ===== tabla de la liga (misma estructura, estilo negro y morado) ===== */
+html body.lgx .tnt{background:#121019!important;border:1px solid rgba(241,238,247,.12)!important;border-radius:0!important;box-shadow:none!important;border-top:3px solid var(--tpt,#7c4dff)!important}
+html body.lgx .tnt-h h3{font:400 clamp(28px,4.4vw,46px)/1 Anton,Impact,sans-serif!important;letter-spacing:.02em;color:#f1eef7}
+html body.lgx .tnt-h small{color:var(--tpt,#a98bff)!important}
+html body.lgx .tnt-t{border-collapse:separate!important;border-spacing:0 3px!important}
+html body.lgx .tnt-t th{background:transparent!important;border:0!important;color:#9a93b0!important;font:700 11px "JetBrains Mono",monospace!important;letter-spacing:.12em;padding:6px 4px!important}
+html body.lgx .tnt-t th.pts{color:var(--tpt,#a98bff)!important}
+html body.lgx .tnt-t td{background:#17141f!important;color:#d8d3e6!important;border-bottom:0!important;font:700 clamp(14px,1.8vw,18px) "JetBrains Mono",monospace!important}
+html body.lgx .tnt-t tr:nth-child(even) td{background:#1c1828!important}
+html body.lgx .tnt-t td.pos{background:#17141f!important;color:var(--zc,#9a93b0)!important;font:400 clamp(20px,2.4vw,26px) Anton,Impact,sans-serif!important;box-shadow:inset 4px 0 0 var(--zc,transparent)}
+html body.lgx .tnt-t tr:nth-child(even) td.pos{background:#1c1828!important}
+html body.lgx .tnt-t td.pts,html body.lgx .tnt-t tr:nth-child(even) td.pts{background:var(--tpt,#7c4dff)!important;color:#0a090d!important;font:400 clamp(22px,2.6vw,28px) Anton,Impact,sans-serif!important}
+html body.lgx .tnt-n i{border:0!important;border-radius:50%;background-color:#fff}
+html body.lgx .tnt-n i.e{background:var(--tc,#7c4dff)!important}
+html body.lgx .tnt-n a{color:#f1eef7!important;font:400 clamp(16px,2vw,22px) Anton,Impact,sans-serif!important;letter-spacing:.02em}
+html body.lgx .tnt-n a:hover{color:var(--tpt,#a98bff)!important}
+html body.lgx .tnt-l span{color:#d8d3e6}
+html body.lgx .tnt .shr-b{flex:none}

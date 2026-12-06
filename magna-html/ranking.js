@@ -52,8 +52,9 @@
     if (k === 'equipos') return teamRows();
     if (k === 'heq') return teamRows(true);
     if (k === 'rachas') { var SR = MAGNA.streaks(), fd = function (s) { return s ? new Date(String(s).replace(' ', 'T') + 'Z').toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
-      return S().teams.map(function (t) { var x = SR[t.id] || {}; return { id: 't' + t.id, t: t, v: x.best || 0, cur: x.cur || 0, pj: 0, w: 0, l: 0, tro: 0, sub: (x.from ? fd(x.from) + (x.to && x.to !== x.from ? ' → ' + fd(x.to) : '') + ' · ' : '') + (x.cur ? 'Racha actual: ' + x.cur + (x.cur === 1 ? ' victoria' : ' victorias') + (x.cur === x.best ? ' 🔥' : '') : 'Sin racha ahora') }; })
-        .filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v || b.cur - a.cur || a.t.name.localeCompare(b.t.name); }); }
+      var TR = {}; teamRows(true).forEach(function (r) { if (r.t) TR[r.t.id] = r; });
+      return S().teams.map(function (t) { var x = SR[t.id] || {}, q = TR[t.id] || {}; return { id: 't' + t.id, t: t, v: x.best || 0, cur: x.cur || 0, pj: q.pj || 0, w: q.w || 0, l: q.l || 0, tro: q.tro || 0, sub: (x.from ? fd(x.from) + (x.to && x.to !== x.from ? ' → ' + fd(x.to) : '') + ' · ' : '') + (x.best ? (x.cur ? 'Racha actual: ' + x.cur + (x.cur === 1 ? ' victoria' : ' victorias') + (x.cur === x.best ? ' 🔥' : '') : 'Sin racha ahora') : 'Todavía sin victorias') }; })
+        .sort(function (a, b) { return b.v - a.v || b.cur - a.cur || a.t.name.localeCompare(b.t.name); }); }
     if (k === 'ricos') return richFor();
     var B = playerBase();
     var hist = k === 'hgol' || k === 'hmvp'; if (hist) k = k === 'hgol' ? 'goleadores' : 'mvp';

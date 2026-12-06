@@ -60,6 +60,8 @@
     var tt = el('div', 'nbk-tt'); tt.appendChild(el('b', null, o.title || 'Eliminatorias')); tt.appendChild(el('small', null, o.sub || 'Playoffs')); hd.appendChild(tt);
     var live = R.some(function (r) { return r.ties.some(function (t) { return t.live; }); });
     hd.appendChild(el('span', 'nbk-st' + (live ? ' live' : o.champion != null ? ' end' : o.prov ? ' prov' : ''), live ? '● En vivo' : o.champion != null ? '🏆 Terminado' : o.prov ? 'Provisional' : 'En juego')); if (o.prov) root.classList.add('prov');
+    if (window.MAGNA_SHARE) hd.appendChild(MAGNA_SHARE.button('Imagen', function () { return { kind: 'bracket', title: o.title || 'Eliminatorias', kicker: o.cup && o.cup !== o.title ? o.cup : 'Eliminatoria', sub: o.sub, bo: o.bo, acc: o.acc, champion: o.champion, trophy: o.trophy,
+      rounds: R.map(function (r) { return { name: r.name, ties: r.ties.map(function (t) { return { a: t.a, b: t.b, sa: t.sa, sb: t.sb, win: t.win, live: t.live, bye: t.bye, feed: t.feed }; }) }; }) }; }));
     root.appendChild(hd);
     var sc = el('div', 'nbk-scroll'), gr = el('div', 'nbk-grid'), svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'nbk-ln'); svg.setAttribute('aria-hidden', 'true'); gr.appendChild(svg);
     var cols = [];

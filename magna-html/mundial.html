@@ -107,7 +107,7 @@ h1{margin:14px 0 6px;font-size:clamp(40px,11vw,96px);line-height:.95;background:
 tr.bq td:first-child{box-shadow:inset 3px 0 0 #ffd23f!important}tr.bq{background:rgba(255,210,63,.06)!important}
 </style>
 <link rel="stylesheet" href="cos.css">
-<link rel="stylesheet" href="calle.css"><link rel="stylesheet" href="tv.css?v=13"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="copas-x.css?v=6"></head>
+<link rel="stylesheet" href="calle.css"><link rel="stylesheet" href="tv.css?v=13"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="copas-x.css?v=7"></head>
 <body class="ac ck tv cpx">
 <header>
 <div class="wrap hd">
@@ -130,7 +130,7 @@ tr.bq td:first-child{box-shadow:inset 3px 0 0 #ffd23f!important}tr.bq{background
 <section id="pk" hidden></section>
 <p class="foot">Magna Sports es una comunidad independiente y gratuita. No es una plataforma oficial de Supercell ni está afiliada a ella.</p>
 </main>
-<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js" defer></script><script src="live.js" defer></script><script src="bracket.js"></script>
+<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js" defer></script><script src="live.js" defer></script><script src="compartir-img.js?v=1"></script><script src="bracket.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -157,9 +157,12 @@ function pick(c){cur=c;document.querySelectorAll('.chip').forEach(function(b){b.
 function groups(c){var pg=$('#pg');pg.innerHTML='';
  if(!c.groups){var e=el('div','empty');e.appendChild(el('b',null,'Sorteo pendiente'));e.appendChild(document.createTextNode('Los grupos aparecerán cuando el administrador genere el calendario.'));pg.appendChild(e);return}
  var q=c.gcfg.q,bst=c.gcfg.best||0,BS={};if(bst)MAGNA.groupSeeds(c).forEach(function(x){if(/^Mejor/.test(x.label)&&x.t!=null)BS[x.t]=1});var lg=el('div','leg');lg.innerHTML='<span><i style="background:var(--green)"></i>Clasifica a la eliminatoria ('+q+' por grupo)</span>'+(bst?'<span><i style="background:#ffd23f"></i>Entre los '+bst+' mejores '+(q+1)+'.º (también clasifica)</span>':'')+'<span>Victoria = 3 pts · No hay empates</span>';pg.appendChild(lg);
+ function gRows(g){return MAGNA.groupTable(c,g).map(function(r){return{pos:r.pos,name:r.team,crest:MAGNA.crestUrl(r.team_id),color:MAGNA.teamColor?MAGNA.teamColor(r.team_id):null,pj:r.pj,g:r.g,p:r.p,dg:r.dg,pts:r.pts,zone:r.pos<=q?'q':BS[r.team_id]?'b':''}})}
+ var qL='Clasifica ('+q+' por grupo)',bL='Mejor '+(q+1)+'.º';
+ if(window.MAGNA_SHARE){var sb=MAGNA_SHARE.button('Imagen de los grupos',function(){return{kind:'groups',title:c.name,kicker:'Fase de grupos',sub:c.groups.length+' grupos · clasifican '+q+' por grupo',qLabel:qL,bLabel:bL,groups:c.groups.map(function(g){return{name:g.name,rows:gRows(g)}})}});sb.classList.add('gs-all');lg.appendChild(sb)}
  var gw=el('div','groups');pg.appendChild(gw);
  c.groups.forEach(function(g,gi){var card=el('article','gc');card.dataset.l=g.name;card.style.animationDelay=gi*60+'ms';
-  var gh=el('div','gh'),h3=el('h3','x');h3.innerHTML='Grupo <em></em>';h3.querySelector('em').textContent=g.name;gh.appendChild(h3);gh.appendChild(el('small','mono',g.teamIds.length+' equipos'));card.appendChild(gh);
+  var gh=el('div','gh'),h3=el('h3','x');h3.innerHTML='Grupo <em></em>';h3.querySelector('em').textContent=g.name;gh.appendChild(h3);gh.appendChild(el('small','mono',g.teamIds.length+' equipos'));if(window.MAGNA_SHARE)gh.appendChild(MAGNA_SHARE.button('Imagen',function(){return{kind:'groups',title:c.name,kicker:'Grupo '+g.name,sub:'Grupo '+g.name+' · clasifican '+q,qLabel:qL,bLabel:bL,groups:[{name:g.name,rows:gRows(g)}]}}));card.appendChild(gh);
   var t=el('table','gt'),hr=el('tr');['#','Equipo','PJ','G','P','DG','Pts'].forEach(function(x){hr.appendChild(el('th',null,x))});t.appendChild(hr);
   MAGNA.groupTable(c,g).forEach(function(r){var tr=el('tr',r.pos<=q?'q':BS[r.team_id]?'q bq':'');tr.appendChild(el('td',null,r.pos));var td=el('td','t');td.appendChild(team(r.team_id));tr.appendChild(td);[r.pj,r.g,r.p,(r.dg>0?'+':'')+r.dg].forEach(function(v){tr.appendChild(el('td',null,v))});tr.appendChild(el('td','p',r.pts));t.appendChild(tr)});
   card.appendChild(t);
