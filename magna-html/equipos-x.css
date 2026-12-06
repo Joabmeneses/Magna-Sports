@@ -371,3 +371,8 @@ body.lkx .lk-sp i.l{box-shadow:inset 0 0 0 1.5px #c8283a;color:#c8283a;backgroun
 body.lkx .lk-stp i.l{background:rgba(255,90,106,.08)}
 body.lkx .lk-df .lk-live{position:absolute;z-index:4;left:14px;right:auto;top:calc(16px + 9cqw);padding:3px 6px;background:#c8283a;color:#fff;font:700 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 @media (max-width:760px){body.lkx .lk-po{top:calc(14px + 31cqw);padding-top:7cqw}body.lkx .lk-no{top:calc(12px + 12cqw)!important}}
+
+/* animación del banner detrás de la camiseta grande */
+.jx{position:relative}
+.jx .jx-fx{z-index:0;border-radius:inherit}
+.jx .jx-rig{position:relative;z-index:1}

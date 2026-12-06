@@ -28,7 +28,7 @@
     });
     cats.forEach(function (c) { c.teams = c.ids.map(function (id, k) { var t = M.by ? M.by(S.teams, id) : S.teams.filter(function (x) { return x.id === id; })[0];
       var pl = S.players.filter(function (p) { return p.teamId === id && (!M.plays || M.plays(p)); }), coach = t && t.coach != null ? (M.by ? M.by(S.players, t.coach) : null) : null;
-      return { id: id, n: t ? t.name : '?', pos: k + 1, col: M.teamColor ? M.teamColor(id) : '#7c4dff', crest: M.crestUrl ? M.crestUrl(id) : null, tro: M.teamTrophies ? M.teamTrophies(id) : [], live: !!live[id], f: form(id), rc: rec(id),
+      return { id: id, n: t ? t.name : '?', pos: k + 1, col: M.teamColor ? M.teamColor(id) : '#7c4dff', bn: t && t.banner && !t.bannerOff ? t.banner : null, bfx: t && t.bannerFx || '', crest: M.crestUrl ? M.crestUrl(id) : null, tro: M.teamTrophies ? M.teamTrophies(id) : [], live: !!live[id], f: form(id), rc: rec(id),
         lvl: t && t.level || '', info: t && t.info || '', coach: coach ? coach.name : null, st: pl.filter(function (p) { return p.slot !== 'reserve'; }), rs: pl.filter(function (p) { return p.slot === 'reserve'; }) }; }); });
     return cats;
   }
@@ -61,7 +61,7 @@
       '<path d="M60 3 q-5 0 -5 5 q0 4 4 5 l1 3" fill="none" stroke="#b9b5c6" stroke-width="2.2" stroke-linecap="round"/>' +
       '<path d="M60 16 L22 31 Q19 32.5 21 33.5 L99 33.5 Q101 32.5 98 31 Z" fill="#8a6a4a" stroke="#5c4530" stroke-width="1"/>' +
       // tela
-      '<g clip-path="url(#' + k + 'c)"><rect width="120" height="136" fill="' + col + '"/>' + P +
+      '<g clip-path="url(#' + k + 'c)"><rect width="120" height="136" fill="' + col + '"/>' + (t.bn ? '<image href="' + String(t.bn).replace(/"/g, '&quot;') + '" x="-8" y="20" width="136" height="116" preserveAspectRatio="xMidYMid slice"/><rect width="120" height="136" fill="' + col + '" opacity=".12"/>' : P) +
         '<rect width="120" height="136" fill="url(#' + k + 'm)"/><rect width="120" height="136" fill="url(#' + k + 'g)"/><rect width="120" height="136" fill="url(#' + k + 'v)"/>' +
         // pliegues
         '<path d="M34 72 Q38 96 33 124 M86 72 Q82 98 88 124" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="3"/>' +
@@ -124,7 +124,7 @@
   // la camiseta grande: escenario con foco, polvo en el aire, tela que ondea y giro 3D (frente y espalda)
   function jersey(t) { var jx = h('div', 'jx'), rig = h('div', 'jx-rig'), sw = h('div', 'jx-sw'), fr = h('div', 'jx-f jx-front'), bk = h('div', 'jx-f jx-back');
     jx.style.setProperty('--tc', t.col); jx.appendChild(h('i', 'jx-beam')); var du = h('div', 'jx-dust'); for (var i = 0; i < 16; i++) { var d = h('i'); d.style.left = (8 + Math.random() * 84) + '%'; d.style.setProperty('--dd', (5 + Math.random() * 6).toFixed(1) + 's'); d.style.animationDelay = (-Math.random() * 8).toFixed(1) + 's'; d.style.setProperty('--dx', (Math.random() * 30 - 15).toFixed(0) + 'px'); du.appendChild(d); } jx.appendChild(du);
-    fr.appendChild(shirt(t, true, null, null, { front: true, wave: true })); bk.appendChild(shirt(t, true, null, null, { wave: true })); fr.appendChild(h('i', 'jx-gl')); bk.appendChild(h('i', 'jx-gl'));
+    if (t.bn && window.TEAM_BANNER && TEAM_BANNER.fxLayer) { var fxl = TEAM_BANNER.fxLayer(t.bfx, { banner: t.bn }); if (fxl) { fxl.classList.add('jx-fx'); jx.appendChild(fxl); } } fr.appendChild(shirt(t, true, null, null, { front: true, wave: true })); bk.appendChild(shirt(t, true, null, null, { wave: true })); fr.appendChild(h('i', 'jx-gl')); bk.appendChild(h('i', 'jx-gl'));
     rig.appendChild(fr); rig.appendChild(bk); sw.appendChild(rig); jx.appendChild(sw); jx.appendChild(h('i', 'jx-shd'));
     var ui = h('div', 'jx-ui'), lab = h('span', 'jx-lab', 'Frente'), turn = h('button', 'jx-turn', '↻ Girar'); turn.type = 'button'; ui.appendChild(lab); ui.appendChild(turn); ui.appendChild(h('small', null, 'o arrástrala')); jx.appendChild(ui);
     var ang = 0, vel = 0, drag = null, raf = 0;

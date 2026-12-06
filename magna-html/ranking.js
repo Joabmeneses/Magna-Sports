@@ -457,11 +457,23 @@
     if (r.b && !r.p) return [[fmt(r.v), 'Bits']]; var x = r.media != null ? r : playerBase().filter(function (y) { return y.p.id === r.p.id; })[0] || {};
     return [[x.media, 'Media'], [x.pj, 'Partidos'], [x.w + '-' + x.l, 'V-D'], [x.g, 'Goles'], [x.mvp, 'MVP'], [x.nota == null ? '—' : String(x.nota).replace('.', ','), 'Nota'], [x.titles, 'Títulos']].concat(MAGNA.ballonCount(r.p.id) ? [[MAGNA.ballonCount(r.p.id), 'Balón de Oro']] : []).concat(r.b ? [[fmt(r.v), 'Bits']] : []); }
   function breakdown(r) {
-    M.modal(function (b) {
+    M.modal(function (b) { var d = r.bd;
       b.appendChild(h('h3', 'x', r.t.name)); b.appendChild(h('p', 'sub', fmt(r.v) + ' puntos en el ranking'));
-      var w = h('div', 'pn tw'), tb = h('table'), th = h('tr'); ['Competición', 'Por partido', 'Puntos'].forEach(function (c) { th.appendChild(h('th', null, c)); }); tb.appendChild(th);
-      [['Liga', 'league', 'victoria'], ['Champions', 'champions', 'victoria'], ['Mundial', 'mundial', 'victoria'], ['Otros torneos', 'tournament', 'victoria'], ['Amistosos', 'friendly', 'partido']].concat(r.bd.base ? [['Puntos anteriores', 'base', '']] : []).forEach(function (x) { var tr = h('tr'); tr.appendChild(h('td', null, x[0])); tr.appendChild(h('td', 'n', x[1] === 'base' ? 'De tus registros' : fmt(MAGNA.PTS[x[1]]) + ' por ' + x[2])); tr.appendChild(h('td', 'n', fmt(r.bd[x[1]] || 0))); tb.appendChild(tr); });
+      var w = h('div', 'pn tw'), tb = h('table'), th = h('tr'); ['De dónde salen', 'Detalle', 'Puntos'].forEach(function (c) { th.appendChild(h('th', null, c)); }); tb.appendChild(th);
+      function row(a, c, v) { if (!v) return; var tr = h('tr'); tr.appendChild(h('td', null, a)); tr.appendChild(h('td', 'n', c)); tr.appendChild(h('td', 'n', (v < 0 ? '−' : '') + fmt(Math.abs(v)))); tb.appendChild(tr); }
+      row('Victorias en Mundial', 'Grupos 600.000 · eliminatoria 1.000.000', d.mundial);
+      row('Victorias en Champions', 'Liga 600.000 · eliminatoria 800.000', d.champions);
+      row('Victorias en otros torneos', 'OmegaCup 600.000 · Supernova 400.000…', d.tournament);
+      row('Victorias en liga', 'Primera 400.000 · otras 200.000', d.league);
+      row('Amistosos ganados', '100.000 por victoria', d.friendly);
+      var bt = [d.gole ? d.gole + ' goleadas' : '', d.mvp ? d.mvp + ' MVP' : '', d.cero ? d.cero + ' porterías a cero' : '', d.upset ? d.upset + ' a rivales mejores' : '', d.racha ? d.racha + ' en racha' : ''].filter(Boolean).join(' · ');
+      row('Bonos de partido', bt + ' (200.000 c/u)', d.bonus);
+      row('Pasar de fase', 'Mundial y Champions', d.qual);
+      row('Premios por puesto', 'Al terminar cada torneo o liga', d.place);
+      row('Derrotas', (d.l || 0) + ' × 200.000', d.loss);
+      row('Puntos anteriores', 'De tus registros', d.base);
       w.appendChild(tb); b.appendChild(w);
+      b.appendChild(h('p', 'sub', 'En la eliminatoria, cuartos suma +200.000, semifinal +400.000 y la final +600.000 a la victoria. El total nunca baja de 0.'));
     });
   }
   // cara a cara entre dos equipos o dos jugadores
