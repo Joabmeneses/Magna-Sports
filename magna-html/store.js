@@ -36,6 +36,8 @@ var MAGNA = (function () {
   function addNews(kind, text) { S.news.unshift({ id: id(), at: now(), kind: kind, text: text }); S.news = S.news.slice(0, 100); }
 
   // ---------- cálculos ----------
+  // Nombre completo de una competición: «PREMIER · Temporada 2026» (la edición es opcional)
+  function compName(c) { if (!c) return '—'; var e = String(c.edition || '').trim(); return c.name + (e ? ' · ' + e : ''); }
   function teamName(i) { var t = by(S.teams, i); return t ? t.name : '—'; }
   var FRIENDLY = { id: 0, name: 'Amistoso', status: 'active', friendly: true, teamIds: [] };
   function compOf(m) { if (m.type === 'friendly') return FRIENDLY; return by(m.type === 'league' ? S.leagues : S.tournaments, m.cid); }
@@ -171,7 +173,7 @@ var MAGNA = (function () {
     function push(x) { var k = key(x.name, x.season); if (seen[k] || seen[key(x.name, '')]) return; seen[k] = 1; out.push(x); }
     function pushH(x) { var k = 'h' + x.hist; if (seen[k]) return; seen[k] = 1; seen[key(x.name, x.season)] = 1; out.push(x); }
     S.tournaments.forEach(function (c) { if (c.state && c.state.phase === 'done' && c.state.champion === tid) push({ name: c.name, cat: trnKind(c), season: compYear('tournament', c.id), auto: 'tournament' }); });
-    S.leagues.forEach(function (c) { if (c.status !== 'finished') return; var r = standings(Object.assign({ kind: 'league' }, c))[0]; if (r && r.pj && r.team_id === tid) push({ name: c.name, cat: 'liga', season: compYear('league', c.id), auto: 'league' }); });
+    S.leagues.forEach(function (c) { if (c.status !== 'finished') return; var r = standings(Object.assign({ kind: 'league' }, c))[0]; if (r && r.pj && r.team_id === tid) push({ name: compName(c), cat: 'liga', season: compYear('league', c.id), auto: 'league' }); });
     (S.history || []).forEach(function (e) { if (!e.champion || histTeam(e.champion) !== tid) return; pushH({ name: e.name, cat: e.mundial ? 'mundial' : e.cat === 'liga' ? 'liga' : e.cat === 'champions' ? 'champions' : e.cat === 'otro' ? 'otro' : 'torneo', season: e.date ? String(e.date).slice(0, 4) : null, auto: 'history', hist: e.id }); });
     (t.trophies || []).forEach(function (x) { if (x.hist && out.some(function (o) { return o.hist === x.hist; })) return; push({ id: x.id, name: x.name, cat: x.cat || 'otro', season: x.season || null }); });
     var ORD = { mundial: 0, champions: 1, liga: 2, torneo: 3, otro: 4 };
@@ -224,7 +226,7 @@ var MAGNA = (function () {
   }
   function matchOut(m) {
     var c = compOf(m);
-    return { id: m.id, competition_type: m.type, competition_id: m.cid, competition: c ? c.name : '—', round: m.round, home_team_id: m.home, away_team_id: m.away, home: teamName(m.home), away: teamName(m.away), starts_at: m.at, status: m.status, home_score: m.hs, away_score: m.as };
+    return { id: m.id, competition_type: m.type, competition_id: m.cid, competition: c ? compName(c) : '—', round: m.round, home_team_id: m.home, away_team_id: m.away, home: teamName(m.home), away: teamName(m.away), starts_at: m.at, status: m.status, home_score: m.hs, away_score: m.as };
   }
   // ---------- formato Mundial (grupos + eliminatoria) ----------
   function groupTable(c, g) {
@@ -426,7 +428,7 @@ var MAGNA = (function () {
   };
   load();
   return {
-    get S() { return S; }, load: load, save: save, hasLocal: hasLocal, discardLocal: discardLocal, id: id, now: now, by: by, addNews: addNews, teamName: teamName, standings: standings, clone: clone, EMPTY: EMPTY,
+    get S() { return S; }, load: load, save: save, hasLocal: hasLocal, discardLocal: discardLocal, id: id, now: now, by: by, addNews: addNews, teamName: teamName, compName: compName, standings: standings, clone: clone, EMPTY: EMPTY,
     koTies: koTies, MODES: MODES, MAPS: MAPS, MODE_COLOR: MODE_COLOR, setLabel: setLabel, setScore: setScore, PHASES: PHASES, liveMinute: liveMinute, liveClock: liveClock, eventText: eventText, playerName: playerName,
     MRULES: MRULES, mRules: mRules, mPrice: mPrice, mValue: mValue, mBase: mBase, mNice: mNice, mScale: mScale, mAutoScale: mAutoScale, mIsLegend: mIsLegend, mDemand: mDemand, mFactors: mFactors, mFactorsLive: mFactorsLive, mTrend: mTrend, mFmt: mFmt, mClause: mClause, mBuyNow: mBuyNow, mLoaned: mLoaned, mOfferAlive: mOfferAlive, mAuction: mAuction, mDeal: mDeal, mSquad: mSquad, mPlaying: mPlaying, mSigns: mSigns, mReserved: mReserved, mFree: mFree, mCanSell: mCanSell, mLoanLeft: mLoanLeft, mDue: mDue, mTs: mTs, pMedia: pMedia, ROLES: ROLES, roleOf: roleOf, roleName: roleName, plays: plays, canCoach: canCoach, matchPreview: matchPreview, marketState: marketState, histMatches: histMatches, histTeam: histTeam, teamPoints: teamPoints, PTS: PTS, compKind: compKind, compOf: compOf, TIERS: TIERS, tierOf: tierOf, tierRank: tierRank, playerStats: playerStats, liveSecs: function (m) { return Math.floor(liveMs(m) / 1000); },
     teamLevels: teamLevels,

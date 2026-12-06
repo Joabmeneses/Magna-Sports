@@ -26,7 +26,7 @@ window.ADMIN_FORMS = (function () {
 
   // ================= PROGRAMAR PARTIDO =================
   function match() {
-    var comps = S().leagues.filter(function (c) { return c.status !== 'finished' && c.teamIds.length >= 2; }).map(function (c) { return { key: 'league:' + c.id, type: 'league', c: c, name: c.name, k: 'Liga', ic: '📋', col: '#3b82f6' }; })
+    var comps = S().leagues.filter(function (c) { return c.status !== 'finished' && c.teamIds.length >= 2; }).map(function (c) { return { key: 'league:' + c.id, type: 'league', c: c, name: MAGNA.compName(c), k: 'Liga', ic: '📋', col: '#3b82f6' }; })
       .concat(S().tournaments.filter(function (c) { return c.status !== 'finished' && c.teamIds.length >= 2; }).map(function (c) { var kd = MAGNA.compKind({ type: 'tournament', cid: c.id }); return { key: 'tournament:' + c.id, type: 'tournament', c: c, name: c.name, k: kd === 'champions' ? 'Champions' : kd === 'mundial' ? 'Mundial' : 'Torneo', ic: kd === 'champions' ? '⭐' : kd === 'mundial' ? '🌍' : '🏆', col: kd === 'champions' ? '#22d3ee' : kd === 'mundial' ? '#10b981' : '#fbbf24' }; }));
     if (S().teams.length >= 2) comps.push({ key: 'friendly:0', type: 'friendly', c: { id: 0, teamIds: S().teams.map(function (t) { return t.id; }) }, name: 'Amistoso', k: 'Cualquier equipo · 5.000 pts', ic: '🤝', col: '#f472b6' });
     if (!comps.length) return A.toast('Necesitas al menos 2 equipos registrados.', true);

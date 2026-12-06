@@ -31,14 +31,14 @@ ADMIN_MOD('comp', function (A) {
     var act = list.filter(function (c) { return c.status === 'active'; }).length, done = list.filter(function (c) { return c.status === 'finished'; }).length, pend = 0, fin0 = 0;
     list.forEach(function (c) { MS(c).forEach(function (m) { if (m.status === 'finished') fin0++; else pend++; }); });
     ppSum(b, [[list.length, L ? 'Ligas' : 'Torneos', '#8b5cf6'], [act, 'En curso', '#2ee59d'], [pend, 'Partidos por jugar', '#22d3ee'], [done, 'Finalizad' + (L ? 'as' : 'os'), '#ffd23f']]);
-    var bar = h('div', 'pp-bar'); bar.appendChild(h('p', 'cp-hint', L ? 'Cada liga suma puntos por victoria y derrota. Entra a «Gestionar» para equipos, calendario y estado.' : 'Elige el formato y los equipos: el calendario y los cruces se generan solos.')); var acts = h('div', 'pp-acts'); acts.appendChild(btn('+ Crear ' + word, function () { L ? newLeague() : newTour(); }, 'o')); bar.appendChild(acts); b.appendChild(bar);
+    var bar = h('div', 'pp-bar'); bar.appendChild(h('p', 'cp-hint', L ? 'Cada liga suma puntos por victoria y derrota. Entra a «Gestionar» para equipos, calendario y estado.' : 'Elige el formato y los equipos: el calendario y los cruces se generan solos.')); var acts = h('div', 'pp-acts'); acts.appendChild(btn('+ Crear ' + word, function () { L ? newLeague() : newTour(); }, 'o')); if (L && list.some(function (c) { return Number(c.div) > 0; })) acts.appendChild(btn('🔁 Nueva temporada', newSeason)); bar.appendChild(acts); b.appendChild(bar);
     if (!list.length) { var em = h('div', 'mc-empty'); em.appendChild(h('b', null, L ? 'Aún no hay ligas' : 'Aún no hay torneos')); em.appendChild(h('small', null, L ? 'Crea la primera y añade los equipos.' : 'Pulsa «Crear torneo»: eliges el formato (Champions, Mundial, eliminatoria o todos contra todos), los equipos y el calendario se genera solo.')); em.appendChild(btn('+ Crear ' + word, function () { L ? newLeague() : newTour(); }, 'o')); b.appendChild(em); return; }
     var grid = h('div', 'cp-grid');
     list.slice().sort(function (x, y) { var o = { active: 0, paused: 1, draft: 2, finished: 3 }; return (o[x.status] - o[y.status]) || x.name.localeCompare(y.name); }).forEach(function (c, i) {
       var F = !L && ($.TF[c.format] || $.TF.knockout), ms = MS(c), f = ms.filter(function (m) { return m.status === 'finished'; }).length, lv = ms.filter(function (m) { return m.status === 'live'; }).length, pc = ms.length ? Math.round(f / ms.length * 100) : 0;
       var col = L ? '#8b5cf6' : c.format === 'champions' ? '#22d3ee' : c.format === 'groups_knockout' ? '#2ee59d' : c.format === 'round_robin' ? '#ff4fa3' : '#ffd23f';
       var cd = h('div', 'cp-c cp-' + c.status); cd.style.setProperty('--cc', col); cd.style.setProperty('--sc', SC[c.status] || '#8c8c9c'); cd.style.animationDelay = i * 40 + 'ms';
-      var hd = h('div', 'cp-hd'); hd.appendChild(h('span', 'cp-ic', L ? '🏅' : F.i)); var nm = h('div', 'cp-nm'); nm.appendChild(h('b', null, c.name)); nm.appendChild(h('small', null, L ? 'Liga · victoria ' + c.config.win + ' pts · derrota ' + c.config.loss : F.n + (c.best_of > 1 ? ' · al mejor de ' + c.best_of : ''))); hd.appendChild(nm);
+      var hd = h('div', 'cp-hd'); hd.appendChild(h('span', 'cp-ic', L ? '🏅' : F.i)); var nm = h('div', 'cp-nm'); nm.appendChild(h('b', null, c.name)); nm.appendChild(h('small', null, L ? (c.edition ? c.edition + ' · ' : '') + (Number(c.div) ? divName(c.div) + ' · ' : '') + 'Liga · victoria ' + c.config.win + ' pts · derrota ' + c.config.loss : F.n + (c.best_of > 1 ? ' · al mejor de ' + c.best_of : ''))); hd.appendChild(nm);
       hd.appendChild(h('span', 'cp-st', (lv ? '● ' : '') + ($.ST[c.status] || c.status))); cd.appendChild(hd);
       var mid = h('div', 'cp-mid'); mid.appendChild(stack(c.teamIds, 7)); mid.appendChild(h('small', null, c.teamIds.length + (c.teamIds.length === 1 ? ' equipo' : ' equipos'))); cd.appendChild(mid);
       if (!L) { var sp = steps(c), ix = stepIx(c), stw = h('div', 'cp-steps'); sp.forEach(function (x, k) { var d = h('span', k < ix ? 'ok' : k === ix ? 'on' : null); d.title = x; d.appendChild(h('i')); d.appendChild(h('em', null, x)); stw.appendChild(d); }); cd.appendChild(stw); }
@@ -74,6 +74,10 @@ ADMIN_MOD('comp', function (A) {
   // ---------- crear liga: «Arma tu liga», como el menú de un videojuego ----------
   var LG_COL = ['#7c4dff', '#ff5a6a', '#22d3ee', '#2ee59d', '#ffc400', '#ff8a3d', '#ff6ad5', '#e9e6f2'];
   var LG_IC = [['shield', 'Escudo'], ['star', 'Estrella'], ['crown', 'Corona'], ['bolt', 'Rayo'], ['flame', 'Llama']];
+  var DIVS = [[0, 'Sin división'], [1, 'Primera'], [2, 'Segunda'], [3, 'Tercera'], [4, 'Cuarta'], [5, 'Quinta']];
+  function divName(d) { var x = DIVS.filter(function (z) { return z[0] === Number(d); })[0]; return x && x[0] ? x[1] + ' división' : ''; }
+  function fullName(n, e) { e = String(e || '').trim(); return n + (e ? ' · ' + e : ''); }
+  function nameTaken(n, e, skip) { var k = nk(fullName(n, e)); return S().leagues.some(function (c) { return c !== skip && nk(MAGNA.compName(c)) === k; }); }
   var LG_SUG = ['Liga Magna', 'Superliga', 'Liga Élite', 'Liga Relámpago', 'Liga de Invierno', 'Primera División'];
   function lgEmblem(name, col, ic, size) { var NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '0 0 100 112'); sv.setAttribute('width', size); sv.setAttribute('height', Math.round(size * 1.12)); sv.setAttribute('aria-hidden', 'true');
     var ini = String(name || '?').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9 ]/g, '').split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 3).toUpperCase() || '?';
@@ -110,22 +114,23 @@ ADMIN_MOD('comp', function (A) {
     '.lg-nav{display:flex;align-items:center;gap:8px;padding:14px 24px;border-top:1px solid rgba(241,238,247,.1);background:#0f0e14}.lg-nav .sp{flex:1}.lg-nav .err{margin:0;color:#ff8a96;font-size:13px}' +
     '.lg-go{all:unset;cursor:pointer;padding:12px 20px;font:900 17px Anton,Impact,Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,var(--lc),#ff5a6a);box-shadow:0 10px 24px -10px var(--lc)}.lg-go:hover{filter:brightness(1.1)}.lg-sec{all:unset;cursor:pointer;padding:11px 14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#cfc9de;border:1px solid rgba(241,238,247,.2)}' +
     '.lg-cf{position:fixed;top:-10px;width:9px;height:14px;z-index:9999;animation:lgCf 2.6s linear forwards}@keyframes lgCf{to{transform:translate(var(--x),105vh) rotate(var(--r))}}' +
+    '.lg-ed{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--lc,#a78bfa);text-align:center}.lg-div button.on{background:var(--lc,#7c4dff)!important;color:#fff!important;border-color:transparent!important}.ns-pv{display:grid;gap:10px;margin:12px 0}.ns-d{padding:12px;border:1px solid rgba(241,238,247,.12);background:#14121b}.ns-d>b{display:block;margin-bottom:8px;font:400 20px Anton,Impact,Archivo,sans-serif;text-transform:uppercase}.ns-t{display:flex;flex-wrap:wrap;gap:6px}.ns-t span{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;font:700 12.5px Archivo,sans-serif;background:rgba(255,255,255,.05);border:1px solid rgba(241,238,247,.1)}.ns-t span.up{color:#2ee59d;border-color:rgba(46,229,157,.5);background:rgba(46,229,157,.1)}.ns-t span.dn{color:#ff8b98;border-color:rgba(255,90,106,.5);background:rgba(255,90,106,.1)}.ns-t small{color:#9a93b0}' +
     '@media(max-width:760px){.lgw{grid-template-columns:1fr;max-height:92vh}.lg-side{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:16px;border-right:0;border-bottom:1px solid rgba(241,238,247,.1)}.lg-side .lg-em svg{width:70px;height:78px}.lg-st,.lg-roster{display:none}.lg-nm{font-size:20px}.lg-q{font-size:26px}.lg-body{padding:16px}.lg-cards{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}' +
     '@media(prefers-reduced-motion:reduce){.lg-em,.lg-m,.lg-c.on:after{animation:none!important;opacity:1;transform:none}}';
     document.head.appendChild(st); }
   function newLeague() {
     lgCss();
     dialog('Nueva liga', function (b, close) {
-      var step = 0, sel = {}, pts = '3-0', cal = 2, fake = { id: -1 }, col = LG_COL[(S().leagues || []).length % LG_COL.length], ic = 'shield';
+      var step = 0, sel = {}, pts = '3-0', cal = 2, dv = 0, up = 2, dn = 2, fake = { id: -1 }, col = LG_COL[(S().leagues || []).length % LG_COL.length], ic = 'shield';
       S().teams.forEach(function (t) { if (!otherLeague(fake, t.id)) sel[t.id] = true; });
-      var n0 = 'Liga Magna', k0 = 1; while (S().leagues.some(function (c) { return nk(c.name) === nk(n0); })) n0 = 'Liga Magna ' + (++k0);
-      var name = h('input', 'lg-in'); name.maxLength = 40; name.value = n0; name.setAttribute('aria-label', 'Nombre de la liga'); var de = h('textarea', 'in'); de.rows = 2; de.placeholder = 'Descripción (opcional)';
+      var n0 = 'Liga Magna', k0 = 1; while (nameTaken(n0, '')) n0 = 'Liga Magna ' + (++k0);
+      var name = h('input', 'lg-in'); name.maxLength = 40; name.value = n0; name.setAttribute('aria-label', 'Nombre de la liga'); var de = h('textarea', 'in'); de.rows = 2; de.placeholder = 'Descripción (opcional)'; var ed = h('input', 'in'); ed.maxLength = 30; ed.placeholder = 'Ej.: Temporada 2026, Apertura, Edición 3'; ed.setAttribute('aria-label', 'Nombre de la edición');
       var W = h('div', 'lgw'), side = h('aside', 'lg-side'), main = h('div', 'lg-main'), stp = h('div', 'lg-steps'), body = h('div', 'lg-body'), nav = h('div', 'lg-nav'); main.appendChild(stp); main.appendChild(body); main.appendChild(nav); W.appendChild(side); W.appendChild(main); b.appendChild(W);
       function ids() { return S().teams.filter(function (t) { return sel[t.id]; }).map(function (t) { return t.id; }); }
       function info() { var n = ids().length; if (n < 2) return { ok: false, t: 'Ficha al menos 2 equipos.' }; var jr = rrRounds(n), m = n * (n - 1) / 2;
         return { ok: true, jr: cal ? jr * cal : 0, m: cal ? m * cal : 0, t: '<b>' + n + ' equipos</b> · ' + (cal ? '<b>' + jr * cal + ' jornadas, ' + m * cal + ' partidos</b>' + (cal === 2 ? ' (ida y vuelta)' : ' (solo ida)') + ', creados solos y sin fecha: se la pones después en Partidos.' + (n % 2 ? ' En cada jornada descansa un equipo.' : '') : 'Sin calendario: tú programas cada partido.') }; }
       function sidebar(pop) { side.innerHTML = ''; W.style.setProperty('--lc', col); side.appendChild(h('span', 'lg-k', 'Tu liga'));
-        var em = h('div', 'lg-em' + (pop ? ' pop' : '')); em.appendChild(lgEmblem(name.value, col, ic, 130)); side.appendChild(em); side.appendChild(h('b', 'lg-nm', (name.value || '').trim() || 'Sin nombre'));
+        var em = h('div', 'lg-em' + (pop ? ' pop' : '')); em.appendChild(lgEmblem(name.value, col, ic, 130)); side.appendChild(em); side.appendChild(h('b', 'lg-nm', (name.value || '').trim() || 'Sin nombre')); if (ed.value.trim() || dv) side.appendChild(h('small', 'lg-ed', [ed.value.trim(), dv ? divName(dv) : ''].filter(Boolean).join(' · ')));
         var p = info(), st = h('div', 'lg-st'); [[ids().length, 'Equipos'], [cal ? p.jr || 0 : '—', 'Jornadas'], [cal ? p.m || 0 : '—', 'Partidos'], [pts.replace('-', '·'), 'Pts V·D']].forEach(function (x) { var d = h('div'); d.appendChild(h('b', null, String(x[0]))); d.appendChild(h('small', null, x[1])); st.appendChild(d); }); side.appendChild(st);
         var ro = h('div', 'lg-roster'); ids().forEach(function (id) { ro.appendChild(M.crest(id, MAGNA.teamName(id), 26)); }); side.appendChild(ro); }
       function opt(wrap, val, cur, ico, title, sub, set) { var o = h('button', 'lg-o' + (val === cur ? ' on' : '')); o.type = 'button'; o.appendChild(h('i', null, ico)); o.appendChild(h('b', null, title)); o.appendChild(h('small', null, sub)); o.onclick = function () { set(val); draw(); }; wrap.appendChild(o); }
@@ -134,11 +139,14 @@ ADMIN_MOD('comp', function (A) {
         sidebar(pop); stp.innerHTML = ''; ['1 · Nombre y escudo', '2 · Fichajes', '3 · Reglas', '4 · El sorteo'].forEach(function (t, i) { stp.appendChild(h('span', i < step ? 'ok' : i === step ? 'on' : '', (i < step ? '✓ ' : '') + t)); });
         body.innerHTML = ''; nav.innerHTML = ''; var err = h('p', 'err');
         if (step === 0) { body.appendChild(h('h4', 'lg-q', 'Nombra tu liga')); body.appendChild(h('p', 'lg-sub', 'El escudo se arma solo con las iniciales. Elige su color y su símbolo.')); body.appendChild(name);
-          var ch = h('div', 'lg-chips'); LG_SUG.forEach(function (sg) { var b2 = h('button', null, sg); b2.type = 'button'; b2.onclick = function () { var v = sg, k = 1; while (S().leagues.some(function (c) { return nk(c.name) === nk(v); })) v = sg + ' ' + (++k); name.value = v; draw(true); }; ch.appendChild(b2); }); body.appendChild(ch);
+          var ch = h('div', 'lg-chips'); LG_SUG.forEach(function (sg) { var b2 = h('button', null, sg); b2.type = 'button'; b2.onclick = function () { var v = sg, k = 1; while (nameTaken(v, ed.value)) v = sg + ' ' + (++k); name.value = v; draw(true); }; ch.appendChild(b2); }); body.appendChild(ch);
+          body.appendChild(h('span', 'lg-lb', 'Edición')); body.appendChild(ed); body.appendChild(h('p', 'lg-sub', 'Opcional. El nombre es la liga (por ejemplo «PREMIER») y la edición la distingue en el historial, por ejemplo «Temporada 2026».'));
+          body.appendChild(h('span', 'lg-lb', 'División')); var dw0 = h('div', 'lg-chips lg-div'); DIVS.forEach(function (d) { var x = h('button', d[0] === dv ? 'on' : '', d[0] ? d[0] + ' · ' + d[1] : d[1]); x.type = 'button'; x.onclick = function () { dv = d[0]; draw(); }; dw0.appendChild(x); }); body.appendChild(dw0);
+          if (dv) body.appendChild(h('p', 'lg-sub', 'Al terminar la temporada, «🔁 Nueva temporada» sube a los primeros a la división de arriba y baja a los últimos a la de abajo. Cuántos suben y bajan lo eliges en «Reglas».'));
           body.appendChild(h('span', 'lg-lb', 'Color')); var cw = h('div', 'lg-cols'); LG_COL.forEach(function (c) { var x = h('button', c === col ? 'on' : ''); x.type = 'button'; x.style.setProperty('--c', c); x.setAttribute('aria-label', 'Color ' + c); x.onclick = function () { col = c; draw(true); }; cw.appendChild(x); }); body.appendChild(cw);
           body.appendChild(h('span', 'lg-lb', 'Símbolo')); var iw = h('div', 'lg-ics'); LG_IC.forEach(function (x) { var bt = h('button', x[0] === ic ? 'on' : ''); bt.type = 'button'; bt.appendChild(lgEmblem(name.value, col, x[0], 34)); bt.appendChild(h('span', null, x[1])); bt.onclick = function () { ic = x[0]; draw(true); }; iw.appendChild(bt); }); body.appendChild(iw);
           var dl = h('details', 'tf-more'); dl.style.marginTop = '16px'; dl.appendChild(h('summary', null, 'Descripción (opcional)')); dl.appendChild(de); body.appendChild(dl);
-          name.oninput = function () { sidebar(); }; setTimeout(function () { name.focus(); name.select(); }, 30); }
+          name.oninput = function () { sidebar(); }; ed.oninput = function () { sidebar(); }; setTimeout(function () { name.focus(); name.select(); }, 30); }
         else if (step === 1) { body.appendChild(h('h4', 'lg-q', 'Ficha a los equipos')); body.appendChild(h('p', 'lg-sub', 'Toca cada carta para ficharla o soltarla. Los que ya juegan otra liga activa aparecen bloqueados.'));
           var tb = h('div', 'lg-tb'); tb.appendChild(h('span', 'n', String(ids().length))); tb.appendChild(h('span', null, 'fichados de ' + S().teams.length)); tb.appendChild(h('span', 'sp'));
           var bA = h('button', 'lg-sec', 'Fichar a todos'); bA.type = 'button'; bA.onclick = function () { S().teams.forEach(function (t) { if (!otherLeague(fake, t.id)) sel[t.id] = true; }); draw(); }; tb.appendChild(bA);
@@ -150,6 +158,9 @@ ADMIN_MOD('comp', function (A) {
         else if (step === 2) { body.appendChild(h('h4', 'lg-q', 'Las reglas')); body.appendChild(h('p', 'lg-sub', 'No hay empates: cada serie la gana alguien.'));
           body.appendChild(h('span', 'lg-lb', 'Puntos')); var pw = h('div', 'lg-opts'); [['3-0', '🏆', '3 · 0', 'Victoria 3, derrota 0. Clásico.'], ['3-1', '🤝', '3 · 1', 'Perder también suma 1.'], ['2-1', '⚖️', '2 · 1', 'Tabla más apretada.'], ['1-0', '☝️', '1 · 0', 'Solo cuentan las victorias.']].forEach(function (x) { opt(pw, x[0], pts, x[1], x[2], x[3], function (v) { pts = v; }); }); body.appendChild(pw);
           body.appendChild(h('span', 'lg-lb', 'Calendario')); var cw2 = h('div', 'lg-opts'); [[2, '🔁', 'Ida y vuelta', 'Cada equipo juega dos veces contra cada rival.'], [1, '➡️', 'Solo ida', 'Una vez contra cada rival. Más corta.'], [0, '✍️', 'Lo armo yo', 'No se crea ningún partido.']].forEach(function (x) { opt(cw2, x[0], cal, x[1], x[2], x[3], function (v) { cal = v; }); }); body.appendChild(cw2);
+          if (dv) { if (dv > 1) { body.appendChild(h('span', 'lg-lb', 'Ascienden a ' + divName(dv - 1))); var uw = h('div', 'lg-opts'); [[1, '⬆️', '1 equipo', 'Solo el campeón sube.'], [2, '⏫', '2 equipos', 'Suben los dos primeros.'], [3, '🚀', '3 equipos', 'Suben los tres primeros.']].forEach(function (x) { opt(uw, x[0], up, x[1], x[2], x[3], function (v) { up = v; }); }); body.appendChild(uw); }
+            body.appendChild(h('span', 'lg-lb', 'Descienden a ' + (divName(dv + 1) || 'la división de abajo'))); var dw2 = h('div', 'lg-opts'); [[1, '⬇️', '1 equipo', 'Baja el último.'], [2, '⏬', '2 equipos', 'Bajan los dos últimos.'], [3, '🧯', '3 equipos', 'Bajan los tres últimos.']].forEach(function (x) { opt(dw2, x[0], dn, x[1], x[2], x[3], function (v) { dn = v; }); }); body.appendChild(dw2);
+            body.appendChild(h('p', 'lg-sub', 'Si no hay una división más abajo, nadie desciende; la Primera no tiene ascensos.')); }
           var p2 = info(), pl2 = h('div', 'lg-plan' + (p2.ok ? '' : ' bad')); pl2.innerHTML = p2.t; body.appendChild(pl2); }
         else { body.appendChild(h('h4', 'lg-q', cal ? 'El sorteo' : 'Todo listo'));
           var L = ids(); if (cal) { body.appendChild(h('p', 'lg-sub', 'Así arranca la Jornada 1. El resto del calendario se crea al confirmar.')); var R0 = rr(L)[0] || [], dw = h('div', 'lg-draw');
@@ -159,14 +170,18 @@ ADMIN_MOD('comp', function (A) {
           var p3 = info(), pl3 = h('div', 'lg-plan'); pl3.innerHTML = p3.t + '<br>Puntos: victoria ' + pts.split('-')[0] + ', derrota ' + pts.split('-')[1] + '.'; body.appendChild(pl3); }
         var bk = h('button', 'lg-sec', step ? '← Atrás' : 'Cancelar'); bk.type = 'button'; bk.onclick = function () { if (step) { step--; draw(); } else close(); }; nav.appendChild(bk); nav.appendChild(err); nav.appendChild(h('span', 'sp'));
         if (step < 3) { var nx = h('button', 'lg-go', step === 2 ? 'Ir al sorteo →' : 'Siguiente →'); nx.type = 'button'; nx.onclick = function () {
-            if (step === 0) { var n = okName(name.value, 2, 40); if (!n) { err.textContent = 'Escribe un nombre de 2 a 40 caracteres.'; return; } if (S().leagues.some(function (c) { return nk(c.name) === nk(n); })) { err.textContent = 'Ya existe una liga con ese nombre.'; return; } }
+            if (step === 0) { var n = okName(name.value, 2, 40); if (!n) { err.textContent = 'Escribe un nombre de 2 a 40 caracteres.'; return; } if (nameTaken(n, ed.value)) { err.textContent = 'Ya existe una liga con ese nombre y esa edición. Cambia la edición (por ejemplo «Temporada 2027»).'; return; } }
             if (step === 1) { var p = info(); if (!p.ok) { err.textContent = p.t; return; } }
             step++; draw(); }; nav.appendChild(nx); }
         else { var dr = h('button', 'lg-sec', 'Guardar borrador'); dr.type = 'button'; dr.onclick = function () { create(false); }; nav.appendChild(dr); var gb = h('button', 'lg-go', '🚀 ¡Que empiece la liga!'); gb.type = 'button'; gb.onclick = function () { create(true); }; nav.appendChild(gb); }
-        function create(go) { var n = okName(name.value, 2, 40); if (!n) { err.textContent = 'Escribe un nombre.'; return; } var pp = pts.split('-').map(Number);
-          var c = { id: MAGNA.id(), name: n, description: (de.value || '').slice(0, 500), status: go ? 'active' : 'draft', teamIds: ids(), config: { win: pp[0], loss: pp[1] }, look: { col: col, ic: ic } };
-          S().leagues.push(c); MAGNA.addNews('league_created', 'Se crea la liga: ' + n + '.'); var nm = go && cal ? leagueCal(c, cal) : 0;
-          if (go) { MAGNA.addNews('league_active', 'Arranca ' + n + (nm ? ': ya está el calendario.' : '.')); confetti(); }
+        function create(go) { var n = okName(name.value, 2, 40); if (!n) { err.textContent = 'Escribe un nombre.'; return; } var pp = pts.split('-').map(Number), e = (ed.value || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+          if (nameTaken(n, e)) { err.textContent = 'Ya existe una liga con ese nombre y esa edición.'; return; }
+          if (dv && S().leagues.some(function (x) { return Number(x.div) === dv && x.status !== 'finished'; })) { err.textContent = 'La ' + divName(dv) + ' ya tiene una liga en juego. Termínala antes o elige otra división.'; return; }
+          var dup = ids().filter(function (t) { return otherLeague(fake, t); }); if (dup.length) { err.textContent = 'Ya juegan en otra liga: ' + dup.map(MAGNA.teamName).join(', ') + '. Un equipo no puede estar en dos ligas a la vez.'; return; }
+          var c = { id: MAGNA.id(), name: n, edition: e || null, description: (de.value || '').slice(0, 500), status: go ? 'active' : 'draft', teamIds: ids(), config: { win: pp[0], loss: pp[1] }, look: { col: col, ic: ic } };
+          if (dv) { c.div = dv; c.up = dv > 1 ? up : 0; c.down = dn; }
+          var fn = MAGNA.compName(c); S().leagues.push(c); MAGNA.addNews('league_created', 'Se crea la liga: ' + fn + '.'); var nm = go && cal ? leagueCal(c, cal) : 0;
+          if (go) { MAGNA.addNews('league_active', 'Arranca ' + fn + (nm ? ': ya está el calendario.' : '.')); confetti(); }
           close(); commit(nm ? 'Liga creada con ' + nm + ' partidos' : go ? 'Liga creada' : 'Borrador guardado'); compDlg('leagues', c.id); }
       }
       draw();
@@ -176,18 +191,19 @@ ADMIN_MOD('comp', function (A) {
   function compDlg(kind, cid) {
     if (kind === 'tournaments') return tourDlg(cid);
     var c = by(S()[kind], cid), L = kind === 'leagues', ty = L ? 'league' : 'tournament';
-    dialog(c.name, function (b, close) {
+    dialog(MAGNA.compName(c), function (b, close) {
       var box = h('div'); b.appendChild(box);
       function draw() {
-        box.innerHTML = ''; box.appendChild(h('p', 'sub', $.ST[c.status] + ' · ' + c.teamIds.length + ' equipos'));
+        box.innerHTML = ''; box.appendChild(h('p', 'sub', (L ? MAGNA.compName(c) + ' · ' : '') + $.ST[c.status] + ' · ' + c.teamIds.length + ' equipos' + (Number(c.div) ? ' · ' + divName(c.div) + (c.up ? ' · suben ' + c.up : '') + (c.down ? ' · bajan ' + c.down : '') : '')));
         var a = h('div', 'bar2'); $.NEXT[c.status].forEach(function (x) { a.appendChild(btn(x[1], function () {
           if (x[0] === 'active' && c.status === 'draft' && c.teamIds.length < 2) return toast('Inscribe al menos 2 equipos antes de activar.', true);
           if (L && c.status === 'finished' && x[0] !== 'finished') { var cl = leagueClash(c); if (cl.length) return toast('No se puede reabrir: ' + cl.join(', ') + ' ya juega en otra liga.', true); }
-          var go = function () { c.status = x[0]; MAGNA.addNews(ty + '_' + x[0], (x[0] === 'active' ? 'Arranca ' : x[0] === 'paused' ? 'En pausa: ' : x[0] === 'finished' ? 'Finaliza ' : 'Se reanuda: ') + c.name + '.'); MAGNA.save(); draw(); render(); };
+          var go = function () { c.status = x[0]; MAGNA.addNews(ty + '_' + x[0], (x[0] === 'active' ? 'Arranca ' : x[0] === 'paused' ? 'En pausa: ' : x[0] === 'finished' ? 'Finaliza ' : 'Se reanuda: ') + MAGNA.compName(c) + '.'); MAGNA.save(); draw(); render(); };
           x[0] === 'finished' ? confirmBox('¿Finalizar ' + c.name + '?', 'Ya no se podrá modificar.', 'Finalizar', go) : go(); }, x[0] === 'active' ? 'o' : '')); });
         if (c.status !== 'finished') a.appendChild(btn('Elegir equipos', function () { pickTeams(c, ty, draw); }));
         if (L && c.status !== 'finished' && c.teamIds.length >= 2 && !compMatches(kind, c).length) { a.appendChild(btn('✨ Generar calendario', function () { ask('Generar calendario de ' + c.name, [{ k: 'l', label: 'Cada equipo juega contra los demás', type: 'select', value: 2, options: [[2, 'Ida y vuelta'], [1, 'Solo ida']] }], function (v) { var nm = leagueCal(c, Number(v.l)); if (c.status === 'draft') c.status = 'active'; MAGNA.addNews('league_active', c.name + ': ya está el calendario.'); commit(nm + ' partidos creados. Ponles fecha en Partidos.'); draw(); }, 'Generar', 'Se crean todas las jornadas sin fecha. Después les pones día y hora en Partidos.'); }, 'o')); }
-        if (c.status === 'draft') a.appendChild(btn('Eliminar', function () { confirmBox('¿Eliminar ' + c.name + '?', 'Se borra con sus partidos.', 'Eliminar', function () { S().matches = S().matches.filter(function (m) { return !(m.type === ty && m.cid === c.id); }); S()[kind] = S()[kind].filter(function (x) { return x.id !== c.id; }); close(); commit('Eliminado'); }); }, 'd'));
+        if (L) a.appendChild(btn('✎ Nombre, edición y división', function () { editLeague(c, function () { draw(); render(); }); }));
+        if (c.status === 'draft' || L) a.appendChild(btn(L ? '🗑 Eliminar liga' : 'Eliminar', function () { L ? delLeague(c, close) : confirmBox('¿Eliminar ' + c.name + '?', 'Se borra con sus partidos.', 'Eliminar', function () { S().matches = S().matches.filter(function (m) { return !(m.type === ty && m.cid === c.id); }); S()[kind] = S()[kind].filter(function (x) { return x.id !== c.id; }); close(); commit('Eliminado'); }); }, 'd'));
         box.appendChild(a);
         if (L) { var rows = MAGNA.standings(Object.assign({ kind: 'league' }, c)); box.appendChild(h('h2', 'x', 'Clasificación')); box.appendChild(table(['#', 'Equipo', 'PJ', 'G', 'P', 'DG', 'Pts'], rows.map(function (r) { return [r.pos, r.team, r.pj, r.g, r.p, r.dg, r.pts]; }))); }
         else {
@@ -209,6 +225,65 @@ ADMIN_MOD('comp', function (A) {
       }
       draw(); var r = h('div', 'row'); r.appendChild(btn('Cerrar', function () { close(); render(); banner(); })); b.appendChild(r);
       var onC = function () { if (!document.body.contains(box)) { document.removeEventListener('adm:commit', onC); return; } setTimeout(draw, 0); }; document.addEventListener('adm:commit', onC);
+    });
+  }
+  // Editar nombre, edición, división, ascensos y descensos de una liga
+  function editLeague(c, done) {
+    ask('Nombre, edición y división', [{ k: 'n', label: 'Nombre de la liga', value: c.name, maxlength: 40 }, { k: 'e', label: 'Edición (opcional, ej.: Temporada 2026)', value: c.edition || '', maxlength: 30 },
+      { k: 'd', label: 'División', type: 'select', value: Number(c.div) || 0, options: DIVS.map(function (d) { return [d[0], d[0] ? d[0] + ' · ' + d[1] : d[1]]; }) },
+      { k: 'u', label: 'Ascienden (los primeros)', type: 'select', value: c.up == null ? 2 : c.up, options: [[0, 'Ninguno'], [1, '1'], [2, '2'], [3, '3']] },
+      { k: 'w', label: 'Descienden (los últimos)', type: 'select', value: c.down == null ? 2 : c.down, options: [[0, 'Ninguno'], [1, '1'], [2, '2'], [3, '3']] }], function (v) {
+      var n = okName(v.n, 2, 40); if (!n) return 'Nombre no válido (2 a 40 caracteres).'; var e = String(v.e || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+      if (nameTaken(n, e, c)) return 'Ya existe una liga con ese nombre y esa edición.';
+      var d = Number(v.d) || 0; if (d && c.status !== 'finished') { var same = S().leagues.filter(function (x) { return x !== c && Number(x.div) === d && x.status !== 'finished'; })[0]; if (same) return 'La ' + divName(d) + ' ya está en juego con ' + MAGNA.compName(same) + '. Termínala antes o elige otra división.'; }
+      var t = c.teamIds.length, u = d > 1 ? Number(v.u) : 0, w = d ? Number(v.w) : 0; if (t && u + w > t) return 'Con ' + t + ' equipos no pueden subir ' + u + ' y bajar ' + w + '.';
+      c.name = n; c.edition = e || null; if (d) { c.div = d; c.up = u; c.down = w; } else { delete c.div; delete c.up; delete c.down; }
+      MAGNA.save(); toast('Guardado'); done(); }, 'Guardar', 'La edición distingue cada temporada en el historial, por ejemplo «' + c.name + ' · Temporada 2026». Con división, «🔁 Nueva temporada» hace los ascensos y descensos solos.');
+  }
+  // Borrar una liga por completo (por ejemplo, si se creó por error): sus partidos y sus noticias
+  function delLeague(c, closeDlg) {
+    var ms = S().matches.filter(function (m) { return m.type === 'league' && m.cid === c.id; }), fin = ms.filter(function (m) { return m.status === 'finished'; }).length, lv = ms.filter(function (m) { return m.status === 'live'; }).length;
+    if (lv) return toast('Hay un partido en vivo de esta liga. Termínalo o cancélalo antes de eliminarla.', true);
+    var fn = MAGNA.compName(c), keys = [fn.toLowerCase()]; if (!S().leagues.some(function (x) { return x !== c && x.name.toLowerCase() === c.name.toLowerCase(); })) keys.push(c.name.toLowerCase());
+    var nw = (S().news || []).filter(function (x) { if (!/^league_/.test(x.kind || '')) return false; var tx = String(x.text || '').toLowerCase(); return keys.some(function (k) { return tx.indexOf(' ' + k + '.') >= 0 || tx.indexOf(' ' + k + ':') >= 0; }); });
+    var txt = 'Se borra para siempre: la liga, ' + ms.length + (ms.length === 1 ? ' partido' : ' partidos') + (fin ? ' (' + fin + ' ya jugados: sus goles, MVP y notas dejan de contar en las estadísticas)' : '') + ' y ' + nw.length + (nw.length === 1 ? ' noticia' : ' noticias') + ' sobre ella. Desaparece del historial y de la página de Ligas. No se puede deshacer.';
+    dialog('¿Eliminar ' + fn + '?', function (b, close) { b.appendChild(h('p', 'sub', txt)); var lb = h('label', 'f', 'Escribe ELIMINAR para confirmar'), inp = h('input', 'in'); inp.autocomplete = 'off'; lb.appendChild(inp); b.appendChild(lb); var er = h('p', 'err'); b.appendChild(er);
+      var r = h('div', 'row'); r.appendChild(btn('Cancelar', close)); r.appendChild(btn('Eliminar para siempre', function () { if (inp.value.trim().toUpperCase() !== 'ELIMINAR') { er.textContent = 'Escribe ELIMINAR.'; return; }
+        var mid = {}; ms.forEach(function (m) { mid[m.id] = 1; }); S().matches = S().matches.filter(function (m) { return !mid[m.id]; }); S().leagues = S().leagues.filter(function (x) { return x !== c; });
+        var nid = {}; nw.forEach(function (x) { nid[x.id] = 1; }); S().news = (S().news || []).filter(function (x) { return !nid[x.id]; });
+        close(); if (closeDlg) closeDlg(); commit('Liga eliminada'); }, 'd')); b.appendChild(r); setTimeout(function () { inp.focus(); }, 30); });
+  }
+  // Nueva temporada: la edición siguiente de cada división, con ascensos y descensos automáticos
+  function seasonPlan() {
+    var cur = {}; S().leagues.forEach(function (l) { var d = Number(l.div) || 0; if (d && (!cur[d] || l.id > cur[d].id)) cur[d] = l; });
+    var ds = Object.keys(cur).map(Number).sort(function (a, b) { return a - b; }), open = ds.filter(function (d) { return cur[d].status !== 'finished'; });
+    if (!ds.length) return { err: 'Ninguna liga tiene división. Asígnala en «✎ Nombre, edición y división».' };
+    if (open.length) return { err: 'Primero finaliza: ' + open.map(function (d) { return MAGNA.compName(cur[d]); }).join(', ') + '.' };
+    var tb = {}, dest = {}, mv = [];
+    ds.forEach(function (d) { var seen = {}; tb[d] = MAGNA.standings(Object.assign({ kind: 'league' }, cur[d])).map(function (r) { return r.team_id; }).concat(cur[d].teamIds).filter(function (t) { if (seen[t] || !MAGNA.by(S().teams, t)) return false; seen[t] = 1; return true; }); dest[d] = []; });
+    ds.forEach(function (d, i) { var L = tb[d], up = i > 0 && ds[i - 1] === d - 1 ? Math.min(Number(cur[d].up == null ? 2 : cur[d].up), L.length) : 0, dn = i < ds.length - 1 && ds[i + 1] === d + 1 ? Math.min(Number(cur[d].down == null ? 2 : cur[d].down), L.length - up) : 0;
+      L.forEach(function (t, k) { if (k < up) { dest[d - 1].push(t); mv.push([t, d, d - 1]); } else if (k >= L.length - dn) { dest[d + 1].push(t); mv.push([t, d, d + 1]); } else dest[d].push(t); }); });
+    return { cur: cur, ds: ds, dest: dest, mv: mv };
+  }
+  function newSeason() {
+    var P = seasonPlan(); if (P.err) return toast(P.err, true); lgCss();
+    dialog('🔁 Nueva temporada', function (b, close) {
+      var ed = h('input', 'in'); ed.maxLength = 30; ed.value = 'Temporada ' + (new Date().getFullYear() + 1);
+      b.appendChild(h('p', 'sub', 'Se crea la edición siguiente de cada división con los mismos nombres, colores y reglas. Los primeros suben y los últimos bajan solos.'));
+      var l1 = h('label', 'f', 'Nombre de la nueva edición'); l1.appendChild(ed); b.appendChild(l1);
+      var cl = h('label', 'f', 'Calendario'), cs = h('select', 'in'); [[2, 'Ida y vuelta (se crea solo)'], [1, 'Solo ida (se crea solo)'], [0, 'Sin calendario, lo armo yo']].forEach(function (o) { var op = h('option', null, o[1]); op.value = o[0]; cs.appendChild(op); }); cl.appendChild(cs); b.appendChild(cl);
+      var pv = h('div', 'ns-pv'); P.ds.forEach(function (d) { var bx = h('div', 'ns-d'); bx.appendChild(h('b', null, divName(d) + ' · ' + P.cur[d].name)); var ul = h('div', 'ns-t');
+        P.dest[d].forEach(function (t) { var m = P.mv.filter(function (x) { return x[0] === t; })[0], s = h('span', m ? (m[2] < m[1] ? 'up' : 'dn') : ''); s.appendChild(M.crest(t, MAGNA.teamName(t), 20)); s.appendChild(document.createTextNode((m ? (m[2] < m[1] ? '▲ ' : '▼ ') : '') + MAGNA.teamName(t))); ul.appendChild(s); });
+        if (P.dest[d].length < 2) ul.appendChild(h('small', null, 'Menos de 2 equipos: esta división no se crea.')); bx.appendChild(ul); pv.appendChild(bx); }); b.appendChild(pv);
+      if (!P.mv.length) b.appendChild(h('p', 'sub', 'Con una sola división no hay ascensos ni descensos: se repiten los mismos equipos.'));
+      var er = h('p', 'err'); b.appendChild(er); var r = h('div', 'row'); r.appendChild(btn('Cancelar', close));
+      r.appendChild(btn('🚀 Empezar la temporada', function () { var e = String(ed.value || '').trim().replace(/\s+/g, ' ').slice(0, 30); if (!e) { er.textContent = 'Ponle nombre a la edición.'; return; }
+        var bad = P.ds.filter(function (d) { return nameTaken(P.cur[d].name, e); }); if (bad.length) { er.textContent = 'Ya existe ' + fullName(P.cur[bad[0]].name, e) + '. Usa otro nombre de edición.'; return; }
+        var busy = []; P.ds.forEach(function (d) { P.dest[d].forEach(function (t) { var o = otherLeague({ id: -1 }, t); if (o) busy.push(MAGNA.teamName(t) + ' (' + MAGNA.compName(o) + ')'); }); }); if (busy.length) { er.textContent = 'Estos equipos ya juegan otra liga: ' + busy.join(', ') + '.'; return; }
+        var cal = Number(cs.value), tot = 0; P.ds.forEach(function (d) { var o = P.cur[d]; if (P.dest[d].length < 2) return; var c = { id: MAGNA.id(), name: o.name, edition: e, description: o.description || '', status: 'active', teamIds: P.dest[d].slice(), config: { win: o.config.win, loss: o.config.loss }, look: o.look || null, div: d, up: o.up, down: o.down };
+          S().leagues.push(c); tot += cal ? leagueCal(c, cal) : 0; MAGNA.addNews('league_active', 'Arranca ' + MAGNA.compName(c) + '.'); });
+        P.mv.forEach(function (m) { MAGNA.addNews('league_move', (m[2] < m[1] ? '⬆️ ' + MAGNA.teamName(m[0]) + ' asciende a ' : '⬇️ ' + MAGNA.teamName(m[0]) + ' desciende a ') + divName(m[2]) + '.'); });
+        close(); commit('Nueva temporada' + (tot ? ' con ' + tot + ' partidos' : '')); }, 'o')); b.appendChild(r);
     });
   }
   // Un equipo solo puede estar en una liga a la vez (cuentan las ligas que no han terminado)

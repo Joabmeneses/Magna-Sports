@@ -6,8 +6,8 @@
   var LTH = { pri: { b1: '#6a3df0', b2: '#3e1aa8', b3: '#1d0b5c', th: '#7c4dff', pt: '#e0a300', pr: '#d99a00', ac: '#ffd84d', ln: '#d9ccff', ink: '#1d0b5c', ps: '#efe9ff', nm: 'Primera' },
     seg: { b1: '#e2475a', b2: '#a8213a', b3: '#5c0d1f', th: '#ff5a6a', pt: '#7c4dff', pr: '#8f63ff', ac: '#ffd1d6', ln: '#ffd0d6', ink: '#5c0d1f', ps: '#ffeef0', nm: 'Segunda' },
     ter: { b1: '#129e86', b2: '#0b6b5c', b3: '#053a33', th: '#19b394', pt: '#ff5a6a', pr: '#ff6f7d', ac: '#9ff5e1', ln: '#c4f2e8', ink: '#053a33', ps: '#e8fbf6', nm: 'Tercera' } };
-  function lth(L, i) { var n = L.n || ''; return /primera/i.test(n) ? LTH.pri : /segunda/i.test(n) ? LTH.seg : /tercera/i.test(n) ? LTH.ter : [LTH.pri, LTH.seg, LTH.ter][i % 3]; }
-  function tier(L) { return /primera/i.test(L.n) ? 1 : /segunda/i.test(L.n) ? 2 : /tercera/i.test(L.n) ? 3 : 9; }
+  function lth(L, i) { if (L.dv) return [LTH.pri, LTH.seg, LTH.ter][(L.dv - 1) % 3]; var n = L.n || ''; return /primera/i.test(n) ? LTH.pri : /segunda/i.test(n) ? LTH.seg : /tercera/i.test(n) ? LTH.ter : [LTH.pri, LTH.seg, LTH.ter][i % 3]; }
+  function tier(L) { if (L.dv) return L.dv; return /primera/i.test(L.n) ? 1 : /segunda/i.test(L.n) ? 2 : /tercera/i.test(L.n) ? 3 : 9; }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function crest(id, name, sz) { var c = el('span', 'lgx-cr'), u = MAGNA.crestUrl(id); c.style.setProperty('--s', (sz || 30) + 'px'); try { c.style.setProperty('--tc', MAGNA.teamColor(id)); } catch (e) {} if (u) { var im = el('img'); im.src = u; im.alt = ''; im.loading = 'lazy'; im.onerror = function () { im.remove(); c.textContent = String(name).slice(0, 2).toUpperCase(); }; c.appendChild(im); } else c.textContent = String(name || '?').slice(0, 2).toUpperCase(); return c; }
   function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
@@ -46,8 +46,8 @@
     setTimeout(function () { cur = i; J = null; show(false, true); lockH(); indicator(i, dir, steps * 1100); setTimeout(arrive, steps * 1100 + 150); }, 950);
     function arrive() { indicator(i, 0, 0); ding(); unCall(); setTimeout(function () { F.classList.remove('closed'); setTimeout(function () { cab.classList.remove('dim'); }, 250); setTimeout(function () { MOV = false; var go = function () { ticker(); fixtures(); }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 600 }); else setTimeout(go, 50); }, 950); }, 350); } }
   function table(anim) { var L = LG[cur], host = $('#tab'); host.innerHTML = ''; if (!window.tntCard) return;
-    var LV = {}, rows = L.T.slice().sort(function (a, b) { return a.rk - b.rk; }).map(function (t) { if (t.live) LV[t.id] = 1; return { pos: t.rk, team: t.n, team_id: t.id, pj: t.pj, g: t.g, p: t.p, dg: t.dg, pts: t.pts, zone: t.rk <= L.z ? 'd' : 'e' }; });
-    var w = tntCard({ theme: L.th, title: L.n, kicker: (L.cj ? 'Jornada ' + L.cj + ' · ' : '') + pl(L.T.length, 'equipo', 'equipos'), rows: rows, legend: { d: 'Clasifican' }, live: LV }); w.id = 'ucl'; host.appendChild(w);
+    var LV = {}, rows = L.T.slice().sort(function (a, b) { return a.rk - b.rk; }).map(function (t) { if (t.live) LV[t.id] = 1; return { pos: t.rk, team: t.n, team_id: t.id, pj: t.pj, g: t.g, p: t.p, dg: t.dg, pts: t.pts, zone: L.dv ? (t.rk <= L.up ? 'd' : t.rk > L.T.length - L.dn ? 'r' : 'e') : t.rk <= L.z ? 'd' : 'e' }; });
+    var w = tntCard({ theme: L.th, title: L.n, kicker: (L.cj ? 'Jornada ' + L.cj + ' · ' : '') + pl(L.T.length, 'equipo', 'equipos'), rows: rows, legend: L.dv ? { d: 'Ascienden', r: 'Descienden' } : { d: 'Clasifican' }, live: LV }); w.id = 'ucl'; host.appendChild(w);
     if (anim && !RM) w.animate([{ opacity: 0, transform: 'translateY(18px) rotate(-.6deg)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1.2)' }); }
   function ticker() { var L = LG[cur], tk = $('#tk'), ms = matches(L), its = [];
     ms.filter(function (m) { return m.status === 'live'; }).forEach(function (m) { its.push(['lv', '● EN VIVO  ' + MAGNA.teamName(m.home) + ' ' + (m.hs || 0) + '-' + (m.as || 0) + ' ' + MAGNA.teamName(m.away)]); });
