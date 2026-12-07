@@ -74,6 +74,22 @@
         close(); commit('Puntos de ranking guardados'); }, 'o')); b.appendChild(rr);
     });
   }
+  function bestRunDlg() {
+    if (!S().teams.length) return toast('Primero registra equipos.', true);
+    dialog('Rachas récord', function (b, close) {
+      var SR = MAGNA.streaks();
+      b.appendChild(h('p', 'sub', 'La racha más larga de cada equipo según tus registros (de antes del sitio). Si en el sitio hace una más larga, se muestra esa.'));
+      var ins = {}, list = h('div', 'gift-list'); list.style.maxHeight = '380px';
+      S().teams.forEach(function (t) { var r = h('label', 'gift-it'), tx = h('span'), x = SR[t.id] || {}; tx.appendChild(h('b', null, t.name)); tx.appendChild(h('small', null, 'En el sitio: ' + (x.rec ? 'menos que el récord' : (x.best || 0) + ' seguidas'))); r.appendChild(M.crest(t.id, t.name, 32)); r.appendChild(tx);
+        var i = h('input', 'in'); i.type = 'number'; i.min = 0; i.step = 1; i.value = t.bestRun || ''; i.placeholder = '0'; i.style.cssText = 'margin:0 0 0 auto;width:110px;height:auto;flex:none'; r.appendChild(i); ins[t.id] = i; list.appendChild(r); });
+      b.appendChild(list); var err = h('p', 'err'); b.appendChild(err);
+      var rr = h('div', 'row'); rr.appendChild(btn('Cancelar', close)); rr.appendChild(btn('Guardar rachas', function () {
+        var bad = S().teams.filter(function (t) { var v = ins[t.id].value.trim(); return v !== '' && !(Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= 999); });
+        if (bad.length) return err.textContent = 'Revisa la racha de ' + bad.map(function (t) { return t.name; }).join(', ') + ': deben ser números enteros desde 0.';
+        S().teams.forEach(function (t) { var v = ins[t.id].value.trim(); if (v === '' || Number(v) === 0) delete t.bestRun; else t.bestRun = Number(v); });
+        close(); commit('Rachas guardadas'); }, 'o')); b.appendChild(rr);
+    });
+  }
   var TQ = '', TSORT = 'pts', TFL = '';
   function teamsV(b) {
     var T = S().teams, PT = MAGNA.teamPoints(), PSx = MAGNA.playerStats(), sq = function (t) { return S().players.filter(function (p) { return p.teamId === t.id; }); };
@@ -81,7 +97,7 @@
     ppSum(b, [[T.length, 'Equipos', '#8b5cf6'], [T.length - noDt + '/' + T.length, 'Con DT', '#2ee59d', function () { TFL = TFL === 'nodt' ? '' : 'nodt'; render(); }, TFL === 'nodt'], [inc, 'Plantillas incompletas', '#ffd23f', function () { TFL = TFL === 'inc' ? '' : 'inc'; render(); }, TFL === 'inc'], [troT, 'Trofeos repartidos', '#ff9a1f']]);
     var bar = h('div', 'pp-bar'); bar.appendChild(ppSearch('Buscar equipo o DT…', TQ, function (v) { TQ = v; filt(); }));
     var so = h('select', 'pp-so'); [['pts', 'Orden: ranking'], ['name', 'Orden: nombre'], ['tro', 'Orden: trofeos'], ['sq', 'Orden: plantilla']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; so.appendChild(o); }); so.value = TSORT; so.onchange = function () { TSORT = so.value; render(); }; bar.appendChild(so);
-    var acts = h('div', 'pp-acts'); acts.appendChild(btn('Cargar puntos de ranking', basePtsDlg)); acts.appendChild(btn('+ Nuevo equipo', function () {
+    var acts = h('div', 'pp-acts'); acts.appendChild(btn('Cargar puntos de ranking', basePtsDlg)); acts.appendChild(btn('Cargar rachas récord', bestRunDlg)); acts.appendChild(btn('+ Nuevo equipo', function () {
       if (formsApi()) return ADMIN_FORMS.team();
       ask('Nuevo equipo', [{ k: 'n', label: 'Nombre', maxlength: 30 }, { k: 'i', label: 'Descripción (opcional)', type: 'textarea' }, { k: 'f', label: 'Foto o escudo (opcional; se reduce sola)', type: 'file' }], function (v) {
         var n = okName(v.n, 2, 30); if (!n) return 'Nombre no válido (2 a 30 caracteres).'; if (S().teams.some(function (t) { return nk(t.name) === nk(n); })) return 'Ya existe un equipo con ese nombre.';
@@ -868,7 +884,7 @@
   function go(t) { if (t === 'datos') t = 'respaldo'; if (t === 'registro' && tab !== 'registro') RLOG = null; if (!TABS.some(function (x) { return x.id === t; })) t = 'resumen'; tab = t; document.body.classList.remove('nv-open'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   window.ADMIN_GO = go;
   // ---------- secciones que se cargan al abrirlas (admin-<módulo>.js): el panel abre más rápido ----------
-  var MODDEF = {}, MODS = {}, MODV = '2612061800', MODOF = { vivo: 'live', stream: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', mercado: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
+  var MODDEF = {}, MODS = {}, MODV = '2612061905', MODOF = { vivo: 'live', stream: 'live', ligas: 'comp', torneos: 'comp', balon: 'balon', historial: 'hist', economia: 'econ', mercado: 'econ', roles: 'data', respaldo: 'data', eventos: 'events', tienda: 'shop', regalos: 'shop' };
   window.ADMIN_MOD = function (n, f) { MODDEF[n] = f; };
   var $ = {}; Object.defineProperties($, { ACCS: { get: function () { return ACCS; }, set: function (v) { ACCS = v; } }, BKK: { get: function () { return BKK; }, set: function (v) { BKK = v; } }, EVC: { get: function () { return EVC; }, set: function (v) { EVC = v; } }, EVK: { get: function () { return EVK; }, set: function (v) { EVK = v; } }, INV: { get: function () { return INV; }, set: function (v) { INV = v; } }, LIVE: { get: function () { return LIVE; }, set: function (v) { LIVE = v; } }, MF: { get: function () { return MF; }, set: function (v) { MF = v; } }, NEXT: { get: function () { return NEXT; }, set: function (v) { NEXT = v; } }, ST: { get: function () { return ST; }, set: function (v) { ST = v; } }, TF: { get: function () { return TF; }, set: function (v) { TF = v; } }, TICK: { get: function () { return TICK; }, set: function (v) { TICK = v; } }, UNDO: { get: function () { return UNDO; }, set: function (v) { UNDO = v; } }, exBusy: { get: function () { return exBusy; }, set: function (v) { exBusy = v; } }, tab: { get: function () { return tab; }, set: function (v) { tab = v; } } });
   function modApi() { return { $: $, S: S, ibtn: ibtn, ppSum: ppSum, ppChips: ppChips, ppSearch: ppSearch, stack: stack, ask: ask, banner: banner, btn: btn, by: by, closesDlg: closesDlg, commit: commit, compName: compName, confirmBox: confirmBox, dialog: dialog, evRpc: evRpc, fdate: fdate, go: go, h: h, loadAccs: loadAccs, nk: nk, okName: okName, render: render, rr: rr, setsDlg: setsDlg, shareDlg: shareDlg, showCode: showCode, table: table, resultDlg: resultDlg, matchDlg: matchDlg, streamDlg: streamDlg, toLocal: toLocal, toUtc: toUtc, toast: toast }; }

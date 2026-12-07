@@ -72,7 +72,7 @@
     });
     window.MAGNA_ADMIN = { email: session.user.email, sb: sb, signOut: function () { MAGNA.cloud.flush(); setTimeout(function () { sb.auth.signOut().then(function () { location.reload(); }); }, 600); } };
     window.addEventListener('beforeunload', function (e) { if (MAGNA.cloud.dirty) { MAGNA.cloud.flush(); e.preventDefault(); e.returnValue = ''; } });
-    var s = document.createElement('script'); s.src = 'admin.js'; document.body.appendChild(s);
+    var s = document.createElement('script'); s.src = 'admin.js?v=2612061905'; document.body.appendChild(s);
   }
   function check() {
     sb.auth.getSession().then(function (r) { var ses = r.data && r.data.session;

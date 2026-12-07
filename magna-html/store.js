@@ -282,6 +282,8 @@ var MAGNA = (function () {
     S.matches.filter(function (m) { return m.status === 'finished' && m.hs != null && m.as != null && m.hs !== m.as; }).concat(histMatches()).sort(byTime).forEach(function (m) {
       [[m.home, m.hs > m.as], [m.away, m.as > m.hs]].forEach(function (x) { var id = typeof x[0] === 'number' ? x[0] : histTeam(x[0]), r = R[id]; if (!r) return;
         if (x[1]) { if (!r.run) r.rs = m.at || null; r.run++; if (r.run > r.best) { r.best = r.run; r.from = r.rs; r.to = m.at || null; } } else r.run = 0; r.cur = r.run; }); });
+    // récord cargado a mano (rachas de antes del sitio): manda si es más largo
+    S.teams.forEach(function (t) { var r = R[t.id], b = Number(t.bestRun) || 0; if (r && b > r.best) { r.best = b; r.from = r.to = null; r.rec = true; } });
     return R; }
   function visible(c) { return c && c.status !== 'draft'; }
   function standings(c) {

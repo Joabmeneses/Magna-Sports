@@ -41,7 +41,7 @@
     if (vOn) {
       var yr = String((V.season && String(V.season).match(/\d{4}/)) || (V.opened ? String(V.opened).slice(0, 4) : new Date().getFullYear())), sv = sec('Los nominados', V.closes ? (closed ? 'Cerró el ' : 'Cierra el ') + M.fdt(V.closes) : ''); sv.id = 'votar';
       if (closed) sv.appendChild(h('p', 'bo-note', 'El apoyo terminó. La organización anunciará al ganador muy pronto.'));
-      var g = h('div', 'bo-nom'), PS = MAGNA.playerStats(); g.style.setProperty('--n', Math.max(1, Math.min(3, (V.nominees || []).length)));
+      var g = h('div', 'bo-nom'), PS = MAGNA.playerSeason ? MAGNA.playerSeason() : MAGNA.playerStats(); // goles y MVP de esta temporada (sin los de temporadas pasadas) g.style.setProperty('--n', Math.max(1, Math.min(3, (V.nominees || []).length)));
       (V.nominees || []).forEach(function (pid, i) { var p = by(S().players, pid); if (!p) return; var x = PS[pid] || {}, mine = myVote === pid, c = h('div', 'bo-c' + (mine ? ' mine' : '')); c.style.animationDelay = i * 60 + 'ms'; if (p.teamId != null && MAGNA.teamColor) c.style.setProperty('--tc', MAGNA.teamColor(p.teamId));
         c.appendChild(h('span', 'bo-no', 'Nominado · ' + ('0' + (i + 1)).slice(-2))); c.appendChild(av(p.name, pid, 110));
         var nb = h('b'); nb.appendChild(M.pn(p.name, pid, { title: true })); c.appendChild(nb);

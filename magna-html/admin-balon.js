@@ -44,7 +44,7 @@ ADMIN_MOD('balon', function (A) {
   }
   function voteOpenDlg() {
     dialog('Abrir apoyo del Balón de Oro', function (bx, close) {
-      var PS = MAGNA.playerStats(), list = S().players.filter(function (p) { return MAGNA.plays(p); }).map(function (p) { var x = PS[p.id] || {}; return { p: p, m: x.media == null ? 10 : x.media, g: x.g || 0, mvp: x.mvp || 0 }; }).sort(function (a, c) { return c.m - a.m || c.g - a.g; });
+      var PS = MAGNA.playerStats(), PSn = MAGNA.playerSeason ? MAGNA.playerSeason() : PS, list = S().players.filter(function (p) { return MAGNA.plays(p); }).map(function (p) { var x = PS[p.id] || {}, y = PSn[p.id] || {}; return { p: p, m: x.media == null ? 10 : x.media, g: y.g || 0, mvp: y.mvp || 0 }; }).sort(function (a, c) { return c.m - a.m || c.g - a.g; });
       var two = h('div', 'two2'); bx.appendChild(two); var le = h('label', 'f', 'Edición'), ed = h('input', 'in'); ed.value = balNextEd(); le.appendChild(ed); two.appendChild(le);
       var lc = h('label', 'f', 'Cierre del apoyo (opcional)'), cl = h('input', 'in'); cl.type = 'datetime-local'; lc.appendChild(cl); two.appendChild(lc);
       var sec = h('div', 'tf-sec'), cnt = h('span'); sec.appendChild(document.createTextNode('Nominados ')); sec.appendChild(cnt); bx.appendChild(sec);
