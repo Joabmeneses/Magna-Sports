@@ -351,6 +351,9 @@
     pn.appendChild(w);
     if (!RM() && tab !== 'bits') setTimeout(function () { var lg = w.querySelector('.hc-c.leg'); if (lg && document.body.contains(lg)) { lg.classList.add('burst'); confetti(); } }, 1500);
     if (!HCG && window.DeviceOrientationEvent) { HCG = true; addEventListener('deviceorientation', function (e) { if (e.gamma == null) return; var x = Math.max(0, Math.min(100, 50 + e.gamma * 2.2)), y = Math.max(0, Math.min(100, 50 + (e.beta - 45) * 1.6)); document.documentElement.style.setProperty('--gx', x.toFixed(0) + '%'); document.documentElement.style.setProperty('--gy', y.toFixed(0) + '%'); document.documentElement.classList.add('hc-gyro'); }); } }
+  // la placa del jugador (la de su perfil) como piel de su franja y de su tarjeta del podio, con sus efectos
+  function unskin(el) { [].slice.call(el.classList).forEach(function (c) { if (/^(pbn|pbn-my|pbn-lite|plb|tbk|tbk-v|has-bn|has-pl)$|^(pl|tbh)-/.test(c)) el.classList.remove(c); }); el.style.removeProperty('--tb'); delete el.dataset.plb; delete el.dataset.plv; el.onplb = null; }
+  function plateSkin(el, r, mark) { if (!r.p || !window.MAGNA_COS || !MAGNA_COS.big) return; el.dataset.plb = r.p.id; el.onplb = function (on) { mark.classList.toggle('has-pl', on); }; MAGNA_COS.big(el); }
   // los 3 primeros, destacados como las fotos del póster: escudo enorme, número gigante y su color
   function podiumPW(pn, top) { var unit = T().unit, wr = h('section', 'pt'), lb = ['Líder', 'Segundo', 'Tercero'];
     top.forEach(function (r, i) { var href = hrefOf(r), c = h(href ? 'a' : 'div', 'pt-c p' + (i + 1)); if (href) c.href = href; c.style.setProperty('--tc', colOf(r)); c.style.animationDelay = i * 110 + 'ms';
@@ -364,7 +367,7 @@
       var tx = h('div', 'pt-tx'); tx.appendChild(h('small', null, (i === 0 ? '👑 ' : '') + lb[i] + (r.t ? '' : tnm ? ' · ' + tnm : ''))); var nb = h('b'); nb.appendChild(nameOf(r, true)); tx.appendChild(nb);
       var vv = h('span', 'pt-v'); vv.appendChild(h('strong', null, valTxt(r))); vv.appendChild(document.createTextNode(' ' + (r.v === 1 && unit === 'goles' ? 'gol' : unit))); tx.appendChild(vv);
       if (i > 0) { var gp = Math.round((top[0].v - r.v) * 10) / 10; tx.appendChild(h('em', null, gp > 0 ? 'a ' + gapTxt(gp).replace('.', tab === 'jugadores' ? ',' : '.') + ' del líder' : 'empatado con el líder')); }
-      c.appendChild(tx); wr.appendChild(c); });
+      c.appendChild(tx); if (!r.t) plateSkin(c, r, c); wr.appendChild(c); });
     pn.appendChild(wr); }
   // ---------- power ranking: una franja por puesto con el color de cada uno, y el elegido en grande al lado ----------
   function powerX(pn, R) { var k = q.trim().toLowerCase(), F = R.filter(function (r) { if (tf === 'free' && (!r.p || r.p.teamId)) return false; if (tf && tf !== 'free' && (!r.p || String(r.p.teamId) !== tf)) return false; if (!k) return true; return (nmTxt(r) + ' ' + subOf(r)).toLowerCase().indexOf(k) >= 0; });
@@ -372,13 +375,14 @@
     if (!k && !tf && R.length >= 3) { podiumPW(pn, R.slice(0, 3)); F = F.filter(function (r) { return r.pos > 3; }); }
     if (!F.length) { ls.appendChild(h('li', 'r2-emp', 'Nadie coincide con tu búsqueda.')); pn.appendChild(w); return; }
     var unit = T().unit;
-    function spot(r) { sp.innerHTML = ''; sp.style.setProperty('--tc', colOf(r)); var ab = h('div', 'pw-sa'), stid = r.t ? r.t.id : r.p && r.p.teamId != null ? r.p.teamId : null, scu = stid != null ? MAGNA.crestUrl(stid) : null;
+    function spot(r) { sp.innerHTML = ''; unskin(sp); sp.style.setProperty('--tc', colOf(r)); var ab = h('div', 'pw-sa'), stid = r.t ? r.t.id : r.p && r.p.teamId != null ? r.p.teamId : null, scu = stid != null ? MAGNA.crestUrl(stid) : null;
       if (r.t && scu) { var si = h('img', 'pw-sc'); si.src = scu; si.alt = r.t.name; ab.appendChild(si); } else { var a = avOf(r, innerWidth < 1100 ? 150 : 190); a.setAttribute('data-nolink', ''); ab.appendChild(a); if (scu) { var sb = h('img', 'pw-sb'); sb.src = scu; sb.alt = ''; ab.appendChild(sb); } } sp.appendChild(ab);
       sp.appendChild(h('span', 'pw-sn', '#' + r.pos)); var nb = h('b', 'pw-snm'); nb.appendChild(nameOf(r, true)); sp.appendChild(nb);
       var vv = h('p', 'pw-sv'); vv.appendChild(h('strong', null, valTxt(r))); vv.appendChild(document.createTextNode(' ' + (r.v === 1 && unit === 'goles' ? 'gol' : unit))); sp.appendChild(vv);
       var st = h('div', 'pw-st'); statsOf(r).forEach(function (x) { var d = h('div'); d.appendChild(h('b', null, String(x[1]))); d.appendChild(h('small', null, x[0])); st.appendChild(d); }); sp.appendChild(st);
       var ac = h('div', 'pw-sx'), href = hrefOf(r); if (href) { var l = h('a', null, (r.t ? 'Ver equipo' : 'Ver perfil') + ' →'); l.href = href; ac.appendChild(l); }
-      var db = h('button', null, 'Más números'); db.type = 'button'; db.onclick = function () { detail(r); }; ac.appendChild(db); sp.appendChild(ac); }
+      var db = h('button', null, 'Más números'); db.type = 'button'; db.onclick = function () { detail(r); }; ac.appendChild(db); sp.appendChild(ac);
+      if (r.t) { if (window.TEAM_BANNER && TEAM_BANNER.skin && TEAM_BANNER.skin(sp, r.t, { v: true })) sp.classList.add('has-bn'); } else plateSkin(sp, r, sp); }
     var cur = null; function pick(r, li) { if (cur) cur.classList.remove('on'); cur = li; li.classList.add('on'); spot(r); }
     if (!F.length) spot(R[0]);
     F.slice(0, shown).forEach(function (r, i) { var li = h('li', 'pw-r' + (isMe(r) ? ' me' : '') + (r.pos <= 3 ? ' top' : '')), b = h('button', 'pw-b'); b.type = 'button'; li.id = 'rk-' + r.id; li.style.setProperty('--tc', colOf(r)); li.style.animationDelay = Math.min(i, 14) * 45 + 'ms';
@@ -389,6 +393,7 @@
       var tid = r.t ? r.t.id : r.p && r.p.teamId != null ? r.p.teamId : null, cu = tid != null ? MAGNA.crestUrl(tid) : null, tnm = tid != null ? (team(tid) || {}).name || '' : '';
       if (cu) { var wm = h('img', 'pw-wm'); wm.src = cu; wm.alt = ''; wm.loading = 'lazy'; wm.onerror = function () { wm.remove(); }; bd.insertBefore(wm, bd.firstChild); }
       if (r.t && window.TEAM_BANNER && TEAM_BANNER.skin && TEAM_BANNER.skin(bd, r.t)) li.classList.add('has-bn');
+      else plateSkin(bd, r, li);
       b.appendChild(bd); var cr = h('span', 'pw-cr' + (tid != null ? ' tm' : ''));
       if (cu) { var ci = h('img'); ci.src = cu; ci.alt = tnm; ci.loading = 'lazy'; ci.onerror = function () { ci.remove(); cr.appendChild(h('b', null, tnm.slice(0, 2).toUpperCase())); }; cr.appendChild(ci); }
       else if (tid != null) cr.appendChild(h('b', null, tnm.slice(0, 2).toUpperCase()));

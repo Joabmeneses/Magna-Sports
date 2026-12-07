@@ -51,6 +51,11 @@ window.MAGNA_COS = (function () {
     var pl = pid != null && pid !== '' ? styleOf(eqOf(pid), 'plate') : null; if (!pl || !STY.plate[pl.style]) return el;
     banner(el, pl.style, { lite: true }); el.classList.add('plc'); if (pl.lv) el.dataset.plv = pl.lv; else delete el.dataset.plv;
     [].forEach.call(el.querySelectorAll('[data-pn="' + pid + '"]'), function (n) { clsRm(n, 'pl-'); n.classList.add('in-plh'); }); return el; }
+  // placa a lo ancho como piel de una tarjeta o franja (ranking): data-plb="<id del jugador>", con todos sus efectos, como el banner del perfil
+  function big(el) { var pid = el.dataset.plb, ox = el.querySelector(':scope>.pbx'); if (ox) ox.remove(); clsRm(el, 'pl-'); el.classList.remove('pbn', 'pbn-my', 'pbn-lite', 'plb'); delete el.dataset.plv;
+    var pl = pid != null && pid !== '' ? styleOf(eqOf(pid), 'plate') : null; if (!pl || !STY.plate[pl.style]) { if (el.onplb) el.onplb(false); return el; }
+    banner(el, pl.style); el.classList.add('plb'); if (pl.lv) el.dataset.plv = pl.lv;
+    [].forEach.call(el.querySelectorAll('[data-pn="' + pid + '"]'), function (n) { clsRm(n, 'pl-'); n.classList.add('in-plh'); delete n.dataset.plv; }); if (el.onplb) el.onplb(true); return el; }
   // banner grande de placa (portada del perfil, vitrina de la tienda): el arte de la placa a lo ancho + efectos animados en las míticas
   var MYP = { holo: 1, diamante: 1, dragon: 1, aurora: 1, trono: 1, cosmos: 1, navidad: 1, dragoneterno: 1 };
   function banner(el, style, o) { o = o || {}; clsRm(el, 'pl-'); el.classList.remove('pbn', 'pbn-my', 'pbn-lite'); var old = el.querySelector(':scope>.pbx'); if (old) old.remove();
@@ -60,7 +65,7 @@ window.MAGNA_COS = (function () {
       var n = o.lite ? 3 : 16; for (var k = 0; k < n; k++) { var p = h('i', 'pbp'); p.style.cssText = '--x:' + ((k * 37 + 11) % 100) + '%;--y:' + ((k * 53 + 7) % 100) + '%;--d:-' + ((k * .71) % 4).toFixed(2) + 's;--t:' + (2.6 + (k % 5) * .7).toFixed(1) + 's;--z:' + (.6 + (k % 4) * .3).toFixed(1); fx.appendChild(p); }
       if (!o.lite) for (k = 0; k < 2; k++) { var st = h('i', 'pbs'); st.style.cssText = '--d:-' + (k * 3.3) + 's;--y:' + (8 + k * 22) + '%'; fx.appendChild(st); } }
     el.insertBefore(fx, el.firstChild); return el; }
-  function repaint() { [].forEach.call(document.querySelectorAll('[data-pid]'), paint); [].forEach.call(document.querySelectorAll('[data-pn]'), paintName); [].forEach.call(document.querySelectorAll('[data-plh]'), host); [].forEach.call(document.querySelectorAll('[data-plc]'), card); }
+  function repaint() { [].forEach.call(document.querySelectorAll('[data-pid]'), paint); [].forEach.call(document.querySelectorAll('[data-pn]'), paintName); [].forEach.call(document.querySelectorAll('[data-plh]'), host); [].forEach.call(document.querySelectorAll('[data-plc]'), card); [].forEach.call(document.querySelectorAll('[data-plb]'), big); }
   function loadPav() { if (!window.MAGNA_SB) return; window.MAGNA_SB().then(function (c) { return c.rpc('player_cosmetics').then(function (r) { return r && !r.error ? r : c.rpc('player_avatars'); }); }).then(function (r) { if (!r || r.error) return; var m = {}, cm = {};
       (r.data || []).forEach(function (x) { if (x.avatar) m[x.player_id] = x.avatar; cm[x.player_id] = { eq: x.equipped || {} }; }); PAV = m; COS = cm; try { localStorage.setItem('magna_pav', JSON.stringify(m)); localStorage.setItem('magna_cos', JSON.stringify(cm)); } catch (e) {} repaint(); try { window.dispatchEvent(new Event('magna:cosloaded')); } catch (e) {} }, function () {}); }
   // vista previa de un cosmético sobre un nombre (y avatar para los marcos)
@@ -112,5 +117,5 @@ window.MAGNA_COS = (function () {
   // tocar un avatar de jugador abre su perfil (fuera del panel de administración)
   if (!/admin\.html$/.test(location.pathname)) document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('.tav[data-pid]'); if (!t || e.defaultPrevented || t.closest('a,button,[data-nolink],.ov')) return; location.href = profileUrl(t.dataset.pid); });
   if (document.readyState === 'complete') setTimeout(loadPav, 300); else addEventListener('load', function () { setTimeout(loadPav, 300); });
-  return { letters: letters, card: card, BUYLV: BUYLV, evo: evo, deco: deco, MYF: MYF, banner: banner, MYTHIC_PLATES: MYP, host: host, pav: pav, paint: paint, pn: pn, nameStyle: nameStyle, profileUrl: profileUrl, item: item, eqOf: eqOf, repaint: repaint, reload: loadPav, STY: STY, KIND: KIND, RAR: RAR };
+  return { letters: letters, card: card, big: big, BUYLV: BUYLV, evo: evo, deco: deco, MYF: MYF, banner: banner, MYTHIC_PLATES: MYP, host: host, pav: pav, paint: paint, pn: pn, nameStyle: nameStyle, profileUrl: profileUrl, item: item, eqOf: eqOf, repaint: repaint, reload: loadPav, STY: STY, KIND: KIND, RAR: RAR };
 })();
