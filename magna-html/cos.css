@@ -1128,3 +1128,49 @@ body:not(.adm-body) .tav[data-pid]{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.fr-azulprofundo,.fr-azulprofundo:after,.fr-azulprofundo:before,.fr-azulprofundo>.fxm *{animation:none!important}.fr-azulprofundo>.fxm .b2,.fr-azulprofundo>.fxm .bu,.fr-azulprofundo>.fxm .sx{display:none!important}}
 .fr-azulprofundo.fxs:before{display:none!important}
 .fr-azulprofundo.fxs:after{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1)!important;animation:frSpin 14s linear infinite!important}
+/* ===================== PLACA HIELO ETERNO (legendaria, 3 niveles · versión helada de la placa Dragón eterno) ===================== */
+.pl-hieloeterno:is(.mpn,.plh,.pbn){--b0:#040a0e;--bg:linear-gradient(90deg,rgba(2,6,8,.55),rgba(2,6,8,0) 55%),url("fx/placa-hielo-escamas.webp") center/cover,#060a0b;--art:none}
+.pl-hieloeterno.mpn{border:1px solid rgba(60,143,255,.55);box-shadow:inset 0 1px 0 rgba(150,187,255,.2),0 0 .6em rgba(0,107,255,.35),0 .15em .45em rgba(0,0,0,.5)}
+.pbn-my.pl-hieloeterno{--fx1:rgba(0,107,255,.55);--fx2:#4774ff;--fx3:rgba(40,119,255,.35);--art:none}
+.pbn-my.pl-hieloeterno[data-plv="3"]{--fx1:rgba(0,172,255,.7);--fx2:#1a89ff}
+.pl-hieloeterno .pba{background:var(--art) left bottom/160px 42% repeat-x!important;animation:none!important;opacity:.95}
+.pf-bn.pl-hieloeterno .pba{background-size:220px 30%!important;background-position:left bottom!important}
+/* capas: pbr = lava entre escamas · pbw = brillo que recorre las escamas · pbg = resplandor del ojo · pbp = brasas */
+.pl-hieloeterno .pbr{mix-blend-mode:normal;inset:0;width:100%;height:100%;left:0;top:0;translate:none;aspect-ratio:auto;border-radius:0;background:url("fx/placa-hielo-lava.webp") center/cover;-webkit-mask:linear-gradient(90deg,transparent 0,#000000 30%,transparent 55%,#000000 80%,transparent 100%) 0 0/250% 100%;mask:linear-gradient(90deg,transparent 0,#000000 30%,transparent 55%,#000000 80%,transparent 100%) 0 0/250% 100%;opacity:.28;animation:deFlow 9s linear infinite,deLava1 5s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="2"] .pbr{-webkit-mask:linear-gradient(90deg,#000000 0,rgba(0,0,0,.35) 35%,#000000 65%,rgba(0,0,0,.35) 100%) 0 0/200% 100%;mask:linear-gradient(90deg,#000000 0,rgba(0,0,0,.35) 35%,#000000 65%,rgba(0,0,0,.35) 100%) 0 0/200% 100%;animation:deFlow2 5s linear infinite,deLava 2.6s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="3"] .pbr{opacity:1;filter:brightness(1.35) saturate(1.2);-webkit-mask:linear-gradient(90deg,transparent 0,#000000 20%,transparent 40%,#000000 60%,transparent 80%,#000000 100%) 0 0/200% 100%;mask:linear-gradient(90deg,transparent 0,#000000 20%,transparent 40%,#000000 60%,transparent 80%,#000000 100%) 0 0/200% 100%;animation:deWave 2.2s linear infinite,deFlick .18s steps(2) infinite!important}
+.pl-hieloeterno .pbw{width:22%;background:linear-gradient(90deg,transparent,rgba(180,202,255,.55),transparent);mix-blend-mode:overlay;animation:pbSweep 7s cubic-bezier(.6,0,.3,1) infinite}
+.pl-hieloeterno[data-plv="2"] .pbw{animation-duration:4.6s;background:linear-gradient(90deg,transparent,rgba(90,137,255,.6),transparent);mix-blend-mode:screen}
+.pl-hieloeterno[data-plv="3"] .pbw{animation-duration:2.8s;background:linear-gradient(90deg,transparent,rgba(40,139,255,.75),transparent);mix-blend-mode:screen}
+.pl-hieloeterno .pbg{width:60%;right:-10%;background:radial-gradient(circle,rgba(40,119,255,.55),transparent 65%);opacity:.35}
+.pl-hieloeterno[data-plv="2"] .pbg{opacity:.8}
+.pl-hieloeterno[data-plv="3"] .pbg{opacity:1;background:radial-gradient(circle,rgba(0,153,255,.8),rgba(0,212,255,.3) 45%,transparent 70%)}
+.pl-hieloeterno .pbp{display:none}
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pbp{display:block;top:auto;bottom:-6%;border-radius:50%;clip-path:none;width:calc(4px*var(--z));height:calc(4px*var(--z));background:radial-gradient(circle,#fff7ed,#3c85fb 50%,#26bedc);filter:drop-shadow(0 0 3px #006bff);animation-name:pbRise}
+.pl-hieloeterno[data-plv="3"] .pbp{width:calc(6px*var(--z));height:calc(6px*var(--z))}
+.pl-hieloeterno .pbs{display:none}
+.pl-hieloeterno:not([data-plv="3"]) .pbe{display:none}
+.pl-hieloeterno[data-plv="3"] .pbe:before{background:conic-gradient(from 0deg,transparent 0 55%,#009aff 70%,#6b7eff 80%,#006bff 88%,transparent 98%);animation-duration:2.6s}
+/* Hielo eterno · niveles bien distintos: Nv1 helado y apagado → Nv2 vetas de escarcha vivas y llamas heladas bajas → Nv3 ventisca */
+.pl-hieloeterno .pba{background:none!important;animation:none!important}
+.pl-hieloeterno[data-plv="2"] .pba{background:url("fx/placa-hielo-llamas.webp") left bottom/auto 40% repeat-x!important;opacity:.75}
+.pl-hieloeterno[data-plv="3"] .pba{background:url("fx/placa-hielo-llamas.webp") left bottom/auto 92% repeat-x!important;opacity:1}
+.pf-bn.pl-hieloeterno[data-plv="2"] .pba{background-size:auto 28%!important}
+.pf-bn.pl-hieloeterno[data-plv="3"] .pba{background-size:auto 70%!important}
+/* Nv1: velo frío, casi sin lava, sin brasas */
+.pl-hieloeterno[data-plv="1"] .pbg{inset:0!important;width:auto!important;height:auto!important;right:auto;top:0;translate:none!important;border-radius:0;aspect-ratio:auto;background:linear-gradient(180deg,rgba(24,24,14,.35),rgba(9,10,6,.55))!important;mix-blend-mode:normal!important;opacity:1!important;animation:none!important}
+.pl-hieloeterno[data-plv="1"] .pbr{animation:deFlow 12s linear infinite,deEmber 6s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="1"] .pbw{animation-duration:9s;background:linear-gradient(90deg,transparent,rgba(200,210,230,.28),transparent);mix-blend-mode:overlay}
+/* Nv2: resplandor cálido desde abajo */
+.pl-hieloeterno[data-plv="2"] .pbg{inset:0!important;width:auto!important;height:auto!important;right:auto;top:0;translate:none!important;border-radius:0;aspect-ratio:auto;background:radial-gradient(ellipse at 50% 130%,rgba(0,103,255,.55),transparent 62%)!important;mix-blend-mode:screen!important;opacity:1!important;animation:dePulse 2.6s ease-in-out infinite!important}
+/* Nv3: todo al rojo, resplandor que titila */
+.pl-hieloeterno[data-plv="3"] .pbg{inset:0!important;width:auto!important;height:auto!important;right:auto;top:0;translate:none!important;border-radius:0;aspect-ratio:auto;background:radial-gradient(ellipse at 50% 120%,rgba(0,153,255,.85),rgba(0,212,255,.25) 55%,transparent 80%),linear-gradient(0deg,rgba(0,172,255,.25),transparent 60%)!important;mix-blend-mode:screen!important;opacity:1!important;animation:deHeat .9s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="3"] .pbp{width:calc(7px*var(--z));height:calc(7px*var(--z))}
+/* Hielo eterno · lava sin redibujar: dos capas con máscaras fijas que se alternan (solo opacidad, va por GPU) */
+.pl-hieloeterno .pbr{-webkit-mask:linear-gradient(90deg,#000000 0,transparent 25%,#000000 50%,transparent 75%,#000000 100%)!important;mask:linear-gradient(90deg,#000000 0,transparent 25%,#000000 50%,transparent 75%,#000000 100%)!important;filter:none!important}
+.pl-hieloeterno[data-plv="1"] .pbr{-webkit-mask:none!important;mask:none!important;animation:deEmber 6s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="2"] .pbr{animation:deA 3.2s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="3"] .pbr{animation:deA 1.6s ease-in-out infinite!important}
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pbs{display:block!important;inset:0;left:0;top:0;width:100%;height:100%;border-radius:0;filter:none;translate:none;background:url("fx/placa-hielo-lava.webp") center/cover;-webkit-mask:linear-gradient(90deg,transparent 0,#000000 25%,transparent 50%,#000000 75%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000000 25%,transparent 50%,#000000 75%,transparent 100%);opacity:0}
+.pl-hieloeterno[data-plv="2"] .pbs{animation:deB 3.2s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="3"] .pbs{animation:deB 1.6s ease-in-out infinite!important}
