@@ -947,3 +947,230 @@ body:not(.adm-body) .tav[data-pid]{cursor:pointer}
 
 /* placas en tarjetas y listas: menos partículas y sin sombra por partícula (cada una era una capa gráfica) */
 .pbn-lite .pbp{filter:none!important}
+
+/* ===================== MARCO MÍTICO: Dragón Yin-Yang (colección Dragón eterno) =====================
+   Un solo dragón partido como el ☯: media mitad blanca y media negra (con el fuego del color de cada mitad) y en cada
+   mitad el punto del color contrario. Gira persiguiéndose la cola.
+   Nv.1 Equilibrio: giro lento y fuego apagado. Nv.2 Armonía: giro normal, fuego encendido, brillo que cambia de lado y
+   dos perlas yin-yang. Nv.3 Taijitu: giro rápido; cuando las perlas chocan salta una onda doble y los dragones
+   intercambian colores. */
+.fr-yinyang{animation:yyGlow 6s ease-in-out infinite!important}
+.fr-yinyang:after{inset:-25%!important;background:url("fx/dragon-yinyang.webp") center/100% 100% no-repeat!important;filter:drop-shadow(0 0 4px rgba(255,255,255,.6)) drop-shadow(0 0 6px rgba(0,0,0,.7))!important;animation:frSpin 14s linear infinite!important;z-index:3!important}
+.fr-yinyang:before{display:none!important}
+.fr-yinyang>.fxm>i{display:none!important}
+.fr-yinyang>.fxm .au{display:none!important}
+.fr-yinyang>.fxm>i:before,.fr-yinyang>.fxm>i:after{content:none}
+@keyframes yyGlow{0%,100%{box-shadow:-.3em 0 .7em rgba(255,255,255,.6),.3em 0 .7em rgba(0,0,0,.85)}50%{box-shadow:.3em 0 .7em rgba(255,255,255,.6),-.3em 0 .7em rgba(0,0,0,.85)}}
+.fr-yinyang[data-lv="1"]{animation:none!important;box-shadow:0 0 .25em rgba(255,255,255,.3)}
+.fr-yinyang[data-lv="1"]:after{filter:brightness(.8)!important;animation-duration:22s!important}
+
+/* Perlas (Nv.2 y Nv.3), por fuera del anillo como satélites */
+.fr-yinyang:not([data-lv="1"])>.fxm .w1,.fr-yinyang:not([data-lv="1"])>.fxm .w2{display:block!important;inset:0;border-radius:50%;animation:yyOrb 6s linear infinite}
+.fr-yinyang>.fxm .w2{animation-name:yyOrbR!important}
+.fr-yinyang>.fxm .w1:before,.fr-yinyang>.fxm .w2:before{content:"";position:absolute;left:50%;top:.5%;width:9%;height:9%;margin-left:-4.5%;border-radius:50%;z-index:2}
+.fr-yinyang>.fxm .w1:before{background:radial-gradient(circle,#0b0b10 0 22%,#fff 30% 62%,#d9dbe6 100%);box-shadow:0 0 6px #fff,0 0 12px rgba(255,255,255,.7),0 0 0 1px rgba(0,0,0,.6)}
+.fr-yinyang>.fxm .w2:before{background:radial-gradient(circle,#fff 0 22%,#0b0b10 30% 62%,#2a2a33 100%);box-shadow:0 0 0 1px rgba(255,255,255,.85),0 0 6px rgba(255,255,255,.8),0 0 12px rgba(0,0,0,.9)}
+.fr-yinyang>.fxm .w1:after,.fr-yinyang>.fxm .w2:after{content:"";position:absolute;inset:0;border-radius:50%;
+  -webkit-mask:radial-gradient(closest-side,transparent 84%,#000 87%,#000 93%,transparent 96%);mask:radial-gradient(closest-side,transparent 84%,#000 87%,#000 93%,transparent 96%)}
+.fr-yinyang>.fxm .w1:after{background:conic-gradient(from 290deg,transparent 0deg,rgba(255,255,255,.95) 70deg,transparent 70.5deg);filter:drop-shadow(0 0 3px #fff)}
+.fr-yinyang>.fxm .w2:after{background:conic-gradient(from 0deg,rgba(12,12,18,.9) 0deg,transparent 70deg);filter:drop-shadow(0 0 1.5px rgba(255,255,255,.6))}
+@keyframes yyOrb{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes yyOrbR{from{transform:rotate(180deg)}to{transform:rotate(-180deg)}}
+
+/* Nv.2 Armonía */
+.fr-yinyang[data-lv="2"]:after{filter:drop-shadow(0 0 5px rgba(255,255,255,.8)) drop-shadow(0 0 7px rgba(0,0,0,.7))!important}
+/* Nv.3 Taijitu: giro rápido; las perlas chocan a los 3,75 s del ciclo de 10 s → destello, onda doble e intercambio de colores */
+.fr-yinyang[data-lv="3"]{animation:yyGlow 3s ease-in-out infinite,yyFlash 10s linear infinite!important}
+.fr-yinyang[data-lv="3"]:after{animation:frSpin 9s linear infinite,yyFlip 10s linear infinite!important}
+.fr-yinyang[data-lv="3"]>.fxm .w1,.fr-yinyang[data-lv="3"]>.fxm .w2{animation-duration:5s}
+@keyframes yyFlip{0%,36%,70%,100%{background-image:url("fx/dragon-yinyang.webp")}37.5%,68.5%{filter:brightness(2.4) drop-shadow(0 0 14px #fff)}39%,67%{background-image:url("fx/dragon-yinyang-2.webp");filter:drop-shadow(0 0 4px rgba(255,255,255,.8))}}
+@keyframes yyFlash{0%,35%,45%,100%{transform:none}37.5%{transform:scale(1.06)}40%{transform:scale(.97)}42%{transform:none}}
+.fr-yinyang[data-lv="3"]>.fxm .w5,.fr-yinyang[data-lv="3"]>.fxm .w6{display:block!important;inset:14%;border-radius:50%;opacity:0;animation:yyWave 10s ease-out infinite}
+.fr-yinyang>.fxm .w5{border:3px solid #fff;box-shadow:0 0 10px #fff,inset 0 0 8px rgba(255,255,255,.8)}
+.fr-yinyang>.fxm .w6{border:3px solid #0a0a0f;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 10px rgba(0,0,0,.9);animation-delay:.18s!important}
+@keyframes yyWave{0%,37%{opacity:0;transform:scale(.8)}37.6%{opacity:1;transform:scale(.85)}45%{opacity:0;transform:scale(1.28)}100%{opacity:0;transform:scale(1.28)}}
+
+.fr-yinyang:hover:after{animation-duration:5s!important}
+.fr-yinyang[data-lv="3"]:hover:before{animation-duration:1.6s,10s!important}
+.fr-yinyang:hover>.fxm .w1,.fr-yinyang:hover>.fxm .w2{animation-duration:1.6s!important}
+/* avatares chiquitos: sin sombras ni perlas */
+.fr-yinyang.fxs:after{filter:none!important}
+@media(prefers-reduced-motion:reduce){.fr-yinyang,.fr-yinyang:after,.fr-yinyang>.fxm *{animation:none!important}.fr-yinyang>.fxm .w5,.fr-yinyang>.fxm .w6{display:none!important}}
+
+/* ===================== Dragón Yin-Yang · Nv.3 FUSIÓN (ciclo de 10 s) =====================
+   un solo dragón. 0–35 %: las perlas se cierran en espiral hacia él.
+   35–40 %: las perlas se juntan (sin explosión).
+   40–58 %: FUSIÓN: las mitades blanca y negra se funden en una sola con colores locos (sepia→arcoíris) y aura morada y naranja de Magna.
+   58–65 %: vuelve de golpe, sin destello, al blanco y negro, con las mitades intercambiadas. */
+.fr-yinyang[data-lv="3"]{animation:yyFuseBox 10s linear infinite!important}
+.fr-yinyang[data-lv="3"]:after{display:none!important}
+.fr-yinyang[data-lv="3"]:before{content:""!important;display:block!important;inset:-25%!important;z-index:3!important;background-color:transparent;background-image:url("fx/dragon-yinyang.webp");background-size:100% 100%;background-position:center;background-repeat:no-repeat;animation:frSpin 3.2s linear infinite,yyFuseA 10s linear infinite!important}
+.fr-yinyang[data-lv="3"]>.fxm .w1,.fr-yinyang[data-lv="3"]>.fxm .w2{animation-duration:2.5s,10s!important;animation-name:yyOrb,yyPearl!important}
+.fr-yinyang[data-lv="3"]>.fxm .w2{animation-name:yyOrbR,yyPearl!important}
+@keyframes yyPearl{0%,20%{scale:1;opacity:1}38%{scale:.6;opacity:1}42%,58%{scale:.55;opacity:0}64%,100%{scale:1;opacity:1}}
+@keyframes yyFuseA{
+ 0%,30%{background-image:url("fx/dragon-yinyang.webp");filter:drop-shadow(0 0 4px rgba(255,255,255,.6)) drop-shadow(0 0 7px rgba(0,0,0,.7))}
+ 42%{filter:sepia(1) saturate(6) hue-rotate(250deg) brightness(1.15) drop-shadow(0 0 8px #a855f7) drop-shadow(0 0 14px #ff7a1a)}
+ 50%{filter:sepia(1) saturate(7) hue-rotate(360deg) brightness(1.2) drop-shadow(0 0 10px #ff7a1a) drop-shadow(0 0 16px #a855f7)}
+ 56%{filter:sepia(1) saturate(7) hue-rotate(520deg) brightness(1.2) drop-shadow(0 0 10px #22d3ee) drop-shadow(0 0 16px #a855f7)}
+ 62%{background-image:url("fx/dragon-yinyang.webp");filter:sepia(1) saturate(5) hue-rotate(610deg) brightness(1.1) drop-shadow(0 0 8px #a855f7)}
+ 63%{background-image:url("fx/dragon-yinyang-2.webp");filter:drop-shadow(0 0 4px rgba(255,255,255,.6)) drop-shadow(0 0 7px rgba(0,0,0,.7))}
+ 100%{background-image:url("fx/dragon-yinyang-2.webp");filter:drop-shadow(0 0 4px rgba(255,255,255,.6)) drop-shadow(0 0 7px rgba(0,0,0,.7))}}
+@keyframes yyFuseB{
+ 0%{opacity:0;scale:1.3}12%{opacity:.35;scale:1.24}28%{opacity:.6;scale:1.12}36%{opacity:.85;scale:1.03}
+ 38.5%{opacity:1;scale:1.3;filter:brightness(4) drop-shadow(0 0 18px #fff)}
+ 41%{opacity:.95;scale:1.14;filter:sepia(1) saturate(6) hue-rotate(60deg) brightness(1.4) drop-shadow(0 0 10px #ff7a1a)}
+ 50%{opacity:.9;scale:1.2;filter:sepia(1) saturate(7) hue-rotate(200deg) brightness(1.4) drop-shadow(0 0 12px #a855f7)}
+ 58%{opacity:.9;scale:1.1;filter:sepia(1) saturate(6) hue-rotate(330deg) brightness(1.5)}
+ 59.5%{opacity:1;scale:1.7;filter:brightness(4)}
+ 63%,100%{opacity:0;scale:1.5;filter:none}}
+@keyframes yyFuseBox{
+ 0%,32%{box-shadow:-.3em 0 .7em rgba(255,255,255,.6),.3em 0 .7em rgba(0,0,0,.85)}
+ 44%,56%{box-shadow:0 0 .6em #a855f7,0 0 1.4em #ff7a1a,0 0 2.4em rgba(168,85,247,.7)}
+ 50%{box-shadow:0 0 .6em #ff7a1a,0 0 1.4em #a855f7,0 0 2.6em rgba(255,122,26,.7)}
+ 64%,100%{box-shadow:-.3em 0 .7em rgba(255,255,255,.6),.3em 0 .7em rgba(0,0,0,.85)}}
+.fr-yinyang[data-lv="3"]>.fxm .w5,.fr-yinyang[data-lv="3"]>.fxm .w6{display:none!important}
+.fr-yinyang.fxs[data-lv="3"]:before{animation:frSpin 3.2s linear infinite!important;scale:1;filter:none}
+.fr-yinyang.fxs[data-lv="3"]{animation:none!important}
+@media(prefers-reduced-motion:reduce){.fr-yinyang[data-lv="3"],.fr-yinyang[data-lv="3"]:before,.fr-yinyang[data-lv="3"]:after{animation:none!important}.fr-yinyang[data-lv="3"]:before{content:""!important;display:block!important;inset:-25%!important;z-index:3!important;background-color:transparent;background-image:url("fx/dragon-yinyang.webp");background-size:100% 100%;background-position:center;background-repeat:no-repeat;animation:frSpin 3.2s linear infinite,yyFuseA 10s linear infinite!important}}
+
+
+/* ===================== MARCO MÍTICO: Dragón de hielo eterno =====================
+   El mismo dragón que persigue su cola, hecho de hielo: escamas de acero azul y llamas heladas. Gira sin parar.
+   Nv.1 Congelado: giro lento, hielo opaco y escarcha. Nv.2 Escarcha: despierta, ojo cian y destellos de nieve.
+   Nv.3 Ventisca: giro rápido, anillo de llamas de hielo al revés y ventisca de copos alrededor. */
+.fr-hieloeterno{animation:frGlow 2.2s ease-in-out infinite!important;--fg:rgba(56,189,248,.85)}
+.fr-hieloeterno:after{inset:-25%!important;background:url("fx/dragon-hielo.webp") center/100% 100% no-repeat!important;filter:drop-shadow(0 0 5px rgba(56,189,248,.8))!important;animation:frSpin 15s linear infinite!important;z-index:3!important}
+.fr-hieloeterno:before{inset:-25%!important;z-index:4!important;background:radial-gradient(circle at 65.5% 15.7%,#fff 0,rgba(125,230,255,.95) .9%,rgba(56,189,248,.45) 2.4%,transparent 4.2%);filter:none;animation:frSpin 15s linear infinite,yhEye 4s ease-in-out infinite!important}
+@keyframes yhEye{0%,100%{filter:brightness(.8)}45%{filter:brightness(1.6)}}
+.fr-hieloeterno:hover:after,.fr-hieloeterno:hover:before{animation-duration:5s,4s!important}
+.fr-hieloeterno[data-lv="1"]{animation:none!important;box-shadow:0 0 .25em rgba(125,211,252,.35)}
+.fr-hieloeterno[data-lv="1"]:after{filter:saturate(.45) brightness(.8) drop-shadow(0 0 2px rgba(125,211,252,.4))!important;animation-duration:24s!important}
+.fr-hieloeterno[data-lv="1"]:before{animation-duration:24s,4s!important;opacity:.5!important}
+.fr-hieloeterno[data-lv="2"]:after{filter:drop-shadow(0 0 4px rgba(56,189,248,.8)) drop-shadow(0 0 8px rgba(224,242,254,.4))!important}
+.fr-hieloeterno[data-lv="3"]{animation:none!important;box-shadow:0 0 .35em #e0f2fe,0 0 .9em rgba(56,189,248,.95),0 0 1.8em rgba(37,99,235,.6)!important}
+.fr-hieloeterno[data-lv="3"]:after{filter:saturate(1.35) brightness(1.2) contrast(1.05) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #7dd3fc) drop-shadow(0 0 14px rgba(37,99,235,.95))!important;animation-duration:8s!important}
+.fr-hieloeterno[data-lv="3"]:before{animation-duration:8s,4s!important}
+.fr-hieloeterno>.fxm{--m1:#7dd3fc;--m2:#e0f2fe;--m3:#fff}
+.fr-hieloeterno>.fxm .gem{display:none}
+.fr-hieloeterno>.fxm .o1,.fr-hieloeterno>.fxm .o2,.fr-hieloeterno>.fxm .o3{inset:2%}
+.fr-hieloeterno>.fxm .o1:before,.fr-hieloeterno>.fxm .o2:before,.fr-hieloeterno>.fxm .o3:before{background:#fff;clip-path:polygon(50% 0,58% 38%,95% 25%,64% 50%,95% 75%,58% 62%,50% 100%,42% 62%,5% 75%,36% 50%,5% 25%,42% 38%);width:11%;height:11%;margin-left:-5.5%;filter:drop-shadow(0 0 3px #7dd3fc)}
+.fr-hieloeterno>.fxm .b2{background:repeating-conic-gradient(#e0f2fe 0 2deg,#38bdf8 2deg 5deg,transparent 5deg 14deg)}
+.fr-hieloeterno[data-lv="3"]>.fxm .au{inset:2%;z-index:-1;opacity:1;background:url("fx/anillo-hielo.svg") center/100% 100% no-repeat,radial-gradient(closest-side,transparent 68%,rgba(125,211,252,.5) 78%,rgba(37,99,235,.3) 88%,transparent 100%);filter:drop-shadow(0 0 4px rgba(125,211,252,.95));animation:frSpin 10s linear infinite reverse}
+.fr-hieloeterno.fxs:before{display:none!important}
+.fr-hieloeterno.fxs:after{filter:none!important}
+@media(prefers-reduced-motion:reduce){.fr-hieloeterno:after,.fr-hieloeterno:before{animation:none!important}}
+/* ===================== MARCO AZUL PROFUNDO (hermano oscuro del Magenta: mismas imágenes, tono azul marino) — energía contenida que quiere liberarse =====================
+   Todo dentro de la caja del marco (1,4× el avatar). Una OLA de energía se persigue alrededor del aro y acelera mientras carga;
+   al llenarse ESTALLA (destello, onda y chispas contenidas) y vuelve a empezar. Las ondas invaden sutilmente el avatar.
+   Nv.1 Chispa: un remolino tenue y una ola lenta · Nv.2 Corriente: dos remolinos, dos olas que se persiguen, rayos, estalla cada 5 s
+   Nv.3 Singularidad: tres remolinos, tres olas, rayos constantes, estalla cada 3,2 s con máxima intensidad */
+.fr-azulprofundo{animation:none!important;box-shadow:0 0 .25em rgba(30,58,200,.45)}
+.fr-azulprofundo:after{inset:-20%!important;background:url("fx/magenta-1.webp") center/100% 100% no-repeat!important;filter:hue-rotate(-84deg) brightness(.68) saturate(1.1) drop-shadow(0 0 3px rgba(30,58,200,.7))!important;animation:frSpin 16s linear infinite!important;z-index:3!important}
+.fr-azulprofundo:before{inset:-20%!important;background:url("fx/magenta-2.webp") center/100% 100% no-repeat!important;filter:hue-rotate(-84deg) brightness(.68) saturate(1.1)!important;opacity:0!important;mix-blend-mode:screen;animation:frSpin 22s linear infinite reverse!important;z-index:2!important;-webkit-mask:none!important;mask:none!important}
+.fr-azulprofundo>.fxm{inset:-20%!important;z-index:4!important;--m1:#1d4ed8;--m2:#1e40af;--m3:#fff}
+.fr-azulprofundo>.fxm>i{display:none}
+/* ondas que invaden el avatar (la cara del centro queda despejada) */
+.fr-azulprofundo>.fxm .o1{display:block!important;inset:0;border-radius:50%;background:url("fx/magenta-in.webp") center/100% 100% no-repeat;-webkit-mask:radial-gradient(closest-side,transparent 36%,#000 56%,#000 68%,transparent 73%);mask:radial-gradient(closest-side,transparent 36%,#000 56%,#000 68%,transparent 73%);mix-blend-mode:screen;opacity:.24;filter:hue-rotate(-84deg) brightness(.68) saturate(1.1);animation:frSpin 30s linear infinite reverse;z-index:0}
+.fr-azulprofundo>.fxm .o1:before,.fr-azulprofundo>.fxm .o1:after{display:none}
+/* la OLA que se persigue: cabeza blanca brillante y cola magenta, recorriendo el aro */
+.fr-azulprofundo>.fxm .o3{display:block!important;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 62%,rgba(30,64,175,.25) 72%,rgba(29,78,216,.85) 92%,#fff 96.7%,rgba(191,219,254,.55) 97.7%,transparent 99.3%);-webkit-mask:radial-gradient(closest-side,transparent 70%,#000 78%,#000 88%,transparent 96%);mask:radial-gradient(closest-side,transparent 70%,#000 78%,#000 88%,transparent 96%);mix-blend-mode:screen;filter:blur(.6px) drop-shadow(0 0 4px #1d4ed8);animation:frSpin 3.6s linear infinite;z-index:5}
+.fr-azulprofundo>.fxm .o3:before,.fr-azulprofundo>.fxm .o3:after{display:none}
+.fr-azulprofundo[data-lv="1"]>.fxm .o3{opacity:.55}
+.fr-azulprofundo[data-lv="1"]:after{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1) saturate(.55) brightness(.72)!important;opacity:.85;animation-duration:28s!important}
+.fr-azulprofundo[data-lv="1"]{box-shadow:0 0 .15em rgba(30,58,200,.3)}
+/* Nv.2 */
+.fr-azulprofundo:not([data-lv="1"]):before{opacity:.9!important}
+.fr-azulprofundo:not([data-lv="1"]):after{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1) brightness(1.12) drop-shadow(0 0 4px rgba(30,58,200,.85))!important;animation:frSpin 14s linear infinite,fxSurge 5s ease-in-out infinite!important}
+.fr-azulprofundo:not([data-lv="1"]):before{animation:frSpin 20s linear infinite reverse,fxSurge 5s ease-in-out infinite!important}
+.fr-azulprofundo:not([data-lv="1"]){animation:fxMgBB 5s ease-in-out infinite!important}
+.fr-azulprofundo:not([data-lv="1"])>.fxm .o3{background:conic-gradient(from 0deg,transparent 0 12%,rgba(29,78,216,.85) 42%,#fff 46.7%,rgba(191,219,254,.55) 47.7%,transparent 49.3% 62%,rgba(29,78,216,.85) 92%,#fff 96.7%,rgba(191,219,254,.55) 97.7%,transparent 99.3%);animation:fxChase 5s cubic-bezier(.55,0,.25,1) infinite}
+.fr-azulprofundo:not([data-lv="1"])>.fxm .o1{opacity:.34;animation:frSpin 26s linear infinite reverse,fxInvB 5s ease-in-out infinite}
+.fr-azulprofundo:not([data-lv="1"])>.fxm .o2{display:block;inset:0;border-radius:0;animation:fxArc 5s steps(1) infinite;background:url("fx/magenta-chispas2.svg") center/100% 100% no-repeat,url("fx/magenta-rayos.svg") center/100% 100% no-repeat;filter:hue-rotate(-84deg) brightness(.68) saturate(1.1) drop-shadow(0 0 2px #1d4ed8);z-index:6}
+.fr-azulprofundo>.fxm .o2:before,.fr-azulprofundo>.fxm .o2:after{display:none}
+.fr-azulprofundo:not([data-lv="1"])>.fxm .b2{display:block;inset:13%;border-radius:50%;border:3px solid #fff;box-shadow:0 0 10px #1d4ed8,inset 0 0 10px #1d4ed8;background:none;-webkit-mask:none;mask:none;opacity:0;animation:fxShock 5s ease-out infinite;z-index:7}
+.fr-azulprofundo:not([data-lv="1"])>.fxm .bu{display:block;inset:1%;border:0;border-radius:50%;opacity:0;background:repeating-conic-gradient(from 7deg,#fff 0 1.4deg,transparent 1.4deg 12deg),repeating-conic-gradient(#1d4ed8 0 2.4deg,transparent 2.4deg 17deg);-webkit-mask:radial-gradient(closest-side,transparent 74%,#000 80%,#000 90%,transparent 96%);mask:radial-gradient(closest-side,transparent 74%,#000 80%,#000 90%,transparent 96%);animation:fxSpark 5s ease-out infinite;z-index:7}
+.fr-azulprofundo:not([data-lv="1"])>.fxm .sx{display:block;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55) 0,rgba(191,219,254,.9) 70%,rgba(29,78,216,.8) 84%,transparent 100%);mix-blend-mode:screen;opacity:0;animation:fxFlash 5s ease-out infinite;z-index:8}
+/* Nv.3: tres olas, más rápido y más violento */
+.fr-azulprofundo[data-lv="3"]:after{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1) brightness(1.35) saturate(1.2) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(30,58,200,.95))!important;animation:frSpin 9s linear infinite,fxSurge3 3.2s ease-in-out infinite!important}
+.fr-azulprofundo[data-lv="3"]:before{animation:frSpin 13s linear infinite reverse,fxSurge3 3.2s ease-in-out infinite!important}
+.fr-azulprofundo[data-lv="3"]{animation:fxMgB3B 3.2s ease-in-out infinite!important}
+.fr-azulprofundo[data-lv="3"]>.fxm .o3{background:conic-gradient(from 0deg,transparent 0 8%,rgba(29,78,216,.9) 28%,#fff 31.5%,rgba(191,219,254,.55) 32.5%,transparent 34.1% 41%,rgba(29,78,216,.9) 61%,#fff 64.8%,rgba(191,219,254,.55) 65.8%,transparent 67.4% 74%,rgba(29,78,216,.9) 94%,#fff 98.0%,rgba(191,219,254,.55) 99.0%,transparent 100.6%);animation:fxChase3 3.2s cubic-bezier(.55,0,.25,1) infinite}
+.fr-azulprofundo[data-lv="3"]>.fxm .o1{opacity:.44;animation:frSpin 18s linear infinite reverse,fxInvB 3.2s ease-in-out infinite}
+.fr-azulprofundo[data-lv="3"]>.fxm .o2{animation:frSpin 6s linear infinite;opacity:1;background-image:url("fx/magenta-chispas3.svg"),url("fx/magenta-rayos.svg");filter:hue-rotate(-84deg) brightness(.68) saturate(1.1) drop-shadow(0 0 2px #1d4ed8) drop-shadow(0 0 1px #fff)}
+.fr-azulprofundo[data-lv="3"]>.fxm .b2,.fr-azulprofundo[data-lv="3"]>.fxm .bu,.fr-azulprofundo[data-lv="3"]>.fxm .sx{animation-duration:3.2s}
+.fr-azulprofundo[data-lv="3"]>.fxm .au{display:block;inset:0!important;opacity:.9;background:url("fx/magenta-3.webp") center/100% 100% no-repeat!important;mix-blend-mode:screen;animation:frSpin 7s linear infinite,fxMgHB 3.2s ease-in-out infinite!important;z-index:1}
+/* la ola acelera mientras carga y da el último giro en el estallido */
+@keyframes fxChase{0%{transform:rotate(0)}50%{transform:rotate(380deg)}78%{transform:rotate(1150deg)}82%{transform:rotate(1310deg)}100%{transform:rotate(1440deg)}}
+@keyframes fxChase3{0%{transform:rotate(0)}40%{transform:rotate(340deg)}75%{transform:rotate(1240deg)}79%{transform:rotate(1400deg)}100%{transform:rotate(1800deg)}}
+/* impulso: se comprime, tiembla fuerte y revienta (sin salirse de la caja) */
+@keyframes fxSurge{0%,50%{scale:1;translate:0 0}60%{scale:.95}63%{translate:1.2% -1%}65%{translate:-1.3% .9%}67%{translate:1.1% 1.2%}69%{translate:-1.2% -1%}71%{translate:1.3% -.8%}73%{translate:-1% 1.2%}75%{translate:.9% -1.1%}77%{translate:0 0;scale:.9}80%{scale:1.06}86%{scale:.99}100%{scale:1;translate:0 0}}
+@keyframes fxSurge3{0%,40%{scale:1;translate:0 0}52%{scale:.94}56%{translate:1.6% -1.2%}58%{translate:-1.7% 1.3%}60%{translate:1.5% 1.6%}62%{translate:-1.6% -1.4%}64%{translate:1.7% -1.1%}66%{translate:-1.4% 1.6%}68%{translate:1.3% -1.5%}70%{translate:-1.5% 1%}73%{translate:0 0;scale:.88}77%{scale:1.08}84%{scale:.98}100%{scale:1;translate:0 0}}
+@keyframes fxShock{0%,77%{opacity:0;transform:scale(.9)}79%{opacity:1;transform:scale(.95)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes fxSpark{0%,77%{opacity:0;transform:scale(.88) rotate(0)}80%{opacity:1}100%{opacity:0;transform:scale(1.05) rotate(30deg)}}
+@keyframes fxFlash{0%,76%{opacity:0}79%{opacity:.95}84%{opacity:.25}88%{opacity:.6}96%,100%{opacity:0}}
+@keyframes fxInvB{0%,50%{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1)}75%{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1) brightness(2) saturate(1.4)}80%{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1) brightness(.6)}100%{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1)}}
+@keyframes fxArc{0%,52%{opacity:.35}53%,79%{opacity:1}80%,100%{opacity:.35}}
+@keyframes fxMgBB{0%,55%{box-shadow:0 0 .25em rgba(30,58,200,.5)}76%{box-shadow:0 0 .4em rgba(191,219,254,.9),0 0 .8em rgba(30,58,200,.9)}80%{box-shadow:0 0 .6em #fff,0 0 1.2em rgba(30,58,200,1)}100%{box-shadow:0 0 .25em rgba(30,58,200,.5)}}
+@keyframes fxMgB3B{0%,45%{box-shadow:0 0 .3em rgba(255,255,255,.6),0 0 .7em rgba(30,58,200,.8)}72%{box-shadow:0 0 .5em #fff,0 0 1em rgba(30,58,200,1)}77%{box-shadow:0 0 .8em #fff,0 0 1.5em rgba(30,58,200,1),0 0 2em rgba(30,64,175,.7)}100%{box-shadow:0 0 .3em rgba(255,255,255,.6),0 0 .7em rgba(30,58,200,.8)}}
+@keyframes fxMgHB{0%,100%{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1)}50%{filter:hue-rotate(-133deg) brightness(1.2)}}
+.fr-azulprofundo:not([data-lv="3"])>.fxm .gem{display:none!important}
+/* Nv.3 · HORIZONTE DE SUCESOS: la singularidad se traga el avatar (gira en espiral hacia el vacío) y renace en el estallido */
+.fr-azulprofundo[data-lv="3"]>.fxm{background-image:inherit;background-size:0 0;background-repeat:no-repeat}
+.fr-azulprofundo[data-lv="3"]>.fxm .w1{display:block!important;inset:14.3%;border-radius:50%;background:#020617;box-shadow:inset 0 0 10px rgba(29,78,216,.9),inset 0 0 22px rgba(2,6,23,.95);opacity:0;animation:fxSingBg 3.2s linear infinite;z-index:3}
+.fr-azulprofundo[data-lv="3"]>.fxm .gem{display:block!important;inset:14.3%!important;width:auto!important;height:auto!important;margin:0!important;border-radius:50%!important;clip-path:none!important;filter:none;background-color:transparent!important;background-image:inherit!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:none;opacity:0;animation:fxSing2 3.2s cubic-bezier(.5,0,.3,1) infinite!important;z-index:4}
+.fr-azulprofundo[data-lv="3"]>.fxm .gem:after{display:none!important}
+.fr-azulprofundo[data-lv="3"]>.fxm .w2{display:block!important;inset:14.3%;border-radius:50%;background:radial-gradient(closest-side,#000 0 18%,rgba(29,78,216,.95) 24%,rgba(30,64,175,.5) 34%,transparent 48%);opacity:0;animation:fxHole 3.2s ease-in infinite;z-index:5}
+@keyframes fxSingBg{0%,46%{opacity:0}50%,86%{opacity:1}92%,100%{opacity:0}}
+@keyframes fxSing2{0%,46%{opacity:0;transform:rotate(0) scale(1)}50%{opacity:1;transform:rotate(0) scale(1)}73%{opacity:1;transform:rotate(600deg) scale(.1)}76%{opacity:1;transform:rotate(700deg) scale(0)}77%{opacity:1;transform:rotate(720deg) scale(1.15)}86%{opacity:1;transform:rotate(720deg) scale(1)}92%,100%{opacity:0;transform:rotate(720deg) scale(1)}}
+@keyframes fxSing{0%,46%{opacity:0;transform:rotate(0);background-size:100% 100%;filter:none}50%{opacity:1;transform:rotate(0);background-size:100% 100%}73%{opacity:1;transform:rotate(600deg);background-size:10% 10%;filter:blur(.6px) brightness(1.7) hue-rotate(-40deg)}76%{opacity:1;transform:rotate(700deg);background-size:0% 0%}77%{opacity:1;transform:rotate(720deg);background-size:135% 135%;filter:brightness(2.4)}86%{opacity:1;background-size:100% 100%;filter:none}92%,100%{opacity:0;transform:rotate(720deg);background-size:100% 100%}}
+@keyframes fxHole{0%,50%{opacity:0;transform:scale(.2)}74%{opacity:1;transform:scale(1)}76%{opacity:1;transform:scale(.3)}78%,100%{opacity:0;transform:scale(1.6)}}
+@media(prefers-reduced-motion:reduce){.fr-azulprofundo,.fr-azulprofundo:after,.fr-azulprofundo:before,.fr-azulprofundo>.fxm *{animation:none!important}.fr-azulprofundo>.fxm .b2,.fr-azulprofundo>.fxm .bu,.fr-azulprofundo>.fxm .sx{display:none!important}}
+.fr-azulprofundo.fxs:before{display:none!important}
+.fr-azulprofundo.fxs:after{filter:hue-rotate(-84deg) brightness(.68) saturate(1.1)!important;animation:frSpin 14s linear infinite!important}
+/* ===================== PLACA HIELO ETERNO (legendaria, 3 niveles · versión helada de la placa Dragón eterno) ===================== */
+.pl-hieloeterno:is(.mpn,.plh,.pbn){--b0:#040a0e;--bg:linear-gradient(90deg,rgba(2,6,8,.55),rgba(2,6,8,0) 55%),url("fx/placa-hielo-escamas.webp") center/cover,#060a0b;--art:none}
+.pl-hieloeterno.mpn{border:1px solid rgba(60,143,255,.55);box-shadow:inset 0 1px 0 rgba(150,187,255,.2),0 0 .6em rgba(0,107,255,.35),0 .15em .45em rgba(0,0,0,.5)}
+.pbn-my.pl-hieloeterno{--fx1:rgba(0,107,255,.55);--fx2:#4774ff;--fx3:rgba(40,119,255,.35);--art:none}
+.pbn-my.pl-hieloeterno[data-plv="3"]{--fx1:rgba(0,172,255,.7);--fx2:#1a89ff}
+.pl-hieloeterno .pba{background:var(--art) left bottom/160px 42% repeat-x!important;animation:none!important;opacity:.95}
+.pf-bn.pl-hieloeterno .pba{background-size:220px 30%!important;background-position:left bottom!important}
+/* capas: pbr = lava entre escamas · pbw = brillo que recorre las escamas · pbg = resplandor del ojo · pbp = brasas */
+.pl-hieloeterno .pbr{mix-blend-mode:normal;inset:0;width:100%;height:100%;left:0;top:0;translate:none;aspect-ratio:auto;border-radius:0;background:url("fx/placa-hielo-lava.webp") center/cover;-webkit-mask:linear-gradient(90deg,transparent 0,#000000 30%,transparent 55%,#000000 80%,transparent 100%) 0 0/250% 100%;mask:linear-gradient(90deg,transparent 0,#000000 30%,transparent 55%,#000000 80%,transparent 100%) 0 0/250% 100%;opacity:.28;animation:deFlow 9s linear infinite,deLava1 5s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="2"] .pbr{-webkit-mask:linear-gradient(90deg,#000000 0,rgba(0,0,0,.35) 35%,#000000 65%,rgba(0,0,0,.35) 100%) 0 0/200% 100%;mask:linear-gradient(90deg,#000000 0,rgba(0,0,0,.35) 35%,#000000 65%,rgba(0,0,0,.35) 100%) 0 0/200% 100%;animation:deFlow2 5s linear infinite,deLava 2.6s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="3"] .pbr{opacity:1;filter:brightness(1.35) saturate(1.2);-webkit-mask:linear-gradient(90deg,transparent 0,#000000 20%,transparent 40%,#000000 60%,transparent 80%,#000000 100%) 0 0/200% 100%;mask:linear-gradient(90deg,transparent 0,#000000 20%,transparent 40%,#000000 60%,transparent 80%,#000000 100%) 0 0/200% 100%;animation:deWave 2.2s linear infinite,deFlick .18s steps(2) infinite!important}
+.pl-hieloeterno .pbw{width:22%;background:linear-gradient(90deg,transparent,rgba(180,202,255,.55),transparent);mix-blend-mode:overlay;animation:pbSweep 7s cubic-bezier(.6,0,.3,1) infinite}
+.pl-hieloeterno[data-plv="2"] .pbw{animation-duration:4.6s;background:linear-gradient(90deg,transparent,rgba(90,137,255,.6),transparent);mix-blend-mode:screen}
+.pl-hieloeterno[data-plv="3"] .pbw{animation-duration:2.8s;background:linear-gradient(90deg,transparent,rgba(40,139,255,.75),transparent);mix-blend-mode:screen}
+.pl-hieloeterno .pbg{width:60%;right:-10%;background:radial-gradient(circle,rgba(40,119,255,.55),transparent 65%);opacity:.35}
+.pl-hieloeterno[data-plv="2"] .pbg{opacity:.8}
+.pl-hieloeterno[data-plv="3"] .pbg{opacity:1;background:radial-gradient(circle,rgba(0,153,255,.8),rgba(0,212,255,.3) 45%,transparent 70%)}
+.pl-hieloeterno .pbp{display:none}
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pbp{display:block;top:auto;bottom:-6%;border-radius:50%;clip-path:none;width:calc(4px*var(--z));height:calc(4px*var(--z));background:radial-gradient(circle,#fff7ed,#3c85fb 50%,#26bedc);filter:drop-shadow(0 0 3px #006bff);animation-name:pbRise}
+.pl-hieloeterno[data-plv="3"] .pbp{width:calc(6px*var(--z));height:calc(6px*var(--z))}
+.pl-hieloeterno .pbs{display:none}
+.pl-hieloeterno:not([data-plv="3"]) .pbe{display:none}
+.pl-hieloeterno[data-plv="3"] .pbe:before{background:conic-gradient(from 0deg,transparent 0 55%,#009aff 70%,#6b7eff 80%,#006bff 88%,transparent 98%);animation-duration:2.6s}
+/* Hielo eterno · niveles bien distintos: Nv1 helado y apagado → Nv2 vetas de escarcha vivas y llamas heladas bajas → Nv3 ventisca */
+.pl-hieloeterno .pba{background:none!important;animation:none!important}
+.pl-hieloeterno[data-plv="2"] .pba{background:url("fx/placa-hielo-llamas.webp") left bottom/auto 40% repeat-x!important;opacity:.75}
+.pl-hieloeterno[data-plv="3"] .pba{background:url("fx/placa-hielo-llamas.webp") left bottom/auto 92% repeat-x!important;opacity:1}
+.pf-bn.pl-hieloeterno[data-plv="2"] .pba{background-size:auto 28%!important}
+.pf-bn.pl-hieloeterno[data-plv="3"] .pba{background-size:auto 70%!important}
+/* Nv1: velo frío, casi sin lava, sin brasas */
+.pl-hieloeterno[data-plv="1"] .pbg{inset:0!important;width:auto!important;height:auto!important;right:auto;top:0;translate:none!important;border-radius:0;aspect-ratio:auto;background:linear-gradient(180deg,rgba(24,24,14,.35),rgba(9,10,6,.55))!important;mix-blend-mode:normal!important;opacity:1!important;animation:none!important}
+.pl-hieloeterno[data-plv="1"] .pbr{animation:deFlow 12s linear infinite,deEmber 6s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="1"] .pbw{animation-duration:9s;background:linear-gradient(90deg,transparent,rgba(200,210,230,.28),transparent);mix-blend-mode:overlay}
+/* Nv2: resplandor cálido desde abajo */
+.pl-hieloeterno[data-plv="2"] .pbg{inset:0!important;width:auto!important;height:auto!important;right:auto;top:0;translate:none!important;border-radius:0;aspect-ratio:auto;background:radial-gradient(ellipse at 50% 130%,rgba(0,103,255,.55),transparent 62%)!important;mix-blend-mode:screen!important;opacity:1!important;animation:dePulse 2.6s ease-in-out infinite!important}
+/* Nv3: todo al rojo, resplandor que titila */
+.pl-hieloeterno[data-plv="3"] .pbg{inset:0!important;width:auto!important;height:auto!important;right:auto;top:0;translate:none!important;border-radius:0;aspect-ratio:auto;background:radial-gradient(ellipse at 50% 120%,rgba(0,153,255,.85),rgba(0,212,255,.25) 55%,transparent 80%),linear-gradient(0deg,rgba(0,172,255,.25),transparent 60%)!important;mix-blend-mode:screen!important;opacity:1!important;animation:deHeat .9s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="3"] .pbp{width:calc(7px*var(--z));height:calc(7px*var(--z))}
+/* Hielo eterno · lava sin redibujar: dos capas con máscaras fijas que se alternan (solo opacidad, va por GPU) */
+.pl-hieloeterno .pbr{-webkit-mask:linear-gradient(90deg,#000000 0,transparent 25%,#000000 50%,transparent 75%,#000000 100%)!important;mask:linear-gradient(90deg,#000000 0,transparent 25%,#000000 50%,transparent 75%,#000000 100%)!important;filter:none!important}
+.pl-hieloeterno[data-plv="1"] .pbr{-webkit-mask:none!important;mask:none!important;animation:deEmber 6s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="2"] .pbr{animation:deA 3.2s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="3"] .pbr{animation:deA 1.6s ease-in-out infinite!important}
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pbs{display:block!important;inset:0;left:0;top:0;width:100%;height:100%;border-radius:0;filter:none;translate:none;background:url("fx/placa-hielo-lava.webp") center/cover;-webkit-mask:linear-gradient(90deg,transparent 0,#000000 25%,transparent 50%,#000000 75%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000000 25%,transparent 50%,#000000 75%,transparent 100%);opacity:0}
+.pl-hieloeterno[data-plv="2"] .pbs{animation:deB 3.2s ease-in-out infinite!important}
+.pl-hieloeterno[data-plv="3"] .pbs{animation:deB 1.6s ease-in-out infinite!important}
