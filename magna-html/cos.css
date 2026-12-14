@@ -1153,10 +1153,10 @@ body:not(.adm-body) .tav[data-pid]{cursor:pointer}
 .pl-hieloeterno[data-plv="3"] .pbe:before{background:conic-gradient(from 0deg,transparent 0 55%,#009aff 70%,#6b7eff 80%,#006bff 88%,transparent 98%);animation-duration:2.6s}
 /* Hielo eterno · niveles bien distintos: Nv1 helado y apagado → Nv2 vetas de escarcha vivas y llamas heladas bajas → Nv3 ventisca */
 .pl-hieloeterno .pba{background:none!important;animation:none!important}
-.pl-hieloeterno[data-plv="2"] .pba{background:url("fx/placa-hielo-llamas.webp") left bottom/auto 40% repeat-x!important;opacity:.75}
-.pl-hieloeterno[data-plv="3"] .pba{background:url("fx/placa-hielo-llamas.webp") left bottom/auto 92% repeat-x!important;opacity:1}
+.pl-hieloeterno[data-plv="2"] .pba{background:url("fx/placa-hielo-glaciar.svg") left bottom/auto 36% repeat-x!important;opacity:.9}
+.pl-hieloeterno[data-plv="3"] .pba{background:url("fx/placa-hielo-glaciar.svg") left bottom/auto 70% repeat-x!important;opacity:1}
 .pf-bn.pl-hieloeterno[data-plv="2"] .pba{background-size:auto 28%!important}
-.pf-bn.pl-hieloeterno[data-plv="3"] .pba{background-size:auto 70%!important}
+.pf-bn.pl-hieloeterno[data-plv="3"] .pba{background-size:auto 54%!important}
 /* Nv1: velo frío, casi sin lava, sin brasas */
 .pl-hieloeterno[data-plv="1"] .pbg{inset:0!important;width:auto!important;height:auto!important;right:auto;top:0;translate:none!important;border-radius:0;aspect-ratio:auto;background:linear-gradient(180deg,rgba(24,24,14,.35),rgba(9,10,6,.55))!important;mix-blend-mode:normal!important;opacity:1!important;animation:none!important}
 .pl-hieloeterno[data-plv="1"] .pbr{animation:deFlow 12s linear infinite,deEmber 6s ease-in-out infinite!important}
@@ -1174,3 +1174,104 @@ body:not(.adm-body) .tav[data-pid]{cursor:pointer}
 .pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pbs{display:block!important;inset:0;left:0;top:0;width:100%;height:100%;border-radius:0;filter:none;translate:none;background:url("fx/placa-hielo-lava.webp") center/cover;-webkit-mask:linear-gradient(90deg,transparent 0,#000000 25%,transparent 50%,#000000 75%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000000 25%,transparent 50%,#000000 75%,transparent 100%);opacity:0}
 .pl-hieloeterno[data-plv="2"] .pbs{animation:deB 3.2s ease-in-out infinite!important}
 .pl-hieloeterno[data-plv="3"] .pbs{animation:deB 1.6s ease-in-out infinite!important}
+/* Placa Hielo eterno · glaciares que se agrietan y se rompen: cresta con crujido + dos capas de trozos que tiemblan, caen y reaparecen (solo transform/opacity) */
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pbx:before{content:"";position:absolute;inset:0;pointer-events:none;background:url("fx/placa-hielo-trozos2.svg") left bottom/auto 100% repeat-x;opacity:0}
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pba:after{content:"";position:absolute;inset:0;pointer-events:none;background:url("fx/placa-hielo-trozos.svg") left bottom/auto 100% repeat-x;opacity:0}
+.pl-hieloeterno[data-plv="2"] .pba:after,.pl-hieloeterno[data-plv="2"] .pbx:before{background-size:auto 80%}
+.pf-bn.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pba:after,.pf-bn.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pbx:before{background-size:auto 100%}
+@media(prefers-reduced-motion:no-preference){
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pba{transform-origin:50% 100%;animation:hiCreak 3.4s ease-in-out infinite!important;will-change:transform}
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pba:after{animation:hiBreak 4s linear infinite}
+.pl-hieloeterno:is([data-plv="2"],[data-plv="3"]) .pbx:before{animation:hiBreak 5.3s linear infinite -2.4s}
+.pl-hieloeterno[data-plv="3"] .pba{animation-duration:2.2s!important}
+.pl-hieloeterno[data-plv="3"] .pba:after{animation-duration:2.8s}
+.pl-hieloeterno[data-plv="3"] .pbx:before{animation-duration:3.7s}
+}
+@keyframes hiCreak{0%,100%{transform:translateY(0) scaleY(1)}40%{transform:translateY(1.5%) scaleY(.985)}46%{transform:translate(.4%,2.2%) scaleY(.98)}52%{transform:translate(-.3%,1%) scaleY(.99)}}
+@keyframes hiBreak{0%{opacity:0;transform:translateY(8%)}10%{opacity:1;transform:translateY(0)}50%{opacity:1;transform:translate(0,0) rotate(0)}54%{transform:translate(.8%,0) rotate(.6deg)}58%{transform:translate(-.8%,0) rotate(-.6deg)}62%{opacity:1;transform:translate(.5%,1%) rotate(.4deg);animation-timing-function:cubic-bezier(.5,0,1,.6)}92%{opacity:.8;transform:translate(2%,140%) rotate(7deg)}100%{opacity:0;transform:translate(2.5%,150%) rotate(9deg)}}
+/* ===== MARCO TORMENTA · nubarrones caricaturescos azul eléctrico, rayos gruesos y tajos blancos. Nv1 apagado y gris → Nv2 vivo con rayos → Nv3 ciclón brillante con doble capa de rayos ===== */
+.fr-tormenta{--fg:rgba(70,150,255,.8)}
+.fr-tormenta:after{inset:-25%!important;background:url("fx/tormenta-nubes2.webp") center/100% 100% no-repeat!important;z-index:3!important;animation:frSpin 22s linear infinite!important}
+.fr-tormenta:before{inset:-25%!important;z-index:4!important;background:url("fx/tormenta-rayos2.webp") center/100% 100% no-repeat!important;filter:none;opacity:0}
+@keyframes tmBolt{0%,62%{opacity:0}64%{opacity:1}66%{opacity:.15}68%{opacity:1}72%{opacity:.5}78%,100%{opacity:0}}
+@keyframes tmBoltB{0%,30%{opacity:0}32%{opacity:1}34%{opacity:.2}36%{opacity:1}40%{opacity:.4}46%,100%{opacity:0}}
+@keyframes tmFlash{0%,62%,100%{box-shadow:0 0 .3em rgba(60,140,255,.5)}64%,68%{box-shadow:0 0 .5em #fff,0 0 1.4em rgba(90,190,255,1),0 0 2.6em rgba(40,100,255,.9)}66%{box-shadow:0 0 .3em rgba(60,140,255,.5)}}
+.fr-tormenta:hover:after{animation-duration:8s!important}
+/* Nv1 · Nubarrón: nubes grises y apagadas, giro muy lento, sin brillo y un rayo lejano muy de vez en cuando */
+.fr-tormenta[data-lv="1"]{animation:none!important;box-shadow:none}
+.fr-tormenta[data-lv="1"]:after{filter:saturate(.35) brightness(.72)!important;animation-duration:48s!important}
+.fr-tormenta[data-lv="1"]:before{animation:frSpin 70s linear infinite reverse,tmBolt 14s linear infinite!important;filter:brightness(.7)!important;opacity:0}
+/* Nv2 · Tormenta: azul vivo, giro normal, rayos cada 4 s que iluminan el marco */
+.fr-tormenta[data-lv="2"]{animation:tmFlash 4.2s linear infinite!important}
+.fr-tormenta[data-lv="2"]:after{filter:saturate(1.1) drop-shadow(0 0 4px rgba(60,140,255,.85))!important;animation-duration:16s!important}
+.fr-tormenta[data-lv="2"]:before{animation:frSpin 38s linear infinite reverse,tmBolt 4.2s linear infinite!important}
+/* Nv3 · Tempestad: ciclón brillante y rápido, aura eléctrica, dos capas de rayos que se alternan casi sin pausa */
+.fr-tormenta[data-lv="3"]{animation:tmFlash 2s linear infinite!important}
+.fr-tormenta[data-lv="3"]:after{animation-duration:6s!important}
+.fr-tormenta[data-lv="3"]:before{animation:frSpin 16s linear infinite reverse,tmBolt 2s linear infinite!important;filter:drop-shadow(0 0 5px #7cc4ff)!important}
+.fr-tormenta[data-lv="3"]>.fxm .au{inset:-25%;z-index:4;opacity:0;background:url("fx/tormenta-rayos2.webp") center/100% 100% no-repeat;filter:hue-rotate(-12deg) drop-shadow(0 0 6px #7cc4ff);animation:frSpin 12s linear infinite,tmBoltB 2s linear infinite}
+.fr-tormenta>.fxm{--m1:#7cc4ff;--m2:#e6f4ff;--m3:#fff}
+.fr-tormenta>.fxm .gem{display:none}
+.fr-tormenta>.fxm .o1,.fr-tormenta>.fxm .o2,.fr-tormenta>.fxm .o3{inset:2%}
+.fr-tormenta>.fxm .o1:before,.fr-tormenta>.fxm .o2:before,.fr-tormenta>.fxm .o3:before{background:#fff;clip-path:polygon(55% 0,18% 56%,46% 56%,34% 100%,82% 40%,52% 40%);width:9%;height:13%;margin-left:-4.5%;filter:drop-shadow(0 0 3px #4aa3ff)}
+.fr-tormenta>.fxm .b2{background:repeating-conic-gradient(#e6f4ff 0 1.5deg,#2f7bff 1.5deg 4deg,transparent 4deg 13deg)}
+.fr-tormenta.fxs:before{display:none!important}
+.fr-tormenta.fxs:after{filter:none!important}
+@media(prefers-reduced-motion:reduce){.fr-tormenta:after,.fr-tormenta:before{animation:none!important}}
+/* Tormenta Nv3 · ciclo de 9 s: la tormenta cambia de tono azul (celeste → índigo → azul), se vuelve gris y entonces cae un rayo gigante */
+@keyframes tmTone{
+0%,100%{filter:saturate(1.4) brightness(1.3) hue-rotate(0deg) drop-shadow(0 0 3px #d4ecff) drop-shadow(0 0 10px rgba(50,130,255,1))}
+18%{filter:saturate(1.5) brightness(1.35) hue-rotate(-24deg) drop-shadow(0 0 3px #d4ecff) drop-shadow(0 0 10px rgba(30,200,255,1))}
+36%{filter:saturate(1.3) brightness(1.1) hue-rotate(22deg) drop-shadow(0 0 3px #d4ecff) drop-shadow(0 0 10px rgba(90,70,255,1))}
+52%{filter:saturate(.8) brightness(1.05) hue-rotate(8deg) drop-shadow(0 0 3px #e8eef5) drop-shadow(0 0 8px rgba(120,140,190,.9))}
+60%,68%{filter:saturate(.12) brightness(.95) hue-rotate(0deg) drop-shadow(0 0 3px #f2f4f7) drop-shadow(0 0 7px rgba(150,160,175,.9))}
+82%{filter:saturate(.9) brightness(1.15) hue-rotate(-8deg) drop-shadow(0 0 3px #d4ecff) drop-shadow(0 0 9px rgba(60,120,230,1))}}
+@keyframes tmBolt3{0%,10%{opacity:0}11%{opacity:.8}12%{opacity:0}30%{opacity:0}31%{opacity:.7}32.5%{opacity:0}61%{opacity:0}62%{opacity:1}63.5%{opacity:.2}65%{opacity:1}67%{opacity:.35}69%{opacity:1}73%{opacity:.4}80%,100%{opacity:0}}
+@keyframes tmFlash3{0%,60%,76%,100%{box-shadow:0 0 .35em rgba(70,140,255,.7),0 0 1em rgba(40,100,255,.5)}62%,69%{box-shadow:0 0 .6em #fff,0 0 1.8em rgba(220,230,245,1),0 0 3.2em rgba(150,170,210,.9)}65%{box-shadow:0 0 .35em rgba(120,130,150,.6)}}
+@keyframes tmBig{0%,60%{transform:rotate(0) scale(1);opacity:0}62%{opacity:1;transform:rotate(18deg) scale(1.04)}70%{opacity:.9}78%,100%{opacity:0;transform:rotate(18deg) scale(1.08)}}
+.fr-tormenta[data-lv="3"]{animation:tmFlash3 9s linear infinite!important}
+.fr-tormenta[data-lv="3"]:after{animation:frSpin 6s linear infinite,tmTone 9s ease-in-out infinite!important}
+.fr-tormenta[data-lv="3"]:before{animation:frSpin 16s linear infinite reverse,tmBolt3 9s linear infinite!important;filter:drop-shadow(0 0 6px #fff)!important}
+.fr-tormenta[data-lv="3"]>.fxm .au{filter:drop-shadow(0 0 8px #fff);animation:frSpin 12s linear infinite,tmBolt3 9s linear infinite -1.1s}
+/* Tormenta Nv3 · sensación de rayo: el marco vibra al caer el rayo y su reflejo, muy sutil, se ve dentro del avatar */
+@keyframes tmFlash3{
+0%,60%,76%,100%{box-shadow:0 0 .35em rgba(70,140,255,.7),0 0 1em rgba(40,100,255,.5),inset 0 0 .3em rgba(160,200,255,0)}
+62%,69%{box-shadow:0 0 .6em #fff,0 0 1.8em rgba(220,230,245,1),inset 0 0 .6em rgba(220,238,255,.55)}
+65%{box-shadow:0 0 .35em rgba(120,130,150,.6),0 0 1em rgba(100,110,130,.4),inset 0 0 .3em rgba(190,210,240,.15)}}
+@keyframes tmShake{0%,10%,12%,30%,32%,61%,70.5%,100%{transform:none}
+11%{transform:translate(.8%,-.6%)}31%{transform:translate(-.8%,.6%)}
+62%{transform:translate(2%,-1.6%)}63%{transform:translate(-2.2%,1.4%)}64%{transform:translate(1.6%,2%)}65%{transform:translate(-1.8%,-1.8%)}66%{transform:translate(2.2%,.4%)}67%{transform:translate(-1.2%,1.6%)}68%{transform:translate(1%,-1%)}69%{transform:translate(-.6%,.6%)}70%{transform:translate(.3%,-.2%)}}
+@keyframes tmRefl{0%,10%{opacity:0}11%{opacity:.14}12%{opacity:0}30%{opacity:0}31%{opacity:.12}32.5%{opacity:0}61%{opacity:0}62%{opacity:.4}63.5%{opacity:.08}65%{opacity:.36}67%{opacity:.12}69%{opacity:.3}73%{opacity:.1}80%,100%{opacity:0}}
+.fr-tormenta[data-lv="3"]{animation:tmFlash3 9s linear infinite,tmShake 9s linear infinite!important}
+.frm.fr-tormenta[data-lv="3"]:not(.fr-ouroboros):not(.fr-navidad)>.fxm .gem{display:block;left:21%!important;top:21%!important;bottom:auto;width:58%!important;height:58%!important;margin:0!important;border-radius:50%;clip-path:none;z-index:6;mix-blend-mode:screen;opacity:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='1.4'/%3E%3C/filter%3E%3C/defs%3E%3Cpolyline points='72,2 58,26 68,30 46,54 56,58 34,82 40,98' fill='none' stroke='%23cfe8ff' stroke-width='3.2' stroke-linejoin='bevel' filter='url(%23b)'/%3E%3Cpolyline points='72,2 58,26 68,30 46,54 56,58 34,82 40,98' fill='none' stroke='%23fff' stroke-width='1.1' stroke-linejoin='bevel'/%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(circle at 70% 25%,rgba(200,225,255,.7),rgba(120,170,255,.25) 40%,transparent 70%)!important;filter:none;animation:tmRefl 9s linear infinite}
+.fr-tormenta[data-lv="3"]>.fxm .gem:after{display:none}
+@media(prefers-reduced-motion:reduce){.fr-tormenta[data-lv="3"]{animation:none!important}}
+/* Tormenta Nv3 · IMPACTO: cae un rayo del cielo sobre el marco (a los 5,4 s del ciclo); al golpear hay hit-stop blanco, el marco se aplasta y rebota, onda expansiva, destello y chispas */
+@keyframes tmStrike{0%,60.1%{opacity:0;background-position:0 0}60.2%{opacity:1;background-position:0 0;animation-timing-function:steps(24,jump-none)}71.3%{opacity:1;background-position:0 100%}71.4%,100%{opacity:0;background-position:0 100%}}
+@keyframes tmShock{0%,61.5%{opacity:0;transform:scale(.5)}62%{opacity:1;transform:scale(.58)}68%{opacity:0;transform:scale(1.5)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes tmHit{0%,61.5%{opacity:0}62%{opacity:1}63%{opacity:.85}65%{opacity:.35}69%{opacity:.12}72%,100%{opacity:0}}
+@keyframes tmJolt{0%,10%,12%,30%,32%,61.9%,72%,100%{transform:none}
+11%{transform:translate(.8%,-.6%)}31%{transform:translate(-.8%,.6%)}
+62%{transform:translate(0,4%) scale(.93)}62.8%{transform:translate(0,4%) scale(.93)}
+63.6%{transform:translate(0,-2.5%) scale(1.07)}64.4%{transform:translate(-3%,1.5%) scale(.97)}65.2%{transform:translate(2.6%,-1.6%) scale(1.03)}
+66%{transform:translate(-2%,1.2%) scale(.99)}66.8%{transform:translate(1.6%,-.8%) scale(1.01)}67.6%{transform:translate(-1%,.6%)}68.6%{transform:translate(.6%,-.3%)}70%{transform:translate(-.2%,.2%)}}
+@keyframes tmTone2{
+0%,100%{filter:saturate(1.4) brightness(1.3) hue-rotate(0deg) drop-shadow(0 0 3px #d4ecff) drop-shadow(0 0 10px rgba(50,130,255,1))}
+18%{filter:saturate(1.5) brightness(1.35) hue-rotate(-24deg) drop-shadow(0 0 3px #d4ecff) drop-shadow(0 0 10px rgba(30,200,255,1))}
+36%{filter:saturate(1.3) brightness(1.1) hue-rotate(22deg) drop-shadow(0 0 3px #d4ecff) drop-shadow(0 0 10px rgba(90,70,255,1))}
+52%{filter:saturate(.8) brightness(1.05) hue-rotate(8deg) drop-shadow(0 0 3px #e8eef5) drop-shadow(0 0 8px rgba(120,140,190,.9))}
+61.4%{filter:saturate(.12) brightness(.9) hue-rotate(0deg) drop-shadow(0 0 3px #f2f4f7) drop-shadow(0 0 7px rgba(150,160,175,.9))}
+62%{filter:saturate(.05) brightness(3) hue-rotate(0deg) drop-shadow(0 0 6px #fff) drop-shadow(0 0 18px rgba(200,230,255,1))}
+63.4%{filter:saturate(.1) brightness(1.7) hue-rotate(0deg) drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px rgba(170,200,240,1))}
+66%,68%{filter:saturate(.12) brightness(.95) hue-rotate(0deg) drop-shadow(0 0 3px #f2f4f7) drop-shadow(0 0 7px rgba(150,160,175,.9))}
+82%{filter:saturate(.9) brightness(1.15) hue-rotate(-8deg) drop-shadow(0 0 3px #d4ecff) drop-shadow(0 0 9px rgba(60,120,230,1))}}
+@keyframes tmFlash4{0%,60%,76%,100%{box-shadow:0 0 .35em rgba(70,140,255,.7),0 0 1em rgba(40,100,255,.5),inset 0 0 .3em rgba(160,200,255,0)}
+62%{box-shadow:0 0 .9em #fff,0 0 3em rgba(230,240,255,1),inset 0 0 1em rgba(235,245,255,.85)}
+64%{box-shadow:0 0 .6em #fff,0 0 2.2em rgba(150,190,255,.95),inset 0 0 .7em rgba(200,225,255,.5)}
+68%{box-shadow:0 0 .4em rgba(150,170,210,.8),0 0 1.2em rgba(100,120,170,.5),inset 0 0 .3em rgba(190,210,240,.2)}}
+.fr-tormenta[data-lv="3"]{animation:tmFlash4 9s linear infinite,tmJolt 9s linear infinite!important}
+.fr-tormenta[data-lv="3"]:after{animation:frSpin 6s linear infinite,tmTone2 9s ease-in-out infinite!important}
+.fr-tormenta[data-lv="3"]>.fxm .sx{left:50%;top:-51%;width:42%;height:78%;margin-left:-21%;border-radius:0;z-index:7;pointer-events:none;background:url("fx/tormenta-impacto.webp") 0 0/100% 2500% no-repeat;opacity:0;filter:drop-shadow(0 0 5px #4aa8ff);animation:tmStrike 9s linear infinite}
+.frm.fr-tormenta[data-lv="3"]>.fxm .bu{inset:-6%;border:3px solid #cfeaff;box-shadow:0 0 12px #6bb8ff,inset 0 0 14px rgba(120,190,255,.7);opacity:0;animation:tmShock 9s linear infinite!important}
+.frm.fr-tormenta[data-lv="3"]>.fxm .b2{inset:-10%;-webkit-mask:none;mask:none;mix-blend-mode:screen;background:radial-gradient(closest-side,#fff 0,rgba(190,225,255,.8) 28%,rgba(80,150,255,.35) 58%,transparent 100%);opacity:0;animation:tmHit 9s linear infinite!important}
+@media(prefers-reduced-motion:reduce){.fr-tormenta[data-lv="3"]>.fxm .sx,.fr-tormenta[data-lv="3"]>.fxm .bu,.fr-tormenta[data-lv="3"]>.fxm .b2{animation:none!important}}
