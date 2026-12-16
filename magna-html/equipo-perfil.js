@@ -4,7 +4,7 @@
   var h = M.h, S = MAGNA.S, by = MAGNA.by, root = document.getElementById('eq'), MV = null, EXP = false, FOL = null;
   function q(k) { var m = new RegExp('[?&]' + k + '=([^&#]*)').exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : null; }
   function findTeam() { var id = Number(q('id')), n = q('n'), t = id ? by(S.teams, id) : null; if (!t && n) t = S.teams.filter(function (x) { return x.name.toLowerCase() === n.toLowerCase(); })[0]; return t; }
-  function byTime(a, b) { return String(a.at || '').localeCompare(String(b.at || '')) || a.id - b.id; }
+  function byTime(a, b) { return String(a.ended || a.at || '').localeCompare(String(b.ended || b.at || '')) || a.id - b.id; }
   function crest(id, size) { return M.crest(id, MAGNA.teamName(id), size); }
   function won(m, tid) { return m.home === tid ? m.hs > m.as : m.as > m.hs; }
   function fmt(n) { return String(Math.round(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -84,8 +84,8 @@
     var rs = 0, rw = mine.length ? won(mine[mine.length - 1], t.id) : null; for (var k = mine.length - 1; k >= 0 && won(mine[k], t.id) === rw; k--) rs++;
     function g(v, lb) { var d = h('div', 'tp-g'); d.appendChild(h('b', null, String(v))); d.appendChild(h('span', null, lb)); gr.appendChild(d); return d; }
     g(mine.length ? Math.round(w / mine.length * 100) + '%' : '—', 'Victorias'); g(fmt(bd.pts || 0), 'Puntos de ranking'); g(mine.length, 'Partidos jugados'); g(gf, 'Goles a favor'); g(gc, 'Goles en contra');
-    var fd = g(rs >= 2 ? rs + (rw ? ' 🔥' : ' 🧊') : '—', rs >= 2 ? (rw ? 'Victorias seguidas' : 'Derrotas seguidas') : 'Sin racha'), fm = h('div', 'tp-fm'), L5 = mine.slice(-5);
-    for (var e = 0; e < 5 - L5.length; e++) fm.appendChild(h('i', 'e', '·')); L5.forEach(function (m) { fm.appendChild(h('i', won(m, t.id) ? '' : 'l', won(m, t.id) ? 'V' : 'D')); }); fd.appendChild(fm);
+    var fd = g(rs >= 2 ? rs + (rw ? ' 🔥' : ' 🧊') : '—', rs >= 2 ? (rw ? 'Victorias seguidas' : 'Derrotas seguidas') : 'Sin racha'), fm = h('div', 'tp-fm'), L5 = mine.slice(-5).reverse();
+    L5.forEach(function (m) { fm.appendChild(h('i', won(m, t.id) ? '' : 'l', won(m, t.id) ? 'V' : 'D')); }); for (var e = 0; e < 5 - L5.length; e++) fm.appendChild(h('i', 'e', '·')); fd.appendChild(fm);
     es.appendChild(gr);
     if (comps.length) { var cp = h('div', 'tp-cp'); comps.forEach(function (x, i) { var c = x.c, a = h('a', 'tp-c'), pz = null, gm = mine.filter(function (m) { var cm = MAGNA.compOf(m); return cm && cm.id === c.id && cm.name === c.name; }), gw = gm.filter(function (m) { return won(m, t.id); }).length;
         if (x.k === 'league') try { MAGNA.standings(Object.assign({ kind: 'league' }, c)).forEach(function (r0) { if (r0.team_id === t.id) pz = r0.pos; }); } catch (er) {}

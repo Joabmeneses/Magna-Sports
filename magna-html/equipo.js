@@ -13,7 +13,7 @@
   function link(tid) { return 'equipo.html?id=' + tid; }
   function shade(hx, a) { var n = parseInt(String(hx).replace('#', ''), 16); if (isNaN(n)) return hx; var r = Math.max(0, Math.min(255, (n >> 16) + a)), g = Math.max(0, Math.min(255, (n >> 8 & 255) + a)), b = Math.max(0, Math.min(255, (n & 255) + a)); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
   function findTeam() { var id = Number(q('id')), n = q('n'); var t = id ? by(S.teams, id) : null; if (!t && n) t = S.teams.filter(function (x) { return x.name.toLowerCase() === n.toLowerCase(); })[0]; return t; }
-  function byTime(a, b) { return String(a.at || '').localeCompare(String(b.at || '')) || a.id - b.id; }
+  function byTime(a, b) { return String(a.ended || a.at || '').localeCompare(String(b.ended || b.at || '')) || a.id - b.id; }
   function crest(id, size) { return M.crest(id, MAGNA.teamName(id), size); }
   function feat(title, desc) { var s = h('section', 'feat'), fh = h('div', 'fh'); fh.appendChild(h('span', 'n', String(root.querySelectorAll('section.feat').length + 1))); fh.appendChild(h('h2', 'x', title)); s.appendChild(fh); if (desc) { var p = h('p', 'fd'); p.innerHTML = desc; s.appendChild(p); } root.appendChild(s); return s; }
   function won(m, tid) { return m.home === tid ? m.hs > m.as : m.as > m.hs; }

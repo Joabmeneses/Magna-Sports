@@ -400,7 +400,7 @@ var MAGNA = (function () {
   // ---------- nivel de los equipos (para saber si el rival era fuerte o débil) ----------
   // Cada equipo empieza en 1000 puntos de nivel. Ganar suma y perder resta, más o menos según el rival (sistema tipo Elo).
   // fechas 'AAAA-MM-DD HH:MM:SS': se ordenan comparando el texto directo (mucho más rápido que localeCompare)
-  function byTime(a, b) { var x = String(a.at || ''), y = String(b.at || ''); return x < y ? -1 : x > y ? 1 : a.id - b.id; }
+  function byTime(a, b) { var x = String(a.ended || a.at || ''), y = String(b.ended || b.at || ''); return x < y ? -1 : x > y ? 1 : a.id - b.id; }
   // ---------- historial (torneos jugados antes del sitio) ----------
   // Sus marcadores cuentan para el nivel de los equipos; sus campeones suman títulos. No tienen alineaciones ni valoraciones.
   function hnk(x) { return String(x || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase(); }
@@ -486,7 +486,7 @@ var MAGNA = (function () {
     '/api/public/calendar': function () {
       var ok = S.matches.filter(function (m) { return visible(compOf(m)); });
       var up = ok.filter(function (m) { return m.status === 'scheduled' || m.status === 'live'; }).sort(function (a, b) { return (b.status === 'live') - (a.status === 'live') || String(a.at || '9').localeCompare(String(b.at || '9')); }).slice(0, 100).map(matchOut);
-      var rc = ok.filter(function (m) { return m.status === 'finished' || m.status === 'cancelled'; }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }).slice(0, 50).map(matchOut);
+      var rc = ok.filter(function (m) { return m.status === 'finished' || m.status === 'cancelled'; }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); }).slice(0, 50).map(matchOut);
       return { upcoming: up, recent: rc };
     },
     '/api/public/news': function () { return { news: S.news.slice(0, 30) }; },

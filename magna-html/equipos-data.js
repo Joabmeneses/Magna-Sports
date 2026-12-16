@@ -4,7 +4,7 @@
   var S = MAGNA.S, by = MAGNA.by, PAL = ['#8b5cf6', '#2ee59d', '#ffd23f', '#f472b6', '#3b4bff', '#ff5a36', '#22d3ee', '#a3e635'], TC = ['#ff9d00', '#8b5cf6', '#4ade80', '#f472b6', '#a3e635', '#22d3ee', '#c9c7a6', '#2ee59d', '#fb7185', '#60a5fa'];
   var done = S.matches.filter(function (m) { return m.status === 'finished'; });
   function rec(id, ms, win) {
-    var mine = ms.filter(function (m) { return m.home === id || m.away === id; }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }), g = 0, p = 0, gf = 0, gc = 0;
+    var mine = ms.filter(function (m) { return m.home === id || m.away === id; }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); }), g = 0, p = 0, gf = 0, gc = 0;
     mine.forEach(function (m) { var h = m.home === id, f = h ? m.hs : m.as, c = h ? m.as : m.hs; gf += f; gc += c; f > c ? g++ : p++; });
     return { pj: g + p, g: g, p: p, gf: gf, gc: gc, dg: gf - gc, pts: g * win, f: mine.slice(0, 4).map(function (m) { return (m.home === id ? m.hs > m.as : m.as > m.hs) ? 'V' : 'D'; }).join('') };
   }

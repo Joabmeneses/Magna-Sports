@@ -8,7 +8,7 @@ window.MAGNA_LIGAS = function () {
   return LS.map(function (l, k) {
     var ms = S.matches.filter(function (m) { return m.type === 'league' && m.cid === l.id && m.status === 'finished'; });
     var T = l.teamIds.map(function (id) {
-      var mine = ms.filter(function (m) { return m.home === id || m.away === id; }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }), g = 0, p = 0, gf = 0, gc = 0;
+      var mine = ms.filter(function (m) { return m.home === id || m.away === id; }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); }), g = 0, p = 0, gf = 0, gc = 0;
       mine.forEach(function (m) { var h = m.home === id, f = h ? m.hs : m.as, c = h ? m.as : m.hs; gf += f; gc += c; f > c ? g++ : p++; });
       var u = MAGNA.crestUrl(id);
       return { id: id, n: MAGNA.teamName(id), i: u ? 'url:' + u : null, g: g, p: p, gf: gf, gc: gc, f: mine.slice(0, 4).map(function (m) { var h = m.home === id; return (h ? m.hs > m.as : m.as > m.hs) ? 'V' : 'D'; }).join(''),

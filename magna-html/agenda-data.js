@@ -6,7 +6,7 @@
   function comp(m) { return MAGNA.compOf(m); }
   function ms(m) { return Date.parse(m.at.replace(' ', 'T') + 'Z'); }
   function dayOff(t) { var a = new Date(); a.setHours(0, 0, 0, 0); var b = new Date(t); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); }
-  function form(id) { return S.matches.filter(function (m) { return m.status === 'finished' && (m.home === id || m.away === id); }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).slice(0, 4).map(function (m) { return (m.home === id ? m.hs > m.as : m.as > m.hs) ? 'V' : 'D'; }).join(''); }
+  function form(id) { return S.matches.filter(function (m) { return m.status === 'finished' && (m.home === id || m.away === id); }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); }).slice(0, 4).map(function (m) { return (m.home === id ? m.hs > m.as : m.as > m.hs) ? 'V' : 'D'; }).join(''); }
   function pos(id, c) { if (!c || c.kind === 'tournament' || !c.config) return '–'; var rows = MAGNA.standings(Object.assign({ kind: 'league' }, c)), r = rows.filter(function (x) { return x.team_id === id; })[0]; return r ? r.pos : '–'; }
   var FX = [], INFO = {};
   S.matches.filter(function (m) { return m.at && m.status !== 'cancelled' && dayOff(ms(m)) >= 0 && dayOff(ms(m)) <= 1; }).sort(function (a, b) { return ms(a) - ms(b); }).forEach(function (m) {

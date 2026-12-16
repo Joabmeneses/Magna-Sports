@@ -97,7 +97,7 @@
   function compName(m) { if (m.type === 'league') { var l = MAGNA.by(S().leagues || [], m.cid); return l ? l.name : 'Liga'; } var c = MAGNA.by(S().tournaments || [], m.cid); return c ? c.name : 'Torneo'; }
   function feed() { var M0 = (S().matches || []).filter(function (m) { return m.type === 'tournament' || m.type === 'league'; });
     var lv = M0.filter(function (m) { return m.status === 'live'; }), nx = M0.filter(function (m) { return m.status === 'scheduled' && m.at && when(m.at) > Date.now() - 36e5; }).sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); }).slice(0, 6),
-      rs = M0.filter(function (m) { return m.status === 'finished'; }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }).slice(0, 8);
+      rs = M0.filter(function (m) { return m.status === 'finished'; }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); }).slice(0, 8);
     var W = $('#tx-feed'); W.innerHTML = '';
     if (lv.length) { var s0 = el('section', 'tx-sec lv'); s0.appendChild(head('En vivo', 'Está pasando ahora')); var g0 = el('div', 'tx-lv'); lv.forEach(function (m) { g0.appendChild(liveCard(m)); }); s0.appendChild(g0); W.appendChild(s0); }
     if (nx.length) { var s1 = el('section', 'tx-sec'); s1.appendChild(head('Próximos', 'Cuenta regresiva')); var g1 = el('div', 'tx-up'); nx.forEach(function (m, i) { var a = el('a', 'tx-u'); a.href = 'partido.html?id=' + m.id; a.style.animationDelay = i * 60 + 'ms';

@@ -491,7 +491,7 @@
     return w; }
 
   // D · así llegó cada equipo (su recorrido en esta copa)
-  function cupRunView(m) { var w = kBox('ke'), g = el('div', 'ke-g'), ms = compMatches(m).filter(function (x) { return x.status === 'finished' && x.id !== m.id; }).sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+  function cupRunView(m) { var w = kBox('ke'), g = el('div', 'ke-g'), ms = compMatches(m).filter(function (x) { return x.status === 'finished' && x.id !== m.id; }).sort(function (a, b) { return String(a.ended || a.at || '').localeCompare(String(b.ended || b.at || '')); });
     [[m.home, 'h'], [m.away, 'a']].forEach(function (x) { var id = x[0], my = ms.filter(function (y) { return y.home === id || y.away === id; }), V = 0, D = 0, GF = 0, GC = 0, col = el('div', 'ke-c ' + x[1]);
       my.forEach(function (y) { var h2 = y.home === id, f = h2 ? y.hs : y.as, c2 = h2 ? y.as : y.hs; GF += f || 0; GC += c2 || 0; if (f > c2) V++; else if (c2 > f) D++; });
       col.appendChild(tCell(id, x[1])); var st = el('div', 'ke-st'); [['PJ', my.length], ['V', V], ['D', D], ['Goles', GF + '-' + GC]].forEach(function (z) { var s2 = el('span'); s2.appendChild(el('b', null, String(z[1]))); s2.appendChild(el('small', null, z[0])); st.appendChild(s2); }); col.appendChild(st);
@@ -503,7 +503,7 @@
 
   // E · cara a cara en esta copa (todas las ediciones)
   function cupH2hView(m) { var k = cupOf(m), re = CUPRE[k], w = kBox('kh'), ids = (S().tournaments || []).filter(function (t) { return re.test(t.name || '') || (k === 'ch' && t.format === 'champions'); }).map(function (t) { return t.id; }), a = m.home, b = m.away;
-    var L = S().matches.filter(function (x) { return x.type === 'tournament' && ids.indexOf(x.cid) >= 0 && x.status === 'finished' && x.id !== m.id && ((x.home === a && x.away === b) || (x.home === b && x.away === a)); }).sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
+    var L = S().matches.filter(function (x) { return x.type === 'tournament' && ids.indexOf(x.cid) >= 0 && x.status === 'finished' && x.id !== m.id && ((x.home === a && x.away === b) || (x.home === b && x.away === a)); }).sort(function (x, y) { return String(y.ended || y.at || '').localeCompare(String(x.ended || x.at || '')); });
     var wa = 0, wb = 0; L.forEach(function (x) { var ga = x.home === a ? x.hs : x.as, gb = x.home === a ? x.as : x.hs; if (ga > gb) wa++; else if (gb > ga) wb++; });
     var top = el('div', 'kh-top'); [[a, wa, 'h'], null, [b, wb, 'a']].forEach(function (x) { if (!x) { top.appendChild(el('span', 'kh-n', L.length ? L.length + (L.length === 1 ? ' duelo' : ' duelos') + ' en la ' + CUPN[k] : 'Primer duelo en la ' + CUPN[k])); return; } var c2 = el('div', 'kh-w ' + x[2]); c2.appendChild(crest(x[0])); c2.appendChild(el('b', null, String(x[1]))); c2.appendChild(el('small', null, nm(x[0]))); top.appendChild(c2); }); w.appendChild(top);
     var ls = el('div', 'kh-ls'); if (!L.length) ls.appendChild(el('div', 'kh-e', 'Nunca se han cruzado en esta copa: hoy escriben la primera página'));

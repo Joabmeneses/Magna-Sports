@@ -6,7 +6,7 @@
   var S = MAGNA.S, by = MAGNA.by, now = MAGNA.now();
   function comp(m) { return MAGNA.compOf(m); }
   function form(tid) {
-    var f = S.matches.filter(function (m) { return m.status === 'finished' && (m.home === tid || m.away === tid); }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).slice(0, 4);
+    var f = S.matches.filter(function (m) { return m.status === 'finished' && (m.home === tid || m.away === tid); }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); }).slice(0, 4);
     return f.map(function (m) { var h = m.home === tid; return (h ? m.hs > m.as : m.as > m.hs) ? 'V' : 'D'; }).join('');
   }
   function pos(m) {
@@ -17,7 +17,7 @@
   function crest(t) { var u = MAGNA.crestUrl(t); return u ? 'url:' + u : 'e'; }
   var live = S.matches.filter(function (m) { return m.status === 'live'; });
   var next = S.matches.filter(function (m) { return m.status === 'scheduled'; }).sort(function (a, b) { return String(a.at || '9').localeCompare(String(b.at || '9')); });
-  var done = S.matches.filter(function (m) { return m.status === 'finished'; }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
+  var done = S.matches.filter(function (m) { return m.status === 'finished'; }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); });
   // el partido que acaba de terminar se queda 5 minutos en el banner (resultado final); después pasa al frente el próximo partido
   var nowMs = Date.parse(now.replace(' ', 'T') + 'Z'), recent = done.filter(function (m) { var t = endMs(m); return !isNaN(t) && nowMs - t < HOLD; }).slice(0, 1);
   if (recent.length && next.length) window.__HOME_SWITCH = endMs(recent[0]) + HOLD;

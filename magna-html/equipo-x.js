@@ -52,7 +52,7 @@
   // datos para la imagen del perfil del equipo (compartir-img.js)
   function teamImg(t) { var S = MAGNA.S, PT = MAGNA.teamPoints(), PS = MAGNA.playerStats();
     var R = S.teams.map(function (x) { return { id: x.id, pts: (PT[x.id] || {}).pts || 0 }; }).sort(function (a, b) { return b.pts - a.pts; }), pos = R.map(function (x) { return x.id; }).indexOf(t.id) + 1;
-    var mine = S.matches.filter(function (m) { return (m.home === t.id || m.away === t.id) && m.status === 'finished' && m.hs != null && m.as != null; }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
+    var mine = S.matches.filter(function (m) { return (m.home === t.id || m.away === t.id) && m.status === 'finished' && m.hs != null && m.as != null; }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); });
     var w = mine.filter(function (m) { return won(m, t.id); }).length, gf = 0, gc = 0; mine.forEach(function (m) { var hm = m.home === t.id; gf += hm ? m.hs : m.as; gc += hm ? m.as : m.hs; });
     var coach = MAGNA.by(S.players, t.coach), tierN = t.level ? ((MAGNA.TIERS[MAGNA.tierRank(t.level)] || [])[1] || t.level) : null;
     var squad = S.players.filter(function (p) { return p.teamId === t.id && MAGNA.plays(p); }).map(function (p) { var x = PS[p.id] || {}, md = x.media == null ? 10 : x.media; return { name: p.name, media: md, tier: MAGNA.tierOf(md).color, role: p.id === t.coach ? 'DT' : p.slot === 'reserve' ? 'Suplente' : 'Titular' }; }).sort(function (a, b) { return b.media - a.media; });

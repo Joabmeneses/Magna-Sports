@@ -18,7 +18,7 @@
       ms.forEach(function (m) { if (!r[m.home] || !r[m.away]) return; var a = r[m.home], b = r[m.away]; a.gf += m.hs; b.gf += m.as; a.dg += m.hs - m.as; b.dg += m.as - m.hs; if (m.hs > m.as) a.pts += win; else if (m.as > m.hs) b.pts += win; });
       return ids.slice().sort(function (x, y) { return r[y].pts - r[x].pts || r[y].dg - r[x].dg || r[y].gf - r[x].gf; });
     }
-    function form(id) { return done.filter(function (m) { return m.home === id || m.away === id; }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).slice(0, 4).map(function (m) { return (m.home === id ? m.hs > m.as : m.as > m.hs) ? 'w' : 'l'; }); }
+    function form(id) { return done.filter(function (m) { return m.home === id || m.away === id; }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); }).slice(0, 4).map(function (m) { return (m.home === id ? m.hs > m.as : m.as > m.hs) ? 'w' : 'l'; }); }
     var all = S.teams.map(function (t) { return t.id; }), cats = [{ id: 'all', name: 'Todos', ty: 'Todos los equipos', ids: table(all, done, 3), c: PAL[0] }];
     S.leagues.concat(S.tournaments).forEach(function (c, i) {
       var ids = (c.teamIds || []).filter(function (id) { return all.indexOf(id) >= 0; }); if (!ids.length) return;

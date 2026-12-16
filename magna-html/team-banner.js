@@ -45,7 +45,7 @@ window.TEAM_BANNER = (function () {
     var now = Date.now(), wk = 7 * 864e5, ts = function (a) { var x = a ? Date.parse(String(a).replace(' ', 'T') + 'Z') : NaN; return isNaN(x) ? 0 : x; };
     var ch = S.tournaments.filter(function (c) { if (!c.state || c.state.phase !== 'done' || c.state.champion !== id) return false; var last = 0; S.matches.forEach(function (m) { if (m.type === 'tournament' && m.cid === c.id) last = Math.max(last, ts(m.at)); }); return last && now - last < wk; })[0];
     if (ch) return { fx: 'fuegos', tag: '🏆 ¡CAMPEÓN! · ' + ch.name, k: 'champ' };
-    var ms = S.matches.filter(function (m) { return m.status === 'finished' && m.hs != null && m.as != null && m.hs !== m.as && (m.home === id || m.away === id); }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
+    var ms = S.matches.filter(function (m) { return m.status === 'finished' && m.hs != null && m.as != null && m.hs !== m.as && (m.home === id || m.away === id); }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); });
     var n = 0, first = null; for (var i = 0; i < ms.length; i++) { var m = ms[i], won = m.home === id ? m.hs > m.as : m.as > m.hs; if (first == null) first = won; if (won !== first) break; n++; }
     if (n >= 3 && first) return { fx: 'fuego', tag: '🔥 EN RACHA · ' + n + ' VICTORIAS', k: 'hot' };
     if (n >= 3 && !first) return { fx: 'lluvia', tag: '🌧️ ' + n + ' DERROTAS SEGUIDAS', k: 'cold' };

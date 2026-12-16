@@ -14,7 +14,7 @@
   window.MAGNA_CH_LGC = LGC;
   function row(id, ms, lg, all) {
     var t = by(S.teams, id) || { name: MAGNA.teamName(id) }, g = 0, p = 0, gf = 0, gc = 0;
-    ms = ms.filter(function (m) { return m.home === id || m.away === id; }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+    ms = ms.filter(function (m) { return m.home === id || m.away === id; }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); });
     ms.forEach(function (m) { var h = m.home === id, f = h ? m.hs : m.as, c = h ? m.as : m.hs; gf += f; gc += c; f > c ? g++ : p++; });
     var form = ms.slice(0, 4).map(function (m) { var h = m.home === id; return (h ? m.hs > m.as : m.as > m.hs) ? 'V' : 'D'; }).join(''), u = MAGNA.crestUrl(id);
     return { id: id, n: t.name, g: g, p: p, gf: gf, gc: gc, f: form, lg: lg, i: u ? 'url:' + u : null, live: all.some(function (m) { return m.status === 'live' && (m.home === id || m.away === id); }) ? 1 : 0 };

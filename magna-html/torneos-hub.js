@@ -106,7 +106,7 @@
     go(Math.min(spI, L.length - 1)); sp.onmouseenter = function () { spHold = true; }; sp.onmouseleave = function () { spHold = false; };
     if (!RM && L.length > 1) spT = setInterval(function () { if (!spHold && !document.hidden) go(spI + 1); }, 5500); }
   // ---------- cinta de resultados ----------
-  function ticker() { var M0 = (S().matches || []).filter(function (m) { return m.status === 'finished' && (m.type === 'tournament' || m.type === 'league'); }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }).slice(0, 10), tk = $('#tk'), t = $('#tkT');
+  function ticker() { var M0 = (S().matches || []).filter(function (m) { return m.status === 'finished' && (m.type === 'tournament' || m.type === 'league'); }).sort(function (a, b) { return String(b.ended || b.at || '').localeCompare(String(a.ended || a.at || '')); }).slice(0, 10), tk = $('#tk'), t = $('#tkT');
     tk.hidden = !M0.length; if (!M0.length) return; t.innerHTML = '';
     var add = function () { M0.forEach(function (m) { var cp = compOf(m) || { name: '' }, a = el('a'); a.href = 'partido.html?id=' + m.id; a.appendChild(el('i', null, cp.name)); a.appendChild(document.createTextNode(MAGNA.teamName(m.home))); a.appendChild(el('em', null, m.hs + '-' + m.as)); a.appendChild(document.createTextNode(MAGNA.teamName(m.away))); t.appendChild(a); }); };
     add(); add(); t.style.setProperty('--d', Math.max(24, M0.length * 6) + 's'); }
