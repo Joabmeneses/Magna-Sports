@@ -159,7 +159,7 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
         bx.appendChild(h('span', 'dlx-k', 'Traspaso · responde tú'));
         bx.appendChild(h('h3', 'x', MAGNA.teamName(d.to) + ' ' + (KN[d.kind] || 'te quiere')));
         var ex = Date.parse(String(d.exp).replace(' ', 'T') + 'Z'), hl = Math.max(0, Math.round((ex - Date.now()) / 3600e3));
-        bx.appendChild(h('p', 'sub', (d.from ? 'Dejarías ' + MAGNA.teamName(d.from) + '. ' : 'Hoy eres agente libre. ') + (d.kind === 'loan' ? 'Después del préstamo vuelves solo a tu equipo. ' : '') + 'Si no respondes en ' + hl + ' h, se acepta solo.'));
+        bx.appendChild(h('p', 'sub', (d.from ? 'Dejarías ' + MAGNA.teamName(d.from) + '. ' : 'Hoy eres agente libre. ') + (d.kind === 'loan' ? 'Después del préstamo vuelves solo a tu equipo. ' : '') + 'Nada cambia hasta que tú respondas.'));
         var r = h('div', 'acts'), y = h('button', 'btn2 o', 'Acepto ir'), n = h('button', 'btn2', 'No quiero'); y.type = n.type = 'button';
         function go(ok) { y.disabled = n.disabled = true; ACCOUNTS.coach('player_deal_reply', { p_deal: d.id, p_accept: ok }).then(function () { return ACCOUNTS.pullState(); }).then(function () { bx.innerHTML = ''; bx.appendChild(h('h3', 'x', ok ? '¡Listo! Ya eres de ' + MAGNA.teamName(d.to) + '.' : 'Rechazaste el traspaso: sigues donde estabas.')); }, function (e) { y.disabled = n.disabled = false; bx.appendChild(h('p', 'sub', (e && e.message) || 'No se pudo. Inténtalo de nuevo.')); }); }
         y.onclick = function () { go(true); }; n.onclick = function () { go(false); }; r.appendChild(y); r.appendChild(n); bx.appendChild(r); app.appendChild(bx); }); }
