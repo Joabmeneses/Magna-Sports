@@ -85,3 +85,21 @@ body.ck.cx .foot{margin-left:284px;font:500 11px/1.6 var(--mono)!important;color
 }
 body.ck.cx .ce-tx h1.x{overflow-wrap:normal!important;hyphens:none!important;word-break:normal!important;font-size:clamp(56px,6.4vw,104px)!important}
 body.tv.ck.cx:after{display:none!important}
+
+/* fases del mercado y resumen */
+.ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0}
+.ph>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid rgba(255,255,255,.1);border-radius:12px;text-align:center;opacity:.55}
+.ph>div.on{opacity:1;border-color:#7c4dff;background:rgba(124,77,255,.18)}.ph>div.done{opacity:.8}
+.ph i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.12);font-style:normal;font-weight:800;font-size:12px}
+.ph .on i{background:#7c4dff;color:#fff}.ph b{font-size:11.5px;overflow-wrap:anywhere}.ph small{font-size:10.5px;opacity:.75}
+.td{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:8px 0;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.03)}
+.td-i{font-size:24px}.td .tx{flex:1;min-width:180px}.td .tx b,.td .tx small{display:block}.td .tx small{opacity:.7}
+.sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sq-c{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:14px 8px;border:1px solid rgba(255,255,255,.1);border-radius:14px;text-align:center}
+.sq-c b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sq-c small{opacity:.7;font-size:12px}.sq-c em{font-style:normal;font-size:11px;font-weight:800;color:#ffd23f}
+.res{display:flex;align-items:center;gap:12px;margin:6px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);color:inherit;text-decoration:none}
+.res i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#555;font-style:normal;font-weight:800;color:#fff}.res.w i{background:#14995f}.res.l i{background:#c1273a}
+.res b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.ph{gap:3px}.ph b{font-size:9.5px}.ph small{display:none}}
+@media(max-width:600px){.ph b{font-size:0}.ph>div.on b{font-size:10px}}
+@media(max-width:600px){body.ck.cx .ce-tx h1.x{font-size:clamp(32px,10vw,44px)!important}}

@@ -15,6 +15,17 @@
     'html.lite .c-dragoneterno .mpn-n{filter:none!important}html.lite .mpn[class*="c-"]:after{display:none!important}' +
     'html.lite .pbn-my .pbp,html.lite .pbn-my .pbs{display:none!important}';
   (document.head || H).appendChild(st);
+  // Animaciones fuera de pantalla en pausa: lo que no se ve no gasta batería ni cuadros.
+  st.textContent += '.mz-off,.mz-off *,.mz-off :before,.mz-off :after{animation-play-state:paused!important}' +
+    // modo ligero: también se quedan quietos los adornos que se repiten sin parar
+    'html.lite body.es .es-sh,html.lite body.es .st3-sc:before,html.lite body.es .al-key:after,html.lite body.es .pl-cc:after,html.lite .es-wm,html.lite .es-pt,html.lite .dc{animation:none!important}';
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (l) { l.forEach(function (e) { if (!e.target.isConnected) return io.unobserve(e.target); e.target.classList.toggle('mz-off', !e.isIntersecting); }); }, { rootMargin: '150px 0px' }), seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+    var scan = function () { if (!document.body) return; [].forEach.call(document.querySelectorAll('main > *, body > section, body > div, section, .banner'), function (el) {
+      if (seen && seen.has(el)) return; var p = getComputedStyle(el).position; if (p === 'fixed' || p === 'sticky') return; if (seen) seen.add(el); io.observe(el); }); }, qt = 0;
+    var go = function () { scan(); new MutationObserver(function () { clearTimeout(qt); qt = setTimeout(scan, 400); }).observe(document.body, { childList: true, subtree: true }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 300); }); else setTimeout(go, 300);
+  }
   if (H.classList.contains('lite') || !window.requestAnimationFrame || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   setTimeout(function () {
     if (document.hidden) return; var n = 0, t0 = 0, bad = false;
@@ -269,13 +280,13 @@
     '.mn-bb a.on{color:#d9ff1a}.mn-bb a.on svg{transform:translateY(-1px)}' +
     '.mn-bb a:active{transform:scale(.92)}' +
     '.bb-lv .bb-o{display:grid;place-items:center;width:52px;height:52px;margin-top:-26px;border-radius:50%;background:#d9ff1a;color:#0c0716;border:3px solid #0c0716;box-shadow:0 0 0 3px #d9ff1a,4px 4px 0 3px #8b5cf6}' +
-    '.mn-bb .bb-lv{color:#fff}.bb-lv.lv .bb-o{background:#ff3b47;color:#fff;box-shadow:0 0 0 3px #ff3b47;animation:bbP 1.6s infinite}.bb-lv.lv b{color:#ff6b78}' +
-    '@keyframes bbP{0%{box-shadow:0 0 0 3px #ff3b47,0 0 0 3px rgba(255,59,71,.6)}100%{box-shadow:0 0 0 3px #ff3b47,0 0 0 16px rgba(255,59,71,0)}}' +
+    '.mn-bb .bb-lv{color:#fff}.bb-lv.lv .bb-o{background:#ff3b47;color:#fff;box-shadow:0 0 0 3px #ff3b47;position:relative}.bb-lv.lv .bb-o:after{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,59,71,.6);pointer-events:none;animation:bbP 1.6s infinite}.bb-lv.lv b{color:#ff6b78}' +
+    '@keyframes bbP{0%{transform:scale(1);opacity:1}100%{transform:scale(1.45);opacity:0}}' +
     'html.has-bb body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}' +
     'html.has-bb .mlv{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}' +
     'html.has-bb .mv-up{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}' +
     '.mt-in{padding-top:6px;padding-bottom:6px}.mt-s a{padding:6px 11px;font-size:12.5px}}' +
-    '@media(prefers-reduced-motion:reduce){.mn-mg,.mg-c,.mn-bb{transition:none;animation:none!important;opacity:1}.bb-lv.lv .bb-o{animation:none}}';
+    '@media(prefers-reduced-motion:reduce){.mn-mg,.mg-c,.mn-bb{transition:none;animation:none!important;opacity:1}.bb-lv.lv .bb-o:after{display:none}}';
     document.head.appendChild(st2); })();
   var btn = hd.querySelector('.mn-btn'), ov = null;
   function close() { if (!ov) return; var o = ov; ov = null; o.classList.remove('show'); document.documentElement.style.overflow = ''; btn.setAttribute('aria-expanded', 'false'); setTimeout(function () { o.remove(); }, 260); btn.focus(); }
@@ -283,7 +294,7 @@
     ov = document.createElement('div'); ov.className = 'mn-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Menú');
     var groups = {}, NI = 0, GC = { 'Partidos': '#ff3b47', 'Torneos': '#c6ff1a', 'Eventos': '#ffb400', 'Comunidad': '#22b8ff' }; L.forEach(function (x) { if (x[3] === 'Competiciones') return; (groups[x[3]] = groups[x[3]] || []).push(x); });
     ov.innerHTML = '<div class="mn-sh"><div class="mn-hd"><a class="mn-logo" href="index.html"><img src="logo-nav.webp" alt="" width="34" height="38">Magna Arena</a><button class="mn-x" type="button" aria-label="Cerrar menú">' + svg('x') + '</button></div>' +
-      '<div class="mn-live" hidden></div><label class="mn-q">' + svg('search') + '<input type="search" placeholder="¿A dónde quieres ir?" aria-label="Buscar sección"></label><p class="mn-none" hidden>No hay secciones con ese nombre.</p>' +
+      '<div class="mn-live" hidden></div><label class="mn-q">' + svg('search') + '<input type="search" placeholder="¿A dónde quieres ir?" aria-label="Buscar sección"></label>' + '<div class="mn-qk" aria-label="Accesos rápidos">' + [['index.html', 'Hoy', 'play'], ['calendario.html', 'Agenda', 'cal'], ['ranking.html', 'Ranking', 'rank'], ['tienda.html', 'Tienda', 'star'], ['cuenta.html', 'Cuenta', 'user']].map(function (q) { return '<a href="' + q[0] + '"' + (q[0] === here ? ' class="on"' : '') + '><span>' + svg(q[2]) + '</span><b>' + q[1] + '</b></a>'; }).join('') + '</div><p class="mn-none" hidden>No hay secciones con ese nombre.</p>' +
       Object.keys(groups).map(function (g, gi) { var gc = GC[g] || '#c6ff1a'; var GD = { 'Partidos': 'Partido destacado y calendario', 'Competiciones': 'Ligas, torneos, Mundial y Champions', 'Torneos': 'Champions, OmegaCup, Supernova, Mundial, ligas y torneos', 'Eventos': 'Balón de Oro, predicción, sorteos, planes y fichajes', 'Comunidad': 'Noticias, apuestas, tienda, ranking y equipos' }, op = g === hereG;
         if (SOLO[g]) return '<section class="mn-gs mn-ag mn-solo" style="--c:' + gc + ';--d:' + (gi * 60) + 'ms"><a class="mn-gb' + (op ? ' on' : '') + '" href="' + SOLO[g] + '"><span class="mn-gt"><b>' + g + '</b><small>' + GD[g] + '</small></span>' + svg('chev') + '</a></section>';
         return '<section class="mn-gs mn-ag' + (op ? ' open' : '') + '" style="--c:' + gc + ';--d:' + (gi * 60) + 'ms"><button type="button" class="mn-gb" aria-expanded="' + op + '"><span class="mn-gt"><b>' + g + '</b><small>' + GD[g] + '</small></span><em>' + groups[g].length + '</em>' + svg('chev') + '</button><div class="mn-grid">' + groups[g].map(function (x, i) { NI++; return '<a class="mn-it' + (x[0] === here ? ' on' : '') + '" href="' + x[0] + '" data-k="' + (x[1] + ' ' + x[4] + ' ' + g).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '" style="--d:' + (NI * 28) + 'ms"><span class="ic">' + svg(x[2]) + '</span><span><b>' + x[1] + '</b><small>' + x[4] + '</small></span></a>'; }).join('') + '</div></section>'; }).join('') +
@@ -307,7 +318,8 @@
   addEventListener('magna:update', liveDot); setTimeout(liveDot, 1500);
   // la barra se encoge al bajar
   (function () { var y0 = scrollY, tk = false; addEventListener('scroll', function () { if (tk) return; tk = true; requestAnimationFrame(function () { tk = false; var y = scrollY, dy = y - y0;
-      hd.classList.toggle('mn-sm', y > 40); if (Math.abs(dy) > 6) {  y0 = y; } }); }, { passive: true }); })();
+      hd.classList.toggle('mn-sm', y > 40); if (Math.abs(dy) > 6) { if (innerWidth <= 900) hd.classList.toggle('mn-hide', dy > 0 && y > 140 && !ov); y0 = y; } }); }, { passive: true }); })();
+  (function () { var b = document.querySelector('.mn-bb'); if (!b) return; b.addEventListener('pointerdown', function (e) { var a = e.target.closest('a'); if (!a) return; a.classList.remove('tap'); void a.offsetWidth; a.classList.add('tap'); }); })();
   btn.addEventListener('click', function () { ov ? close() : open(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   // zona horaria: las horas se muestran en la hora local de cada persona; aquí se dice de qué país es
@@ -481,6 +493,8 @@
     if (/^💰 Sueldo/.test(t)) return { k: 'pay', ic: '💰', go: 'cuenta.html', tab: 'gift', lbl: 'Ver mi cuenta' };
     if (k === 'gift') return /Bits/.test(t) ? { k: 'gift', ic: '🎁', go: 'cuenta.html', tab: 'gift', lbl: 'Ver mi cuenta' } : { k: 'gift', ic: '🎀', go: 'tienda.html#own', tab: 'gift', lbl: 'Ver en Lo mío' };
     if (/^💰 (Fondos|Ingresos)/.test(t)) return { k: 'team', ic: '🏦', go: 'mi-equipo.html', tab: 'team', lbl: 'Ver mi equipo' };
+    if (/^🔁/.test(t)) return { k: 'info', ic: '🔁', go: 'negociacion.html' };
+    if (/^✍️/.test(t)) return { k: 'info', ic: '✍️', go: 'cuenta.html', tab: 'info', lbl: 'Responder la oferta' };
     if (/^⏰/.test(t)) return { k: 'match', ic: '⏰', go: 'mi-equipo.html', tab: 'team', lbl: 'Ver mi equipo' };
     if (/^🗺/.test(t)) return { k: 'info', ic: '🗺️', go: 'index.html#mpanel', tab: 'info', lbl: 'Ver los mapas' };
     if (/^📰/.test(t)) return { k: 'info', ic: '📰', go: 'noticias.html', tab: 'info', lbl: 'Ver el post' };
