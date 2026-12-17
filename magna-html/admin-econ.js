@@ -22,20 +22,21 @@ ADMIN_MOD('econ', function (A) {
     S().market = { open: true, since: was ? (S().market.since || MAGNA.now()) : MAGNA.now(), closes: cl };
     if (!was) MAGNA.addNews('market', '¡Se abre el mercado de fichajes!' + (cl ? ' Cierra el ' + fdate(cl) + '.' : ''));
     commit(note || (cl ? 'Mercado abierto hasta el ' + fdate(cl) : 'Mercado abierto sin fecha de cierre')); }
-  // Antes de abrir hay 16 horas de registro: los coaches inscriben a quienes estarán disponibles.
-  var REG_H = 16;
-  function startReg(from, hours, close) { var op = utc(from + REG_H * 3600e3), cl = close || (hours ? utc(from + (REG_H + hours) * 3600e3) : null);
+  // El mercado va por fases: registro 16 h, ofertas 18 h, negociaciones 12 h, decisión 16 h y finalización (lo que quede).
+  var PHASE_H = [16, 18, 12, 16], TOTAL_H = 62;
+  function startReg(from, hours, close) { var at = [utc(from)], acc = from; PHASE_H.forEach(function (x) { acc += x * 3600e3; at.push(utc(acc)); });
+    var op = at[4], cl = close || (hours ? utc(acc + hours * 3600e3) : null);
     expireAll(); freezeScale(); S().players.forEach(function (p) { p.sale = null; });
-    S().market = { open: true, reg: utc(from), opens: op, since: op, closes: cl };
-    var txt = 'Registro de fichajes desde el ' + fdate(utc(from)) + '. El mercado abre el ' + fdate(op) + (cl ? ' y cierra el ' + fdate(cl) : '') + '.';
+    S().market = { open: true, reg: at[0], t2: at[1], t3: at[2], t4: at[3], t5: at[4], opens: op, since: at[0], closes: cl };
+    var txt = 'Mercado de fichajes: registro de jugadores desde el ' + fdate(at[0]) + '. Los traspasos se hacen el ' + fdate(op) + '.';
     MAGNA.addNews('market', txt);
-    try { var sb = window.MAGNA_ADMIN && MAGNA_ADMIN.sb; if (sb) sb.rpc('admin_notify_teams', { p_teams: S().teams.map(function (t) { return t.id; }), p_title: '📋 Registro de fichajes: 16 horas', p_body: txt + ' Inscribe en Mi equipo a los jugadores que estarán disponibles.' }).then(function () {}, function () {}); } catch (e) {}
-    commit('Registro abierto: el mercado abre el ' + fdate(op)); }
+    try { var sb = window.MAGNA_ADMIN && MAGNA_ADMIN.sb; if (sb) sb.rpc('admin_notify_teams', { p_teams: S().teams.map(function (t) { return t.id; }), p_title: '📋 Registro de fichajes: 16 horas', p_body: txt + ' Inscribe en Mi equipo a los jugadores que quieres vender.' }).then(function () {}, function () {}); } catch (e) {}
+    commit('Mercado programado: fase 1 desde el ' + fdate(at[0])); }
   function scheduleDlg() { var ms = MAGNA.marketState();
     ask('Programar el mercado', [{ k: 'o', label: 'Empieza el registro el (hora de ' + ((window.MAGNA_TZ && MAGNA_TZ.label) || 'tu zona') + ')', type: 'datetime-local', value: ms.opens ? A.toLocal(ms.opens) : '' }, { k: 'c', label: 'Se cierra el (opcional)', type: 'datetime-local', value: ms.closes ? A.toLocal(ms.closes) : '' }], function (v) {
       var op = v.o ? A.toUtc(v.o) : null, cl = v.c ? A.toUtc(v.c) : null; if (!op) return 'Elige cuándo se abre.'; if (op === undefined || cl === undefined) return 'Fecha no válida.';
-      if (tms(op) <= Date.now()) return 'El registro debe empezar en el futuro. Para empezarlo ya, usa los botones de abrir.'; if (cl && tms(cl) <= tms(op) + REG_H * 3600e3) return 'El cierre debe ser después de las 16 horas de registro.';
-      startReg(tms(op), 0, cl); }, 'Programar', 'Desde esa fecha hay 16 horas de registro; después el mercado se abre solo.'); }
+      if (tms(op) <= Date.now()) return 'El registro debe empezar en el futuro. Para empezarlo ya, usa los botones de abrir.'; if (cl && tms(cl) <= tms(op) + TOTAL_H * 3600e3) return 'El cierre debe ser al menos 62 horas después del inicio (las 4 primeras fases).';
+      startReg(tms(op), 0, cl); }, 'Programar', 'Desde esa fecha empiezan las 5 fases, una tras otra.'); }
   function closeNow() { var n = activeOf().length;
     confirmBox('¿Cerrar el mercado de fichajes?', 'Nadie podrá fichar, comprar ni ofertar hasta que lo abras de nuevo.' + (n ? ' Las ' + n + ' ofertas activas vencen, las subastas abiertas se anulan y los Bucks apartados vuelven a estar libres.' : ''), 'Cerrar mercado', function () {
       expireAll(); S().market = { open: false }; MAGNA.addNews('market', 'Se cierra el mercado de fichajes.'); commit('Mercado cerrado'); }); }
@@ -43,22 +44,21 @@ ADMIN_MOD('econ', function (A) {
   function mercadoV(b) {
     var ms = MAGNA.marketState(), st = ms.open ? 'on' : ms.scheduled ? 'sch' : 'off';
     var hero = h('section', 'amk ' + st), top = h('div', 'amk-t'), tx = h('div');
-    tx.appendChild(h('span', 'amk-s', st === 'on' ? 'Mercado abierto' : st === 'sch' ? (ms.reg ? 'Registro de coaches' : 'Mercado programado') : 'Mercado cerrado'));
+    tx.appendChild(h('span', 'amk-s', st === 'on' ? 'Mercado abierto' : st === 'sch' ? (ms.phase ? 'Fase ' + ms.phase + ' de 5' : 'Mercado programado') : 'Mercado cerrado'));
     tx.appendChild(h('p', 'hint', st === 'on' ? (ms.closes ? 'Los coaches pueden fichar, comprar, vender y negociar. Se cierra solo el ' + fdate(ms.closes) + '.' : 'Los coaches pueden fichar, comprar, vender y negociar. No tiene fecha de cierre: ciérralo tú cuando termine el periodo.')
-      : st === 'sch' ? 'Se abre solo el ' + fdate(ms.opens) + (ms.closes ? ' y se cierra el ' + fdate(ms.closes) : '') + '. Antes hay 16 horas para que los coaches inscriban jugadores; nadie puede fichar todavía.'
-      : ms.expired ? 'Se cerró solo en la fecha que pusiste. Ábrelo de nuevo cuando quieras.' : 'Nadie puede fichar, comprar ni ofertar. Al abrirlo empiezan 16 horas de registro de jugadores.'));
+      : st === 'sch' ? 'Los traspasos se hacen el ' + fdate(ms.opens) + (ms.closes ? ' y el mercado se cierra el ' + fdate(ms.closes) : '') + '.'
+      : ms.expired ? 'Se cerró solo en la fecha que pusiste. Ábrelo de nuevo cuando quieras.' : 'Al abrirlo empiezan las 5 fases: registro (16 h), ofertas (18 h), negociaciones (12 h), decisión (16 h) y finalización.'));
     top.appendChild(tx);
     var cd = h('div', 'amk-cd'); if ((st === 'on' && ms.closes) || st === 'sch') { cd.appendChild(h('small', null, st === 'on' ? 'Cierra en' : 'Abre en')); var cv = h('b'); cd.appendChild(cv); top.appendChild(cd); clearTimeout(mkTick);
       var tick = function () { if (!document.body.contains(cv)) return; var left = tms(st === 'on' ? ms.closes : ms.opens) - Date.now(); if (left <= 0) return A.render(); cv.textContent = leftTxt(left); mkTick = setTimeout(tick, 15000); }; mkTick = setTimeout(tick, 0); cv.textContent = leftTxt(tms(st === 'on' ? ms.closes : ms.opens) - Date.now()); }
     hero.appendChild(top);
     var acts = h('div', 'amk-a');
-    if (st === 'off') { acts.appendChild(h('span', 'amk-l', 'Abrir ahora por')); [[24, '24 horas'], [72, '3 días'], [168, '1 semana'], [336, '2 semanas']].forEach(function (x) { acts.appendChild(btn(x[1], function () { openFor(x[0]); }, x[0] === 72 ? 'o' : '')); });
+    if (st === 'off') { acts.appendChild(h('span', 'amk-l', 'Abrir ahora · finalización de')); [[24, '1 día'], [72, '3 días'], [168, '1 semana']].forEach(function (x) { acts.appendChild(btn(x[1], function () { openFor(x[0]); }, x[0] === 72 ? 'o' : '')); });
       acts.appendChild(btn('Sin fecha de cierre', function () { openFor(0); })); acts.appendChild(btn('📅 Programar apertura…', scheduleDlg, 'p')); }
     else if (st === 'on') { acts.appendChild(btn('+24 horas', function () { var base = ms.closes ? Math.max(Date.now(), tms(ms.closes)) : Date.now(); S().market.closes = utc(base + 24 * 3600e3); commit('Cierre extendido al ' + fdate(S().market.closes)); }));
       acts.appendChild(btn('Cambiar fecha de cierre…', function () { A.closesDlg(); })); if (ms.closes) acts.appendChild(btn('Quitar fecha de cierre', function () { S().market.closes = null; commit('El mercado ya no tiene fecha de cierre'); }));
       acts.appendChild(btn('Cerrar mercado ahora', closeNow, 'd')); }
-    else { acts.appendChild(btn('Saltar registro y abrir ya', function () { var cl = ms.closes; freezeScale(); S().market = { open: true, since: MAGNA.now(), closes: cl }; MAGNA.addNews('market', '¡Se abre el mercado de fichajes!' + (cl ? ' Cierra el ' + fdate(cl) + '.' : '')); commit('Mercado abierto'); }, 'o'));
-      acts.appendChild(btn('Cambiar fechas…', scheduleDlg)); acts.appendChild(btn('Cancelar apertura', function () { S().market = { open: false }; commit('Apertura cancelada'); }, 'd')); }
+    else { acts.appendChild(btn('Cambiar fechas…', scheduleDlg)); acts.appendChild(btn(ms.phased && ms.phase ? 'Cancelar mercado' : 'Cancelar apertura', function () { S().market = { open: false }; commit('Apertura cancelada'); }, 'd')); }
     hero.appendChild(acts); b.appendChild(hero);
 
     var off = activeOf(), sale = S().players.filter(function (p) { return p.sale && p.teamId; }), since = tms(ms.since), mv = (S().news || []).filter(function (n) { return n.kind === 'transfer' && (!ms.open || isNaN(since) || tms(n.at) >= since); }), free = S().players.filter(function (p) { return !p.teamId && MAGNA.plays(p); });
@@ -88,7 +88,7 @@ ADMIN_MOD('econ', function (A) {
         function (v) { var o = {}, bad = null, px = String(v.priceX || '').trim().toLowerCase(); ['clauseX', 'fee', 'maxSigns', 'minSquad', 'auctionH', 'buyNowX', 'offerH'].forEach(function (k) { var n = Number(v[k]); if (!isFinite(n) || n < 0) bad = 'Revisa los números: deben ser 0 o más.'; o[k] = n; });
           if (bad) return bad; if (px === 'auto' || px === '') o.priceX = 'auto'; else { o.priceX = Number(px.replace(',', '.')); if (!(o.priceX > 0)) return 'La escala debe ser «auto» o un número mayor que 0.'; } if (o.clauseX < 1 || o.buyNowX < 1) return 'La cláusula y fichar ya deben ser al menos x1.'; if (o.fee > 50) return 'La comisión máxima es 50 %.'; if (o.minSquad > 4) return 'El mínimo no puede pasar de 4.';
           ['maxSigns', 'minSquad', 'auctionH', 'offerH', 'fee'].forEach(function (k) { o[k] = Math.round(o[k]); }); o.consent = true;
-          S().mrules = o; if (o.priceX === 'auto' && !(S().mscale > 0)) S().mscale = MAGNA.mAutoScale(); commit('Reglas del mercado guardadas'); }, 'Guardar reglas', 'Estas reglas las aplica la base de datos en cada fichaje. Lo que ya está en curso sigue con su monto.'); }
+          o.freeIn = (S().mrules || {}).freeIn || []; S().mrules = o; if (o.priceX === 'auto' && !(S().mscale > 0)) S().mscale = MAGNA.mAutoScale(); commit('Reglas del mercado guardadas'); }, 'Guardar reglas', 'Estas reglas las aplica la base de datos en cada fichaje. Lo que ya está en curso sigue con su monto.'); }
 
     // ---------- subastas y traspasos que esperan al jugador ----------
     var AU = (S().auctions || []).filter(function (a) { return a.status === 'open'; });

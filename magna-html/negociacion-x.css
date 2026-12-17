@@ -133,3 +133,9 @@ body.ngx{--pu:#7c4dff;--pu2:#a98bff;--rd:#ff5a6a;--gr:#2ee59d;--gold:#ffd27a;--p
   .ng-roles{grid-template-columns:1fr}.ng-shb{padding:14px 16px}.ng-shh,.ng-pr{padding-left:16px;padding-right:16px}
 }
 @media(prefers-reduced-motion:reduce){.ng-m,.ng-sh,.ng-pop,.ng-ty i{animation:none}}
+
+.ng-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;color:var(--pap);font:800 18px var(--fb)}
+.ng-note-big{max-width:520px;margin:40px auto;text-align:center;color:var(--pap);font:500 15px var(--fb)}.ng-note-big h1{font:800 28px var(--fb)}.ng-note-big a{display:inline-block;text-decoration:none}.ng-sum{padding:8px;border-radius:10px;background:var(--p2)}
+.ng-toast{position:fixed;left:50%;bottom:90px;z-index:300;transform:translateX(-50%);max-width:90vw;padding:10px 16px;border-radius:12px;background:#2a2438;color:#fff;font:600 13px var(--fb);opacity:0;pointer-events:none}.ng-toast.on{opacity:1}
+.ng-ls,.ng-ch{min-width:0}.ng-itx small,.ng-itx b{display:block}
+@media(max-width:760px){.ng-app{grid-template-columns:minmax(0,1fr)}}

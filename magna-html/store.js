@@ -42,7 +42,13 @@ var MAGNA = (function () {
   var FRIENDLY = { id: 0, name: 'Amistoso', status: 'active', friendly: true, teamIds: [] };
   function compOf(m) { if (m.type === 'friendly') return FRIENDLY; return by(m.type === 'league' ? S.leagues : S.tournaments, m.cid); }
   // ---------- mercado de fichajes (lo abre y cierra la administración) ----------
-  function marketState() { var mk = S.market || {}, now = Date.now(), closes = mk.closes ? Date.parse(mk.closes.replace(' ', 'T') + 'Z') : null, opens = mk.opens ? Date.parse(mk.opens.replace(' ', 'T') + 'Z') : null, sched = !!mk.open && !!opens && now < opens, open = !!mk.open && !sched && !(closes && now >= closes); return { open: open, since: mk.since || null, opens: sched ? mk.opens : null, closes: mk.closes || null, scheduled: sched, expired: !!mk.open && !sched && !open, reg: sched && !!mk.reg && now >= Date.parse(mk.reg.replace(' ', 'T') + 'Z') }; }
+  function marketState() { var mk = S.market || {}, now = Date.now(), at = function (x) { return x ? Date.parse(String(x).replace(' ', 'T') + 'Z') : null; },
+      closes = at(mk.closes), opens = at(mk.opens), sched = !!mk.open && !!opens && now < opens, open = !!mk.open && !sched && !(closes && now >= closes), phase = 0, ends = null;
+    // fases: 1 registro · 2 ofertas · 3 negociaciones · 4 decisión · 5 traspasos
+    if (mk.open && mk.reg && now >= at(mk.reg)) {
+      if (mk.t2) { var cut = [mk.t2, mk.t3, mk.t4, mk.t5, mk.closes]; for (var i = 0; i < 5; i++) if (!cut[i] || now < at(cut[i])) { phase = i + 1; ends = cut[i] || null; break; } }
+      else if (sched) { phase = 1; ends = mk.opens; } }
+    return { open: open, since: mk.since || null, opens: sched ? mk.opens : null, closes: mk.closes || null, scheduled: sched, expired: !!mk.open && !sched && !open, reg: phase === 1, phase: phase, ends: ends, key: mk.reg || null, tick: mk.ph || 0, phased: !!mk.t2, summary: mk.summary || [] }; }
   // ---------- mercado de fichajes: reglas, precios y estado (las mismas cuentas que la base de datos) ----------
   var MRULES = { priceX: 'auto', clauseX: 2, fee: 10, maxSigns: 2, minSquad: 3, consent: true, auctionH: 24, buyNowX: 1.5, offerH: 48, consentH: 48 };
   function mRules() { var r = {}, k, x = S.mrules || {}; for (k in MRULES) r[k] = x[k] != null ? x[k] : MRULES[k]; return r; }

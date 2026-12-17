@@ -1,8 +1,8 @@
 'use strict';
-// Panel del coach: alineación, plantilla, mercado (fichar, liberar, ofertas). Todo lo valida la base de datos.
+// Panel del coach: resumen, alineación, plantilla y mercado por fases. Todo lo valida la base de datos.
 (function () {
-  var h = M.h, app = document.getElementById('app'), me = null, tab = 'alineacion', draft = null, busy = false, mq0 = { q: '', only: true };
-  try { var hs = location.hash.slice(1); if (/^(alineacion|plantilla|mercado|ofertas|amistosos|economia)$/.test(hs)) tab = hs; } catch (e) {}
+  var h = M.h, app = document.getElementById('app'), me = null, tab = 'resumen', draft = null, busy = false, mq0 = { q: '', only: true }, MS = null, MSK = null, MSL = 0;
+  try { var hs = location.hash.slice(1); if (/^(resumen|alineacion|plantilla|mercado|amistosos|economia)$/.test(hs)) tab = hs; } catch (e) {}
   function S() { return MAGNA.S; }
   function by(l, id) { return MAGNA.by(l, id); }
   function fmt(n) { return String(Math.round(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -17,15 +17,6 @@
   function reserved(tid, skip) { return MAGNA.mReserved(tid, skip); }
   function freeB(t, skip) { return MAGNA.mFree(t.id, skip); }
   function leftMs(ms) { var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60); return d ? d + ' d ' + hh + ' h' : hh ? hh + ' h ' + mm + ' min' : mm + ' min'; }
-  // Préstamo: cuántos partidos y cuánto paga.
-  function askLoan(p, tm, cb) { var ov = h('div', 'ov'), d = h('div', 'dlg'); ov.appendChild(d); d.appendChild(h('h3', 'x', 'Pedir a préstamo a ' + p.name));
-    d.appendChild(h('p', 'em', 'Juega para ti los partidos oficiales que elijas y después vuelve solo a ' + (tm ? tm.name : 'su equipo') + '. Cuenta como uno de tus fichajes de la ventana y ocupa un cupo en las dos plantillas mientras dure.'));
-    var l1 = h('label', 'dlg-l', 'Partidos oficiales (1 a 20)'), m = h('input'); m.type = 'number'; m.min = 1; m.max = 20; m.value = 3; l1.appendChild(m); d.appendChild(l1);
-    var l2 = h('label', 'dlg-l', 'Bucks que pagas por el préstamo'), a = h('input'); a.type = 'number'; a.min = 0; a.value = Math.round(price(p) * 0.2); l2.appendChild(a); d.appendChild(l2);
-    var er = h('p', 'dlg-er'); d.appendChild(er);
-    var r = h('div', 'r'), no = h('button', 'btn', 'Cancelar'), go = h('button', 'btn o', 'Pedir préstamo'); no.onclick = function () { ov.remove(); };
-    go.onclick = function () { var mv = Math.floor(Number(m.value)), av0 = Math.floor(Number(a.value)); if (!(mv >= 1 && mv <= 20)) { er.textContent = 'Elige de 1 a 20 partidos.'; return; } if (!(av0 >= 0)) { er.textContent = 'Escribe 0 o más Bucks.'; return; } ov.remove(); cb(mv, av0); };
-    r.appendChild(no); r.appendChild(go); d.appendChild(r); ov.onclick = function (e) { if (e.target === ov) ov.remove(); }; document.body.appendChild(ov); m.focus(); }
   function toast(t, k) { var x = h('div', 'toast' + (k ? ' ' + k : ''), t); document.body.appendChild(x); setTimeout(function () { x.remove(); }, k === 'bad' ? 4500 : 2600); }
   function myTeam() { return me && me.player_id ? S().teams.filter(function (t) { return t.coach === me.player_id; })[0] : null; }
   function act(fn, args, okMsg) { if (busy) return; busy = true; render();
@@ -44,12 +35,11 @@
     var t = myTeam();
     if (!t) return gate('Esta sección es para los coaches', 'Tu cuenta no es DT de ningún equipo. Si eres coach, pídele a la administración que te asigne como DT con el rol "Solo coach" o "Coach y jugador".', 'cuenta.html', 'Ir a Mi cuenta');
     var mk = MAGNA.marketState(), lv = MAGNA.tierRank(t.level || 'plata'), members = S().players.filter(function (p) { return p.teamId === t.id; });
-    var offers = (S().offers || []).filter(function (o) { return o.buyer === t.id || o.seller === t.id; }), inbox = offers.filter(function (o) { return alive(o) && ((o.seller === t.id && o.status === 'pending') || (o.buyer === t.id && o.status === 'countered')); }), resv = reserved(t.id);
+    if (mk.phase >= 2) msLoad(mk);
     app.innerHTML = ''; app.style.setProperty('--tc', MAGNA.teamColor(t.id));
     // cabecera
     var hero = h('div', 'ce-hero'), hid = h('div', 'ce-id'), cw = h('div', 'ce-cr'); hid.appendChild(h('span', 'ce-tag', 'Panel del coach · Eres el DT')); cw.appendChild(M.crest(t.id, t.name, 92)); hid.appendChild(cw); var tx = h('div', 'ce-tx'); tx.appendChild(h('h1', 'x', t.name)); tx.appendChild(h('p', 'sub', 'Puedes fichar jugadores hasta el nivel ' + MAGNA.TIERS[lv][1] + '.')); var lk = h('a', 'ce-lk', 'Ver página del equipo →'); lk.href = 'equipo.html?id=' + t.id; tx.appendChild(lk); hid.appendChild(tx); hero.appendChild(hid);
-    var kp = h('div', 'ce-kp'); [[fmt(freeB(t)), resv ? 'Bucks libres · ' + fmt(resv) + ' apartados' : 'Bucks para fichar', 'gold'], [MAGNA.mSquad(t.id) + '/4', 'Plantilla', members.length < 3 ? 'warn' : ''], [inbox.length, inbox.length === 1 ? 'Oferta por responder' : 'Ofertas por responder', inbox.length ? 'hot' : ''], (function () { var mx = MAGNA.mRules().maxSigns; return mx > 0 ? [MAGNA.mSigns(t.id) + '/' + mx, 'Fichajes de esta ventana', MAGNA.mSigns(t.id) >= mx ? 'warn' : 'lvl'] : [MAGNA.TIERS[lv][1], 'Nivel de fichajes', 'lvl']; })()].forEach(function (x) { var d = h('div', x[2] || ''); d.appendChild(h('b', null, String(x[0]))); d.appendChild(h('small', null, x[1])); kp.appendChild(d); }); hero.appendChild(kp); app.appendChild(hero);
-    var mb = h('div', 'mk' + (mk.open ? ' on' : '')); mb.appendChild(h('i')); var mt = h('span'); mt.appendChild(h('b', null, mk.open ? 'Mercado abierto' : mk.reg ? 'Registro de jugadores' : mk.scheduled ? 'Mercado programado' : 'Mercado cerrado')); mt.appendChild(document.createTextNode(mk.open ? ' · Puedes fichar, comprar, vender y hacer ofertas' + (mk.closes ? ' hasta el ' + M.fdt(mk.closes) : '') + '.' : mk.reg ? ' · Inscribe en Plantilla a los jugadores que estarán disponibles. El mercado abre el ' + M.fdt(mk.opens) + '.' : mk.scheduled ? ' · El mercado abre el ' + M.fdt(mk.opens) + '.' : ' · Puedes armar tu alineación; los fichajes se habilitan cuando la administración abra el mercado.')); mb.appendChild(mt); app.appendChild(mb);
+    var kp = h('div', 'ce-kp'); [[fmt(t.budget || 0), 'Bucks para fichar', 'gold'], [members.length + '/4', 'Plantilla', members.length < 3 ? 'warn' : ''], [mk.phase ? mk.phase + '/5' : '—', mk.phase ? 'Fase: ' + PH[mk.phase][0] : 'Mercado cerrado', mk.phase ? 'hot' : ''], [MAGNA.TIERS[lv][1], 'Nivel de fichajes', 'lvl']].forEach(function (x) { var d = h('div', x[2] || ''); d.appendChild(h('b', null, String(x[0]))); d.appendChild(h('small', null, x[1])); kp.appendChild(d); }); hero.appendChild(kp); app.appendChild(hero);
     // avisos antes del próximo partido: titulares incompletos o caja sin dinero para sueldos
     var nx0 = S().matches.filter(function (m) { return (m.status === 'live' || (m.status === 'scheduled' && (!m.at || Date.parse(String(m.at).replace(' ', 'T') + 'Z') > Date.now() - 3 * 3600e3))) && (m.home === t.id || m.away === t.id); }).sort(function (a, c) { return String(a.at || '9').localeCompare(String(c.at || '9')); })[0];
     if (nx0) { var stc = members.filter(function (p) { return p.slot !== 'reserve'; }).length, W0 = [];
@@ -59,9 +49,48 @@
       W0.forEach(function (w) { var r0 = h('div', 'ce-w'); r0.appendChild(h('span', null, w[0])); var bt0 = h('button', 'btn o', w[2]); bt0.type = 'button'; bt0.onclick = function () { tab = w[1]; try { history.replaceState(null, '', '#' + tab); } catch (e) {} render(); }; r0.appendChild(bt0); nb0.appendChild(r0); });
       var fl0 = h('a', 'ce-fl', 'Ficha del partido →'); fl0.href = 'partido.html?id=' + nx0.id; nb0.appendChild(fl0); app.appendChild(nb0); }
     // pestañas
-    var tb = h('div', 'tabs'); [['alineacion', 'Alineación'], ['economia', 'Economía'], ['plantilla', 'Plantilla'], ['mercado', 'Mercado'], ['ofertas', 'Ofertas'], ['amistosos', 'Amistosos']].forEach(function (x) { var b = h('button', x[0] === tab ? 'on' : '', x[1]); b.type = 'button'; if (x[0] === 'ofertas' && inbox.length) b.appendChild(h('span', 'nb', String(inbox.length))); b.onclick = function () { tab = x[0]; try { history.replaceState(null, '', '#' + tab); } catch (e) {} render(); }; tb.appendChild(b); }); app.appendChild(tb);
+    var tb = h('div', 'tabs'); [['resumen', 'Resumen'], ['alineacion', 'Alineación'], ['plantilla', 'Plantilla'], ['mercado', 'Mercado'], ['economia', 'Economía'], ['amistosos', 'Amistosos']].forEach(function (x) { var b = h('button', x[0] === tab ? 'on' : '', x[1]); b.type = 'button'; if (x[0] === 'mercado' && mk.phase) b.appendChild(h('span', 'nb', String(mk.phase))); b.onclick = function () { go(x[0]); }; tb.appendChild(b); }); app.appendChild(tb);
     var body = h('div'); app.appendChild(body);
-    if (tab === 'alineacion') lineupV(body, t, members); else if (tab === 'plantilla') squadV(body, t, members, mk); else if (tab === 'mercado') marketV(body, t, members, mk, lv); else if (tab === 'amistosos') friendlyV(body, t); else if (tab === 'economia') econV(body, t, members); else offersV(body, t, offers);
+    if (tab === 'resumen') homeV(body, t, members, mk); else if (tab === 'alineacion') lineupV(body, t, members); else if (tab === 'plantilla') squadV(body, t, members, mk); else if (tab === 'mercado') marketV(body, t, members, mk, lv); else if (tab === 'amistosos') friendlyV(body, t); else econV(body, t, members);
+  }
+
+  function go(x) { tab = x; try { history.replaceState(null, '', '#' + tab); } catch (e) {} render(); }
+  var PH = [null,
+    ['Registro', 'Inscribe a los jugadores que quieres vender.'],
+    ['Ofertas', 'Tienes 5 tickets para pedir negociar con jugadores en venta.'],
+    ['Negociaciones', 'Chatea con los jugadores de tus tickets.'],
+    ['Decisión', 'Los jugadores están eligiendo equipo.'],
+    ['Finalización', 'Traspasos hechos y resumen del mercado.']];
+  function until(x) { return x ? leftMs(MAGNA.mTs(x) - Date.now()) : ''; }
+  function msLoad(mk) { if (MSL && Date.now() - MSL < 15000 && MSK === mk.key + mk.phase) return; MSL = Date.now(); MSK = mk.key + mk.phase;
+    ACCOUNTS.coach('mk_state').then(function (d) { var j = JSON.stringify(d); if (JSON.stringify(MS) !== j) { MS = d; render(); } }).catch(function () {}); }
+  function myTickets() { return MS && MS.tid ? MS.rooms.filter(function (r) { return r.team === MS.tid; }) : []; }
+  // jugadores que pueden recibir tickets: en venta y de otro equipo (o libres incluidos en el mercado)
+  function listed(t) { var fr = (S().mrules || {}).freeIn || []; return S().players.filter(function (p) { return p.sale && p.teamId !== t.id && (p.teamId || fr.indexOf(p.id) >= 0); }); }
+  function canList(members) { var on = members.filter(function (p) { return p.sale; }).length; return members.length - on - 1 >= MAGNA.mRules().minSquad; }
+  function toggleSale(p, on) { var v = price(p); if (!on) return act('coach_list', { p_player: p.id, p_price: null }, p.name + ' ya no está en venta');
+    confirmIt('¿Poner en venta a ' + p.name + '?', 'Se publica al valor de la página: ' + fmt(v) + ' Bucks. Otros equipos podrán pedir negociar y él decide a dónde va. Puedes quitarlo mientras dure el registro.', 'Poner en venta', function () { act('coach_list', { p_player: p.id, p_price: v }, p.name + ' en venta'); }); }
+
+  function stepper(mk) { var w = h('div', 'ph'); PH.slice(1).forEach(function (x, i) { var n = i + 1, d = h('div', n === mk.phase ? 'on' : n < mk.phase ? 'done' : ''); d.appendChild(h('i', null, n < mk.phase ? '✓' : String(n))); d.appendChild(h('b', null, x[0])); if (n === mk.phase && mk.ends) d.appendChild(h('small', null, 'quedan ' + until(mk.ends))); w.appendChild(d); }); return w; }
+
+  // Resumen: lo que el coach tiene que hacer ahora.
+  function homeV(b, t, members, mk) {
+    var todo = [], st = members.filter(function (p) { return p.slot !== 'reserve'; }).length, onSale = members.filter(function (p) { return p.sale; }).length;
+    if (mk.phase === 1) todo.push(['📋', 'Inscribe a quién quieres vender', (onSale ? onSale + ' en venta' : 'Aún no inscribes a nadie') + ' · quedan ' + until(mk.ends), 'Elegir jugadores', 'mercado']);
+    if (mk.phase === 2) todo.push(['🎟️', 'Envía tus tickets', 'Te quedan ' + (5 - ((MS && MS.used) || 0)) + ' de 5 · ' + until(mk.ends), 'Ver jugadores', 'mercado']);
+    if (mk.phase === 3) todo.push(['💬', 'Negocia con los jugadores', myTickets().length + ' chats · quedan ' + until(mk.ends), 'Abrir chats', 'chat']);
+    if (mk.phase === 4) todo.push(['⏳', 'Los jugadores están decidiendo', 'Se sabrá en ' + until(mk.ends), 'Ver mis tickets', 'mercado']);
+    if (mk.phase === 5) todo.push(['🔁', 'El mercado terminó', 'Revisa quién llegó y quién se fue.', 'Ver resumen', 'mercado']);
+    if (st < 3) todo.push(['⚠️', 'Alineación incompleta', 'Tienes ' + st + ' de 3 titulares.', 'Armar alineación', 'alineacion']);
+    if (!EC || ECT !== t.id) econLoad(t); else if (!EC.err) { var roll = members.reduce(function (s, p) { return s + Number((EC.pay || {})[p.id] || 0); }, 0); if (roll > EC.bits) todo.push(['🪙', 'La caja no alcanza para los sueldos', fmt(EC.bits) + ' Bits en caja, ' + fmt(roll) + ' por partido.', 'Ver economía', 'economia']); }
+    b.appendChild(h('h3', 'x', 'Para hacer ahora'));
+    if (!todo.length) b.appendChild(h('p', 'em', '✅ Todo al día.'));
+    todo.forEach(function (x) { var r = h('div', 'td'); r.appendChild(h('span', 'td-i', x[0])); var tx = h('div', 'tx'); tx.appendChild(h('b', null, x[1])); tx.appendChild(h('small', null, x[2])); r.appendChild(tx); var bt = h('button', 'btn o', x[3]); bt.type = 'button'; bt.onclick = function () { if (x[4] === 'chat') location.href = 'negociacion.html'; else go(x[4]); }; r.appendChild(bt); b.appendChild(r); });
+    b.appendChild(h('h3', 'x', 'Tu equipo'));
+    if (!members.length) b.appendChild(h('p', 'em', 'Tu plantilla está vacía.'));
+    var g = h('div', 'sq'); members.forEach(function (p) { var c = h('div', 'sq-c'); c.appendChild(av(p)); c.appendChild(h('b', null, p.name)); c.appendChild(h('small', null, (t.coach === p.id ? 'DT · ' : '') + (p.slot === 'reserve' ? 'Suplente' : 'Titular') + ' · ' + media(p))); if (p.sale) c.appendChild(h('em', null, 'En venta')); g.appendChild(c); }); b.appendChild(g);
+    var last = S().matches.filter(function (m) { return m.status === 'finished' && (m.home === t.id || m.away === t.id) && m.hs != null && m.as != null; }).sort(function (a, c) { return String(c.ended || c.at || '').localeCompare(String(a.ended || a.at || '')); }).slice(0, 5);
+    if (last.length) { b.appendChild(h('h3', 'x', 'Últimos resultados')); last.forEach(function (m) { var home = m.home === t.id, mine = home ? m.hs : m.as, their = home ? m.as : m.hs, a = h('a', 'res ' + (mine > their ? 'w' : mine < their ? 'l' : '')); a.href = 'partido.html?id=' + m.id; a.appendChild(h('i', null, mine > their ? 'V' : mine < their ? 'D' : 'E')); a.appendChild(h('b', null, 'vs ' + MAGNA.teamName(home ? m.away : m.home))); a.appendChild(h('span', null, mine + ' - ' + their)); b.appendChild(a); }); }
   }
 
   // ---------- economía: caja de Bits (sueldos), Bucks (fichajes) y sueldo por partido de cada jugador ----------
@@ -138,18 +167,14 @@
       outLoan = S().players.filter(function (p) { return MAGNA.mLoaned(p) && p.loan.from === t.id; });
     if (!members.length) b.appendChild(h('p', 'em', 'Todavía no tienes jugadores.'));
     var onSale = mine.filter(function (p) { return p.sale; }).length;
-    if (mine.length) b.appendChild(h('p', 'em', canSell ? 'Pon en venta a un jugador con el precio que quieras: el primer coach que lo pague se lo lleva. Cada jugador tiene además una cláusula (' + String(R.clauseX).replace('.', ',') + ' veces su valor): si otro equipo la paga, se va aunque no quieras.' + (onSale ? ' Tienes ' + onSale + ' en venta.' : '') + (R.fee ? ' En cada venta el mercado se queda con el ' + R.fee + ' %.' : '')
-      : 'Tu plantilla está en el mínimo (' + R.minSquad + ' jugadores): no puedes vender, liberar ni prestar a nadie, y tampoco pueden pagar sus cláusulas. Ficha primero para poder vender.'));
+    if (mine.length) b.appendChild(h('p', 'em', (mk.phase === 1 ? 'Registro abierto (quedan ' + until(mk.ends) + '): pon en venta a quien quieras negociar. ' : 'Solo puedes poner en venta durante la fase de registro. ') + 'El precio es el valor de la página y tu equipo debe quedarse con mínimo ' + R.minSquad + ' jugadores.' + (R.fee ? ' De cada venta el mercado se queda con el ' + R.fee + ' %.' : '')));
     function row(p, note) { var dt = t.coach === p.id, loanIn = MAGNA.mLoaned(p), deal = MAGNA.mDeal(p.id), r = h('div', 'row' + (p.sale ? ' onsale' : '')); r.style.setProperty('--kc', MAGNA.tierOf(media(p)).color); r.appendChild(av(p)); var tx = h('div', 'tx'); tx.appendChild(h('b', null, p.name + (dt ? ' (DT)' : ''))); tx.appendChild(h('small', null, (note || (p.slot === 'reserve' ? 'Suplente' : 'Titular')) + ' · media ' + media(p) + ' · ' + MAGNA.tierOf(media(p)).name + ' · ' + MAGNA.roleName(p))); r.appendChild(tx);
-      r.appendChild(h('span', 'price', 'Valor ' + fmt(price(p)))); if (!dt && !loanIn) r.appendChild(h('span', 'price', 'Cláusula ' + fmt(MAGNA.mClause(p)))); if (p.sale) r.appendChild(h('span', 'price sale', 'En venta · ' + fmt(p.sale)));
+      r.appendChild(h('span', 'price', 'Valor ' + fmt(price(p)))); if (p.sale) r.appendChild(h('span', 'price sale', 'En venta · ' + fmt(p.sale)));
       var a = h('div', 'act');
       if (deal) a.appendChild(h('span', 'wt', 'Se va a ' + MAGNA.teamName(deal.to) + ': espera su respuesta'));
       else if (loanIn) a.appendChild(h('span', 'wt', 'Prestado por ' + MAGNA.teamName(p.loan.from) + ' · vuelve en ' + MAGNA.mLoanLeft(p) + (MAGNA.mLoanLeft(p) === 1 ? ' partido' : ' partidos')));
       else if (!dt) {
-        if (p.sale) { var ch = h('button', 'btn', 'Cambiar precio'), un = h('button', 'btn', 'Quitar de la venta'); ch.type = un.type = 'button'; ch.disabled = un.disabled = busy;
-          ch.onclick = function () { ask('Precio de ' + p.name, 'Su valor es ' + fmt(price(p)) + ' Bucks. Ahora está en venta por ' + fmt(p.sale) + '.', p.sale, function (v) { act('coach_list', { p_player: p.id, p_price: v }, p.name + ' en venta por ' + fmt(v) + ' Bucks'); }, 'Guardar precio'); };
-          un.onclick = function () { act('coach_list', { p_player: p.id, p_price: null }, p.name + ' ya no está en venta'); }; ch.disabled = un.disabled = busy || !mk.reg; a.appendChild(ch); a.appendChild(un); }
-        else { var sl = h('button', 'btn', 'Poner en venta'); sl.type = 'button'; sl.disabled = busy || !canSell || !mk.reg; sl.title = !mk.reg ? 'Solo durante las 16 horas de registro' : canSell ? '' : 'Estás en el mínimo de ' + R.minSquad + ' jugadores'; sl.onclick = function () { ask('Poner en venta a ' + p.name, 'Su valor es ' + fmt(price(p)) + ' Bucks. Elige el precio: el primer coach que lo pague se lo lleva, sin esperar tu respuesta.' + (R.fee ? ' Recibes el precio menos el ' + R.fee + ' % de comisión.' : ''), price(p), function (v) { act('coach_list', { p_player: p.id, p_price: v }, p.name + ' en venta por ' + fmt(v) + ' Bucks'); }, 'Poner en venta'); }; a.appendChild(sl); }
+        if (mk.phase === 1) { var sl = h('button', 'btn' + (p.sale ? '' : ' o'), p.sale ? 'Quitar de la venta' : 'Poner en venta'); sl.type = 'button'; sl.disabled = busy || (!p.sale && !canList(members)); sl.title = !p.sale && !canList(members) ? 'Tu equipo quedaría con menos de ' + R.minSquad : ''; sl.onclick = function () { toggleSale(p, !p.sale); }; a.appendChild(sl); }
         var rl = h('button', 'btn d', 'Liberar (+' + fmt(Math.floor(price(p) / 2)) + ')'); rl.type = 'button'; rl.disabled = !mk.open || busy || !canSell; rl.title = !mk.open ? 'El mercado está cerrado' : !canSell ? 'Estás en el mínimo de ' + R.minSquad + ' jugadores' : 'Queda como agente libre y recuperas la mitad de su valor';
         rl.onclick = function () { confirmIt('¿Liberar a ' + p.name + '?', 'Queda como agente libre y tu equipo recupera ' + fmt(Math.floor(price(p) / 2)) + ' Bucks (la mitad de su valor).', 'Liberar', function () { act('coach_release', { p_player: p.id }, function (v) { return p.name + ' liberado · +' + fmt(v) + ' Bucks'; }); }); }; a.appendChild(rl); }
       if (!loanIn && p.teamId === t.id) { var dz = h('button', 'btn', p.num ? 'Dorsal ' + p.num : 'Dorsal'); dz.type = 'button'; dz.disabled = busy; dz.title = 'El número de su camiseta en el casillero';
@@ -162,108 +187,38 @@
     var coach = by(S().players, t.coach); if (coach && MAGNA.roleOf(coach) === 'coach') b.appendChild(h('p', 'em', 'Cuerpo técnico: ' + coach.name + ' (Solo coach).'));
   }
 
+  function prow(p, sub) { var r = h('div', 'row'); r.style.setProperty('--kc', MAGNA.tierOf(media(p)).color); r.appendChild(av(p)); var tx = h('div', 'tx'); tx.appendChild(h('b', null, p.name)); tx.appendChild(h('small', null, sub || (p.teamId ? MAGNA.teamName(p.teamId) : 'Agente libre') + ' · media ' + media(p) + ' · ' + MAGNA.roleName(p))); r.appendChild(tx); return r; }
+  // Los 5 tickets del equipo, como boletos: los usados muestran al jugador; los libres esperan.
+  function wallet(mk, mineT) { var w = h('div', 'tks'); for (var i = 0; i < 5; i++) { var k = mineT[i], p = k && by(S().players, k.player), c = h(p && mk.phase === 3 ? 'a' : 'div', 'tk' + (p ? ' used' : '')); if (p && mk.phase === 3) c.href = 'negociacion.html';
+      var m = h('div', 'tk-m'); m.appendChild(h('small', null, 'Magna Arena · Ticket de fichaje')); m.appendChild(h('b', null, p ? p.name : mk.phase === 2 ? 'Libre' : 'Sin usar'));
+      m.appendChild(h('span', null, p ? (p.teamId ? MAGNA.teamName(p.teamId) : 'Agente libre') + (p.sale ? ' · ' + fmt(p.sale) + ' Bucks' : '') : mk.phase === 2 ? 'Elige un jugador en venta' : 'No se envió a tiempo')); c.appendChild(m);
+      var st = h('div', 'tk-s'); st.appendChild(h('b', null, '0' + (i + 1))); st.appendChild(h('small', null, !p ? (mk.phase === 2 ? 'Libre' : '—') : mk.phase === 3 ? 'Chatear' : mk.phase === 4 ? 'Decidiendo' : 'Enviado')); c.appendChild(st); w.appendChild(c); } return w; }
+  function sendTicket(p) { confirmIt('¿Enviar ticket por ' + p.name + '?', 'Gastas 1 de tus 5 tickets y podrás chatear con él en la fase de negociaciones. Si te elige, pagas ' + fmt(p.sale) + ' Bucks. El ticket no se puede recuperar.', 'Enviar ticket', function () { MSL = 0; act('coach_ticket', { p_player: p.id }, function (n) { return 'Ticket enviado · te quedan ' + n; }); }); }
   function marketV(b, t, members, mk, lv) {
-    var R = MAGNA.mRules(), sq = MAGNA.mSquad(t.id), full = sq >= 4, free = freeB(t), resv = reserved(t.id), signs = MAGNA.mSigns(t.id), capped = R.maxSigns > 0 && signs >= R.maxSigns;
-    var sum = h('div', 'mk-sum'); [[fmt(free), 'Bucks libres', 'l'], [fmt(resv), 'Apartados en ofertas y pujas'], [(4 - sq) + '', full ? 'Plantilla llena' : 'Cupos libres', full ? 'w' : ''], R.maxSigns > 0 ? [signs + '/' + R.maxSigns, 'Fichajes de esta ventana', capped ? 'w' : ''] : [MAGNA.TIERS[lv][1], 'Tu nivel máximo']].forEach(function (x) { var d = h('div', x[2] || ''); d.appendChild(h('b', null, x[0])); d.appendChild(h('small', null, x[1])); sum.appendChild(d); }); b.appendChild(sum);
-    if (!mk.open) b.appendChild(h('p', 'em', (mk.scheduled ? 'El mercado abre el ' + M.fdt(mk.opens) + '. Mientras tanto' : 'El mercado está cerrado:') + ' puedes hojear el catálogo, pero no fichar, pujar, comprar ni ofertar.'));
-    else if (full) b.appendChild(h('p', 'em', 'Tu plantilla está llena (4). Vende, libera o presta a alguien para poder fichar.'));
-    else if (capped) b.appendChild(h('p', 'em', 'Ya hiciste tus ' + R.maxSigns + ' fichajes de esta ventana. Podrás fichar de nuevo cuando vuelva a abrir el mercado.'));
-    var guide = h('a', 'ce-lk', '¿Cómo funciona el mercado? Lee la guía →'); guide.href = 'guia-mercado.html'; b.appendChild(guide);
-    var bar = h('div', 'bar'), q = h('input', 'search'); q.placeholder = 'Buscar jugador o equipo en el catálogo…'; q.value = mq0.q; bar.appendChild(q); var mine = h('label', 'tg'), cb = h('input'); cb.type = 'checkbox'; cb.checked = mq0.only; mine.appendChild(cb); mine.appendChild(document.createTextNode(' Solo los que puedo fichar')); bar.appendChild(mine); b.appendChild(bar);
-    var box = h('div'); b.appendChild(box);
-    var blocked = !mk.open || full || capped || busy;
-    function myOffer(p) { return (S().offers || []).filter(function (o) { return o.player === p.id && o.buyer === t.id && alive(o); })[0]; }
-    var hasLegend = S().players.some(function (q) { return q.teamId === t.id && MAGNA.mIsLegend(q); }) || (S().deals || []).some(function (d) { return d.status === 'awaiting' && d.to === t.id && MAGNA.mIsLegend(by(S().players, d.player)); });
-    function okFor(p) { return MAGNA.mIsLegend(p) ? lv >= 3 : MAGNA.tierOf(media(p)).rank <= lv; }
-    function lockTxt(p) { return MAGNA.mIsLegend(p) ? (lv < 3 ? 'Solo equipos de nivel Élite' : 'Ya tienes una leyenda') : 'Tu equipo ficha hasta ' + MAGNA.TIERS[lv][1]; }
-    function btn(label, cls, dis, tip, fn) { var x = h('button', 'lb-b' + (cls ? ' ' + cls : ''), label); x.type = 'button'; x.disabled = !!dis; if (tip) x.title = tip; x.onclick = fn; return x; }
-    function why(cost, skip) { return !mk.open ? 'Mercado cerrado' : full ? 'Plantilla llena' : capped ? 'Ya hiciste tus fichajes de esta ventana' : cost != null && freeB(t, skip) < cost ? 'No te alcanzan los Bucks libres' : ''; }
-    function toOffers() { tab = 'ofertas'; try { history.replaceState(null, '', '#ofertas'); } catch (e) {} render(); }
-    function offerAct(a, p, tm) { var mo = myOffer(p);
-      if (mo) { a.appendChild(h('span', 'lb-w' + (mo.status === 'countered' ? ' c' : ''), mo.status === 'countered' ? 'Te piden ' + fmt(mo.counter) : (mo.kind === 'loan' ? 'Pediste préstamo · ' : 'Ofertaste ') + fmt(mo.amount))); a.appendChild(btn('Ver oferta', '', false, '', toOffers)); return; }
-      var sellOk = MAGNA.mCanSell(p.teamId);
-      if (!sellOk) { a.appendChild(h('span', 'lb-w', (tm ? tm.name : 'Su equipo') + ' está en el mínimo de ' + R.minSquad)); return; }
-      a.appendChild(btn('Ofertar', '', blocked || free < 1, why(), function () { ask('Oferta por ' + p.name, 'Su valor es ' + fmt(price(p)) + ' y su cláusula ' + fmt(MAGNA.mClause(p)) + ' Bucks' + (p.sale ? '. ' + (tm ? tm.name : 'Su equipo') + ' lo vende por ' + fmt(p.sale) : '') + '. Tienes ' + fmt(free) + ' Bucks libres. La oferta aparta esos Bucks y vence en ' + R.offerH + ' h; ' + (tm ? tm.name : 'el otro equipo') + ' la acepta, la rechaza o pide más.', Math.min(p.sale || price(p), free), function (v) { act('coach_offer', { p_player: p.id, p_amount: v }, 'Oferta enviada a ' + (tm ? tm.name : 'su equipo')); }); }));
-      a.appendChild(btn('Préstamo', '', blocked, why(), function () { askLoan(p, tm, function (n, v) { act('coach_offer', { p_player: p.id, p_amount: v, p_kind: 'loan', p_matches: n }, 'Pediste a ' + p.name + ' a préstamo'); }); }));
-      var cl = MAGNA.mClause(p); a.appendChild(btn('Cláusula ' + fmt(cl), 'g', blocked || freeB(t, p.id) < cl, why(cl, p.id), function () { confirmIt('¿Pagar la cláusula de ' + p.name + '?', 'Pagas ' + fmt(cl) + ' Bucks a ' + (tm ? tm.name : 'su equipo') + ' y se viene a tu equipo aunque su coach no quiera.' + ' El jugador decide si acepta; si dice que no, te devolvemos todo.', 'Pagar cláusula', function () { act('coach_clause', { p_player: p.id }, function (v) { return 'Cláusula pagada · −' + fmt(v) + ' Bucks'; }); }); })); }
-    function lot(p) { var tm = p.teamId ? by(S().teams, p.teamId) : null, tr = MAGNA.tierOf(media(p)), ok = okFor(p), a = h('div'), tags = [], pr, dl = p.sale ? Math.round((p.sale / price(p) - 1) * 100) : 0, st = MAGNA.playerStats()[p.id] || {}, auc = MAGNA.mAuction(p.id), deal = MAGNA.mDeal(p.id), lead = auc && auc.bids[auc.bids.length - 1];
-      tags.push(deal ? ['Esperando su sí', 'hot'] : MAGNA.mLoaned(p) ? ['Prestado', ''] : p.sale ? ['En venta', 'sale'] : !tm ? [auc ? 'En subasta' : 'Agente libre', auc ? 'hot' : 'free'] : [p.slot === 'reserve' ? 'Suplente' : 'Titular', '']);
-      if (MAGNA.mIsLegend(p)) tags.unshift(['Leyenda', 'legend']); if (p.sale && dl <= -10) tags.push(['Ganga', 'deal']); if (!ok) tags.push(['Fuera de tu nivel', 'lock']); if (tm && tm.coach === p.id) tags.push(['Es el DT', 'lock']);
-      if (ok && MAGNA.mIsLegend(p) && hasLegend) { ok = false; tags.push(['Ya tienes una', 'lock']); }
-      var tr0 = MAGNA.mTrend(p), trTxt = tr0 == null || tr0 === 0 ? '' : (tr0 > 0 ? '↑ ' : '↓ ') + Math.abs(tr0) + ' %';
-      if (auc) pr = { label: 'Puja más alta · ' + MAGNA.teamName(lead.team), value: fmt(lead.amount), cls: 'sale', note: 'Termina en ' + leftMs(MAGNA.mTs(auc.ends) - Date.now()), noteCls: 'eq' };
-      else if (p.sale) pr = { label: 'Precio de venta', value: fmt(p.sale), cls: 'sale', note: dl < -2 ? dl + '% de su valor' : dl > 2 ? '+' + dl + '% de su valor' : 'Precio justo', noteCls: dl < -2 ? 'lo' : dl > 2 ? 'hi' : 'eq' };
-      else if (!tm) pr = { label: 'Puja inicial', value: fmt(price(p)), note: MAGNA.mBuyNow(p) ? 'Ya: ' + fmt(MAGNA.mBuyNow(p)) : 'Solo subasta', noteCls: 'eq' };
-      else pr = { label: 'Valor de mercado' + (trTxt ? ' · ' + trTxt : ''), value: fmt(price(p)), note: tm.coach === p.id || MAGNA.mLoaned(p) ? '' : 'Cláusula ' + fmt(MAGNA.mClause(p)), noteCls: tr0 > 0 ? 'lo' : tr0 < 0 ? 'hi' : 'eq' };
-      if ((S().deals || []).some(function (d) { return d.status === 'awaiting' && d.player === p.id && d.to === t.id; })) a.appendChild(h('span', 'lb-w c', 'Esperando su respuesta'));
-      else if (!ok) a.appendChild(h('span', 'lb-w', lockTxt(p)));
-      else if (MAGNA.mLoaned(p)) a.appendChild(h('span', 'lb-w', 'Vuelve a ' + MAGNA.teamName(p.loan.from) + ' en ' + MAGNA.mLoanLeft(p) + ' p.'));
-      else if (tm && tm.coach === p.id) a.appendChild(h('span', 'lb-w', 'El DT no se vende'));
-      else if (!tm) { var minb = lead ? Math.max(lead.amount + 1, Math.ceil(lead.amount * 1.05)) : price(p), win = lead && lead.team === t.id;
-        if (win) a.appendChild(h('span', 'lb-w c', 'Vas ganando')); else a.appendChild(btn(lead ? 'Pujar ' + fmt(minb) + '+' : 'Pujar', '', blocked || freeB(t, p.id) < minb, why(minb, p.id), function () { ask((lead ? 'Subir la puja por ' : 'Abrir subasta por ') + p.name, (lead ? 'La puja más alta es ' + fmt(lead.amount) + ' de ' + MAGNA.teamName(lead.team) + '. Debes pujar al menos ' + fmt(minb) + '.' : 'Abres la subasta: dura ' + (MAGNA.mIsLegend(p) ? R.auctionH * 2 : R.auctionH) + ' h y gana la puja más alta. La mínima es su precio, ' + fmt(minb) + '.') + ' Tu puja aparta esos Bucks mientras vayas ganando. Si alguien puja en los últimos 10 minutos, la subasta se alarga 10 minutos.', minb, function (v) { act('coach_bid', { p_player: p.id, p_amount: v }, 'Pujaste ' + fmt(v) + ' por ' + p.name); }, 'Pujar', minb); }));
-        var bn = MAGNA.mBuyNow(p); if (bn && (!lead || lead.amount < bn)) a.appendChild(btn('Ofertar ' + fmt(bn), 'g', blocked || freeB(t, p.id) < bn, why(bn, p.id), function () { confirmIt('¿Enviar oferta a ' + p.name + '?', 'Se apartan ' + fmt(bn) + ' Bucks. El jugador decide si acepta; si dice que no, se te devuelven.', 'Enviar oferta', function () { act('coach_sign', { p_player: p.id }, 'Oferta enviada: falta que ' + p.name + ' responda'); }); })); }
-      else if (p.sale) { var bf = freeB(t, p.id); a.appendChild(btn('Comprar', 'g', blocked || bf < p.sale || !MAGNA.mCanSell(p.teamId), why(p.sale, p.id) || (!MAGNA.mCanSell(p.teamId) ? 'Su equipo está en el mínimo' : ''), function () { confirmIt('¿Comprar a ' + p.name + '?', 'Pagas ' + fmt(p.sale) + ' Bucks a ' + (tm ? tm.name : 'su equipo') + '.' + ' El jugador decide si acepta.', 'Comprar', function () { act('coach_buy', { p_player: p.id }, function (v) { return 'Compraste a ' + p.name + ' · −' + fmt(v) + ' Bucks'; }); }); })); offerAct(a, p, tm); }
-      else a.appendChild(h('span', 'lb-w', 'No está en venta'));
-      return LIBRETO.card({ name: p.name, pid: p.id, media: media(p), tier: tr.name, color: tr.color, team: tm ? tm.name + (MAGNA.mLoaned(p) ? ' (prestado por ' + MAGNA.teamName(p.loan.from) + ')' : '') : 'Sin equipo', tags: tags, stats: [[st.pj || 0, 'PJ'], [st.g || 0, 'Goles'], [st.mvp || 0, 'MVP'], [st.nota == null ? '—' : String(st.nota).replace('.', ','), 'Nota']], price: pr, actions: a,
-        open: function () { location.href = M.profileUrl(p.id); } }); }
-    function build() { var s0 = mq0.q, only = mq0.only;
-      function match(p) { var tm = p.teamId ? by(S().teams, p.teamId) : null; return MAGNA.plays(p) && p.teamId !== t.id && !(MAGNA.mLoaned(p) && p.loan.from === t.id) && (!only || okFor(p)) && (!s0 || p.name.toLowerCase().indexOf(s0) >= 0 || (tm && tm.name.toLowerCase().indexOf(s0) >= 0)); }
-      var l = S().players.filter(match).sort(function (a, c) { return media(c) - media(a) || a.name.localeCompare(c.name); });
-      var ch = [{ id: 'auc', title: 'En subasta', note: 'Agentes libres con subasta abierta: gana la puja más alta al terminar el tiempo.', color: '#ff7a2f', items: l.filter(function (p) { return !p.teamId && MAGNA.mAuction(p.id); }).sort(function (a, c) { return MAGNA.mTs(MAGNA.mAuction(a.id).ends) - MAGNA.mTs(MAGNA.mAuction(c.id).ends); }) },
-        { id: 'sale', title: 'En venta', note: 'Compra directa al precio marcado, o haz una oferta y negocia.', color: '#ffd23f', items: l.filter(function (p) { return p.sale && p.teamId; }).sort(function (a, c) { return a.sale / price(a) - c.sale / price(c); }) },
-        { id: 'free', title: 'Agentes libres', note: 'Sin equipo: abre una subasta con su precio o fíchalo ya por ' + String(R.buyNowX).replace('.', ',') + ' veces su precio.', color: '#2ee59d', items: l.filter(function (p) { return !p.teamId && !MAGNA.mAuction(p.id); }) }];
-      // los que tienen equipo y no están en venta salen por nivel, solo para ver (sin botones de compra)
-      MAGNA.TIERS.slice().reverse().forEach(function (x) { ch.push({ id: 't-' + x[0], title: 'Nivel ' + x[1], note: 'Tienen equipo y su coach no los vende: solo para ver.', color: x[3], items: l.filter(function (p) { return p.teamId && !p.sale && MAGNA.tierOf(media(p)).id === x[0]; }) }); });
-      LIBRETO.mount(box, { key: 'coach' + (s0 ? ':' + s0 : '') + (only ? ':o' : ''), title: 'Catálogo de fichajes', kicker: 'Panel del coach · ' + t.name, coverTitle: 'Catálogo de fichajes', edition: 'Para ' + t.name + ' · nivel máximo ' + MAGNA.TIERS[lv][1] + (s0 ? ' · búsqueda: ' + s0 : ''),
-        stamp: { on: mk.open, text: mk.open ? 'Mercado abierto' : mk.scheduled ? 'Abre el ' + M.fdt(mk.opens) : 'Mercado cerrado' },
-        stats: [[fmt(free), 'Bucks libres'], [fmt(ch[0].items.length), 'En subasta'], [fmt(ch[1].items.length), 'En venta'], [R.maxSigns > 0 ? (Math.max(0, R.maxSigns - signs)) + '' : '∞', 'Fichajes que te quedan']],
-        indexNote: 'Cada lote trae su precio y los botones para pujar, fichar, comprar, ofertar, pedir a préstamo o pagar la cláusula. Toca el nombre para ver el perfil del jugador.',
-        empty: s0 ? 'Ningún jugador coincide con «' + s0 + '».' : only ? 'No hay jugadores de tu nivel en el mercado.' : 'No hay jugadores en el mercado.', chapters: ch, lot: lot }); }
-    var tq = null; q.oninput = function () { clearTimeout(tq); tq = setTimeout(function () { mq0.q = q.value.trim().toLowerCase(); build(); }, 200); }; cb.onchange = function () { mq0.only = cb.checked; build(); }; build();
+    if (!mk.phase) { b.appendChild(h('p', 'em', mk.open ? 'El registro terminó. Las compras directas ya no existen: el mercado ahora funciona por fases.' : 'El mercado está cerrado. Cuando la administración lo abra tendrá 5 fases.')); }
+    b.appendChild(stepper(mk));
+    if (!mk.phase) { PH.slice(1).forEach(function (x, i) { b.appendChild(h('p', 'em', (i + 1) + '. ' + x[0] + ': ' + x[1])); }); summaryV(b, mk); return; }
+    b.appendChild(h('p', 'em', PH[mk.phase][1]));
+    if (mk.phase === 1) { members.forEach(function (p) { var r = prow(p, 'Valor ' + fmt(price(p)) + ' Bucks'), a = h('div', 'act');
+        if (p.id === t.coach) a.appendChild(h('span', 'wt', 'El DT no se vende'));
+        else { var x = h('button', 'btn' + (p.sale ? '' : ' o'), p.sale ? '✓ En venta · quitar' : 'Poner en venta'); x.type = 'button'; x.disabled = busy || (!p.sale && !canList(members)); x.onclick = function () { toggleSale(p, !p.sale); }; a.appendChild(x); }
+        r.appendChild(a); b.appendChild(r); });
+      if (!canList(members)) b.appendChild(h('p', 'em', 'No puedes inscribir más: tu equipo debe quedarse con mínimo ' + MAGNA.mRules().minSquad + ' jugadores.')); return; }
+    if (mk.phase === 5) return summaryV(b, mk);
+    var mineT = myTickets(), sent = {}; mineT.forEach(function (r) { sent[r.player] = 1; });
+    var used = (MS && MS.used) || 0;
+    b.appendChild(h('h3', 'x', 'Mis tickets · ' + mineT.length + ' de 5 usados')); b.appendChild(wallet(mk, mineT));
+    if (mk.phase !== 2) return;
+    b.appendChild(h('h3', 'x', 'Jugadores en venta'));
+    var q = h('input', 'search'); q.placeholder = 'Buscar jugador o equipo…'; q.value = mq0.q; b.appendChild(q); var box = h('div'); b.appendChild(box);
+    var all = listed(t), full = members.length >= 4 && !members.some(function (p) { return p.sale; }), cash = (t.budget || 0) + members.reduce(function (s, p) { return s + (p.sale || 0); }, 0);
+    function draw() { box.innerHTML = ''; var k = q.value.trim().toLowerCase(), l = all.filter(function (p) { return !sent[p.id] && (!k || (p.name + ' ' + (p.teamId ? MAGNA.teamName(p.teamId) : 'libre')).toLowerCase().indexOf(k) >= 0); });
+      if (!l.length) box.appendChild(h('p', 'em', all.length ? 'No hay más jugadores con esa búsqueda.' : 'Ningún equipo puso jugadores en venta.'));
+      l.forEach(function (p) { var r = prow(p), a = h('div', 'act'), why = used >= 5 ? 'Sin tickets' : full ? 'Plantilla llena' : (MAGNA.mIsLegend(p) ? lv < 3 : MAGNA.tierOf(media(p)).rank > lv) ? 'Fuera de tu nivel' : cash < p.sale ? 'No te alcanza' : ''; r.appendChild(h('span', 'price sale', fmt(p.sale) + ' Bucks'));
+        var x = h('button', 'btn o', why || 'Enviar ticket'); x.type = 'button'; x.disabled = busy || !!why; x.onclick = function () { sendTicket(p); }; a.appendChild(x); r.appendChild(a); box.appendChild(r); }); }
+    q.oninput = function () { mq0.q = q.value; draw(); }; draw();
   }
-
-  function offersV(b, t, offers) {
-    var R = MAGNA.mRules(), ST = { pending: 'Pendiente', countered: 'Contraoferta', accepted: 'Aceptada', rejected: 'Rechazada', cancelled: 'Retirada', expired: 'Vencida' };
-    // traspasos que esperan el sí del jugador
-    var dl = (S().deals || []).filter(function (d) { return d.status === 'awaiting' && (d.to === t.id || d.from === t.id); });
-    if (dl.length) { b.appendChild(h('h3', 'x', 'Esperando al jugador · ' + dl.length));
-      dl.forEach(function (d) { var p = by(S().players, d.player), r = h('div', 'row of countered'); if (p) { r.style.setProperty('--kc', MAGNA.tierOf(media(p)).color); r.appendChild(av(p)); } var tx = h('div', 'tx'); tx.appendChild(h('b', null, p ? p.name : 'Jugador')); tx.appendChild(h('small', null, (d.to === t.id ? 'Llega' + (d.from ? ' de ' + MAGNA.teamName(d.from) : '') : 'Se va a ' + MAGNA.teamName(d.to)) + ' · ' + ({ auction: 'subasta', sign: 'fichaje directo', buy: 'compra', offer: 'oferta', clause: 'cláusula', loan: 'préstamo de ' + d.matches + ' partidos' }[d.kind] || d.kind))); r.appendChild(tx);
-        var am = h('div', 'ofa'); am.appendChild(h('span', null, (d.to === t.id ? 'Pagaste ' : 'Recibes ') + fmt(d.to === t.id ? d.amount : d.amount - (d.fee || 0)))); r.appendChild(am);
-        r.appendChild(h('span', 'st countered', 'Esperando su sí')); r.appendChild(h('span', 'tl', 'Se acepta solo en ' + leftMs(MAGNA.mTs(d.exp) - Date.now()))); b.appendChild(r); }); }
-    // subastas en las que pujé
-    var au = (S().auctions || []).filter(function (a) { return a.status === 'open' && MAGNA.mTs(a.ends) > Date.now() && a.bids.some(function (x) { return x.team === t.id; }); });
-    if (au.length) { b.appendChild(h('h3', 'x', 'Mis subastas · ' + au.length));
-      au.forEach(function (a) { var p = by(S().players, a.player), lead = a.bids[a.bids.length - 1], win = lead.team === t.id, mineB = a.bids.filter(function (x) { return x.team === t.id; }).pop(), r = h('div', 'row of ' + (win ? 'accepted' : 'expired')); if (p) { r.style.setProperty('--kc', MAGNA.tierOf(media(p)).color); r.appendChild(av(p)); }
-        var tx = h('div', 'tx'); tx.appendChild(h('b', null, p ? p.name : 'Jugador')); tx.appendChild(h('small', null, a.bids.length + (a.bids.length === 1 ? ' puja' : ' pujas') + ' · valor ' + (p ? fmt(price(p)) : '—'))); r.appendChild(tx);
-        var am = h('div', 'ofa'); am.appendChild(h('span', null, 'Tu puja ' + fmt(mineB.amount))); if (!win) am.appendChild(h('span', 'c', 'Gana ' + MAGNA.teamName(lead.team) + ' con ' + fmt(lead.amount))); r.appendChild(am);
-        r.appendChild(h('span', 'st ' + (win ? 'accepted' : 'rejected'), win ? 'Vas ganando' : 'Te superaron')); r.appendChild(h('span', 'tl', 'Termina en ' + leftMs(MAGNA.mTs(a.ends) - Date.now())));
-        var ac = h('div', 'act'); if (!win && p) { var minb = Math.max(lead.amount + 1, Math.ceil(lead.amount * 1.05)), up = h('button', 'btn o', 'Subir a ' + fmt(minb) + '+'); up.type = 'button'; up.disabled = busy || freeB(t, p.id) < minb; up.onclick = function () { ask('Subir la puja por ' + p.name, 'La puja más alta es ' + fmt(lead.amount) + ' de ' + MAGNA.teamName(lead.team) + '. Debes pujar al menos ' + fmt(minb) + '.', minb, function (v) { act('coach_bid', { p_player: p.id, p_amount: v }, 'Pujaste ' + fmt(v)); }, 'Pujar', minb); }; ac.appendChild(up); }
-        r.appendChild(ac); b.appendChild(r); }); }
-    function row(o, mine) { var p = by(S().players, o.player), other = by(S().teams, mine ? o.seller : o.buyer), st = ostat(o), loan = o.kind === 'loan', r = h('div', 'row of ' + st); if (p) { r.style.setProperty('--kc', MAGNA.tierOf(media(p)).color); r.appendChild(av(p)); }
-      var tx = h('div', 'tx'); tx.appendChild(h('b', null, (p ? p.name : 'Jugador') + (loan ? ' · préstamo ' + o.matches + ' p.' : ''))); tx.appendChild(h('small', null, (mine ? 'A ' : 'De ') + (other ? other.name : '—') + (p ? ' · valor ' + fmt(price(p)) : '') + (o.at ? ' · ' + M.fdt(o.at) : ''))); r.appendChild(tx);
-      var am = h('div', 'ofa'); am.appendChild(h('span', null, (mine ? 'Ofreciste ' : 'Ofrecen ') + fmt(o.amount))); if (o.counter) am.appendChild(h('span', 'c', (mine ? 'Te piden ' : 'Pediste ') + fmt(o.counter))); if (o.status === 'accepted' && o.final != null) am.appendChild(h('span', 'f', 'Cerrado en ' + fmt(o.final))); r.appendChild(am);
-      r.appendChild(h('span', 'st ' + st, ST[st] || st)); if (alive(o)) r.appendChild(h('span', 'tl', 'Vence en ' + left(o)));
-      var a = h('div', 'act');
-      if (alive(o)) {
-        if (mine && o.status === 'pending') { a.appendChild(h('span', 'wt', 'Esperando a ' + (other ? other.name : 'el vendedor'))); var c = h('button', 'btn d', 'Retirar'); c.type = 'button'; c.disabled = busy; c.onclick = function () { act('coach_offer_reply', { p_offer: o.id, p_action: 'cancel' }, 'Oferta retirada'); }; a.appendChild(c); }
-        else if (mine && o.status === 'countered') { var y0 = h('button', 'btn g', 'Pagar ' + fmt(o.counter)), n0 = h('button', 'btn d', 'Retirarme'); y0.type = n0.type = 'button'; y0.disabled = busy || freeB(t, o.player) < o.counter; y0.title = freeB(t, o.player) < o.counter ? 'No te alcanzan los Bucks libres' : ''; n0.disabled = busy;
-          y0.onclick = function () { confirmIt('¿Pagar ' + fmt(o.counter) + ' por ' + (p ? p.name : 'el jugador') + '?', (other ? other.name : 'El vendedor') + ' recibe ' + fmt(o.counter) + ' Bucks (menos la comisión del mercado).' + ' El jugador decide si acepta.', 'Pagar', function () { act('coach_offer_reply', { p_offer: o.id, p_action: 'accept_counter' }, 'Trato cerrado · −' + fmt(o.counter) + ' Bucks'); }); };
-          n0.onclick = function () { act('coach_offer_reply', { p_offer: o.id, p_action: 'cancel' }, 'Te retiraste de la negociación'); }; a.appendChild(y0); a.appendChild(n0); }
-        else if (!mine && o.status === 'pending') { var net = Math.floor(o.amount * (1 - (R.fee || 0) / 100)), y = h('button', 'btn g', 'Aceptar'), k = h('button', 'btn', 'Pedir más'), n = h('button', 'btn d', 'Rechazar'); y.type = k.type = n.type = 'button'; y.disabled = k.disabled = n.disabled = busy;
-          y.onclick = function () { confirmIt(loan ? '¿Prestar a ' + (p ? p.name : 'este jugador') + '?' : '¿Vender a ' + (p ? p.name : 'este jugador') + '?', (other ? other.name : 'El otro equipo') + ' paga ' + fmt(o.amount) + ' Bucks; tú recibes ' + fmt(net) + (R.fee ? ' (el mercado se queda con el ' + R.fee + ' %)' : '') + '.' + (loan ? ' Juega para ellos ' + o.matches + ' partidos oficiales y vuelve solo.' : ''), 'Aceptar', function () { act('coach_offer_reply', { p_offer: o.id, p_action: 'accept' }, 'Trato cerrado · +' + fmt(net) + ' Bucks'); }); };
-          k.onclick = function () { var sug = Math.max(o.amount + 1, Math.round(o.amount * 1.2)); ask('Contraoferta por ' + (p ? p.name : 'el jugador'), (other ? other.name : 'El comprador') + ' ofrece ' + fmt(o.amount) + ' Bucks' + (p ? ' (su valor es ' + fmt(price(p)) + ')' : '') + '. Pide más: el comprador decide si paga o se retira. Solo hay una contraoferta por oferta.', sug, function (v) { act('coach_offer_reply', { p_offer: o.id, p_action: 'counter', p_amount: v }, 'Contraoferta enviada: pides ' + fmt(v) + ' Bucks'); }, 'Enviar contraoferta', o.amount + 1); };
-          n.onclick = function () { act('coach_offer_reply', { p_offer: o.id, p_action: 'reject' }, 'Oferta rechazada'); }; a.appendChild(y); a.appendChild(k); a.appendChild(n); }
-        else if (!mine && o.status === 'countered') { a.appendChild(h('span', 'wt', 'Esperando a ' + (other ? other.name : 'el comprador'))); var w = h('button', 'btn d', 'Cancelar'); w.type = 'button'; w.disabled = busy; w.onclick = function () { act('coach_offer_reply', { p_offer: o.id, p_action: 'reject' }, 'Negociación cerrada'); }; a.appendChild(w); } }
-      r.appendChild(a); return r; }
-    function block(title, l, mine, empty) { var act0 = l.filter(alive), old = l.filter(function (o) { return !alive(o); });
-      b.appendChild(h('h3', 'x', title + (act0.length ? ' · ' + act0.length + ' activa' + (act0.length > 1 ? 's' : '') : '')));
-      if (!l.length) { b.appendChild(h('p', 'em', empty)); return; }
-      act0.forEach(function (o) { b.appendChild(row(o, mine)); });
-      if (old.length) { var d = h('details', 'hist'), sm = h('summary', null, 'Historial (' + old.length + ')'); d.appendChild(sm); old.slice(0, 20).forEach(function (o) { d.appendChild(row(o, mine)); }); if (!act0.length) d.open = true; b.appendChild(d); } }
-    b.appendChild(h('p', 'em', 'Las ofertas vencen a las ' + R.offerH + ' h o cuando cierra el mercado. Mientras siguen activas, los Bucks ofrecidos quedan apartados.' + ' Ningún traspaso se hace sin que el jugador acepte.'));
-    block('Recibidas', offers.filter(function (o) { return o.seller === t.id; }).reverse(), false, 'Nadie ha ofertado por tus jugadores todavía.');
-    block('Enviadas', offers.filter(function (o) { return o.buyer === t.id; }).reverse(), true, 'No has hecho ofertas. Búscalas en la pestaña Mercado.');
-  }
+  function summaryV(b, mk) { if (!mk.summary.length) { if (mk.phase === 5) b.appendChild(h('p', 'em', 'No hubo traspasos.')); return; } b.appendChild(h('h3', 'x', 'Resumen del último mercado')); mk.summary.forEach(function (x) { var r = h('div', 'row'), tx = h('div', 'tx'); tx.appendChild(h('b', null, x.player)); tx.appendChild(h('small', null, (x.from || 'Agente libre') + ' → ' + x.to)); r.appendChild(tx); r.appendChild(h('span', 'price', fmt(x.price) + ' Bucks')); b.appendChild(r); }); }
 
   // Proponer un amistoso al administrador.
   function friendlyV(b, t) {
@@ -294,7 +249,9 @@
 
   function boot() { if (!window.ACCOUNTS) return setTimeout(boot, 50); ACCOUNTS.me().then(function (a) { me = a; render(); tickIfDue(); }, function () { me = null; render(); }); }
   // Si algo del mercado ya venció (subasta, trato sin respuesta, préstamo cumplido), se procesa al entrar.
-  var lastTick = 0; function tickIfDue() { if (!me || !MAGNA.mDue || !MAGNA.mDue() || Date.now() - lastTick < 60000) return; lastTick = Date.now(); ACCOUNTS.coach('market_tick').then(function (ch) { if (ch) return ACCOUNTS.pullState(); }).catch(function () {}); }
+  var lastTick = 0; function tickIfDue() { if (!me) return; var k = MAGNA.marketState(); if (!(k.phased && k.phase > k.tick) && !(MAGNA.mDue && MAGNA.mDue()) || Date.now() - lastTick < 60000) return; lastTick = Date.now(); ACCOUNTS.coach('market_tick').then(function (ch) { if (ch) return ACCOUNTS.pullState(); }).catch(function () {}); }
   window.addEventListener('magna:update', function () { render(); tickIfDue(); });
+  // cuenta atrás y cambios de fase (sin redibujar mientras escribes)
+  setInterval(function () { if (me && myTeam() && (tab === 'resumen' || tab === 'mercado') && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '') && !document.querySelector('.ov')) { render(); tickIfDue(); } }, 30000);
   if (document.readyState === 'complete') boot(); else addEventListener('load', boot);
 })();
