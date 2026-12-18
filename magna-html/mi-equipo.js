@@ -187,6 +187,9 @@
     var coach = by(S().players, t.coach); if (coach && MAGNA.roleOf(coach) === 'coach') b.appendChild(h('p', 'em', 'Cuerpo técnico: ' + coach.name + ' (Solo coach).'));
   }
 
+  var FH = {}, FHQ = {};
+  function fichaBtn(p, r) { var x = h('button', 'btn', '📋 Ficha'); x.type = 'button'; x.onclick = function () { var old = r.nextSibling; if (old && old.className === 'fh-wrap') { old.remove(); return; } var w = h('div', 'fh-wrap'); w.appendChild(h('p', 'fh-none', 'Cargando…')); r.parentNode.insertBefore(w, r.nextSibling);
+      var show = function () { w.innerHTML = ''; w.appendChild(window.FICHA.card(FH[p.id])); }; if (p.id in FH) return show(); window.FICHA.load([p.id]).then(function (d) { FH[p.id] = d[String(p.id)] || null; show(); }, function () { w.innerHTML = ''; w.appendChild(h('p', 'fh-none', 'No se pudo cargar.')); }); }; return x; }
   function prow(p, sub) { var r = h('div', 'row'); r.style.setProperty('--kc', MAGNA.tierOf(media(p)).color); r.appendChild(av(p)); var tx = h('div', 'tx'); tx.appendChild(h('b', null, p.name)); tx.appendChild(h('small', null, sub || (p.teamId ? MAGNA.teamName(p.teamId) : 'Agente libre') + ' · media ' + media(p) + ' · ' + MAGNA.roleName(p))); r.appendChild(tx); return r; }
   // Los 5 tickets del equipo, como boletos: los usados muestran al jugador; los libres esperan.
   function wallet(mk, mineT) { var w = h('div', 'tks'); for (var i = 0; i < 5; i++) { var k = mineT[i], p = k && by(S().players, k.player), c = h(p && mk.phase === 3 ? 'a' : 'div', 'tk' + (p ? ' used' : '')); if (p && mk.phase === 3) c.href = 'negociacion.html';
@@ -215,7 +218,7 @@
     function draw() { box.innerHTML = ''; var k = q.value.trim().toLowerCase(), l = all.filter(function (p) { return !sent[p.id] && (!k || (p.name + ' ' + (p.teamId ? MAGNA.teamName(p.teamId) : 'libre')).toLowerCase().indexOf(k) >= 0); });
       if (!l.length) box.appendChild(h('p', 'em', all.length ? 'No hay más jugadores con esa búsqueda.' : 'Ningún equipo puso jugadores en venta.'));
       l.forEach(function (p) { var r = prow(p), a = h('div', 'act'), why = used >= 5 ? 'Sin tickets' : full ? 'Plantilla llena' : (MAGNA.mIsLegend(p) ? lv < 3 : MAGNA.tierOf(media(p)).rank > lv) ? 'Fuera de tu nivel' : cash < p.sale ? 'No te alcanza' : ''; r.appendChild(h('span', 'price sale', fmt(p.sale) + ' Bucks'));
-        var x = h('button', 'btn o', why || 'Enviar ticket'); x.type = 'button'; x.disabled = busy || !!why; x.onclick = function () { sendTicket(p); }; a.appendChild(x); r.appendChild(a); box.appendChild(r); }); }
+        var x = h('button', 'btn o', why || 'Enviar ticket'); x.type = 'button'; x.disabled = busy || !!why; x.onclick = function () { sendTicket(p); }; if (window.FICHA) a.appendChild(fichaBtn(p, r)); a.appendChild(x); r.appendChild(a); box.appendChild(r); }); }
     q.oninput = function () { mq0.q = q.value; draw(); }; draw();
   }
   function summaryV(b, mk) { if (!mk.summary.length) { if (mk.phase === 5) b.appendChild(h('p', 'em', 'No hubo traspasos.')); return; } b.appendChild(h('h3', 'x', 'Resumen del último mercado')); mk.summary.forEach(function (x) { var r = h('div', 'row'), tx = h('div', 'tx'); tx.appendChild(h('b', null, x.player)); tx.appendChild(h('small', null, (x.from || 'Agente libre') + ' → ' + x.to)); r.appendChild(tx); r.appendChild(h('span', 'price', fmt(x.price) + ' Bucks')); b.appendChild(r); }); }

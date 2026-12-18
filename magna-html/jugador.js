@@ -150,6 +150,7 @@
     function fill() { body.innerHTML = ''; body.classList.remove('in'); void body.offsetWidth; body.classList.add('in');
       if (TAB === 'resumen') resumen(body, p, x, eq, mine, G); else if (TAB === 'vitrina') vitrina(body, p, x); else if (TAB === 'insignias') insignias(body, B, got); else if (TAB === 'partidos') partidos(body, G); else inventario(body, p, eq, mine); }
     pnl.appendChild(tabs); pnl.appendChild(box); card.appendChild(pnl); root.appendChild(card); fill();
+    if (window.FICHA) { var fx = h('section', 'fh-box'); fx.appendChild(h('h2', 'x', 'Ficha del jugador')); root.appendChild(fx); FICHA.load([p.id]).then(function (d) { fx.appendChild(FICHA.card(d[String(p.id)])); if (mine) { var ed = h('a', 'fh-go', 'Editar mi ficha'); ed.href = 'cuenta.html'; ed.style.cssText = 'display:inline-block;text-decoration:none;padding:10px 16px;margin-top:8px'; fx.appendChild(ed); } }, function () { fx.remove(); }); }
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { av.addEventListener('mousemove', function (e) { var r2 = av.getBoundingClientRect(), dx = (e.clientX - r2.left) / r2.width - .5, dy = (e.clientY - r2.top) / r2.height - .5; pt.style.transform = 'rotateY(' + (dx * 16).toFixed(1) + 'deg) rotateX(' + (-dy * 16).toFixed(1) + 'deg) scale(1.03)'; }); av.addEventListener('mouseleave', function () { pt.style.transform = ''; }); }
   }
   function resumen(c, p, x, eq, mine, G) {

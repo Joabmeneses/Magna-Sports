@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest?v=9c894469"><meta name="theme-color" content="#0a0d18"><link rel="apple-touch-icon" href="img/app/apple-touch.png?v=76ba40c9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Magna">
 <title>Magna Arena · Mi cuenta</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&display=swap"><link rel="stylesheet" href="site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@500;700&display=swap"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="ficha.css">
 <style>
 .acw{max-width:880px}
 .lg{max-width:440px;margin:30px auto 0;background:radial-gradient(90% 60% at 50% 0,rgba(139,92,246,.25),transparent 70%),var(--card);border:1px solid var(--line);border-radius:28px;padding:28px}
@@ -76,7 +76,7 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
 <body class="tv acx"><header class="top" id="top"></header><script src="nav.js"></script>
 <main class="wrap acw"><div class="eyebrow mono">Comunidad</div><h1 class="x">Mi cuenta</h1><div id="app"><div class="skel" role="status" aria-label="Cargando" style="margin-top:24px"><div class="skel-card" style="height:120px"></div><div class="skel-row"><i class="c"></i><div><i class="l1"></i><i class="l2"></i></div><i class="s"></i></div><div class="skel-row"><i class="c"></i><div><i class="l1"></i><i class="l2"></i></div><i class="s"></i></div></div></div>
 </main>
-<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js"></script><script src="accounts.js"></script><script src="login-scene.js?v=3"></script><script src="live.js" defer></script><script src="site.js"></script><script src="arena.js"></script><script src="inventario.js"></script>
+<script src="data.js"></script><script src="store.js"></script><script src="cos.js"></script><script src="cloud.js"></script><script src="accounts.js"></script><script src="ficha.js"></script><script src="login-scene.js?v=3"></script><script src="live.js" defer></script><script src="site.js"></script><script src="arena.js"></script><script src="inventario.js"></script>
 <script>
 (function () {
   var A = ACCOUNTS, app = document.getElementById('app'), h = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -154,6 +154,8 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
     // números del jugador
     if (P) { var sl = h('div', 'acx-st'); [['Partidos', X.pj || 0], ['Récord', (X.w || 0) + 'V · ' + (X.l || 0) + 'D'], ['Goles', X.g || 0], ['MVP', X.mvp || 0], ['Nota media', X.nota == null ? '—' : String(X.nota).replace('.', ',')], ['Vs fuertes', X.topW || 0], ['Trofeos', (X.titles || []).length]].forEach(function (k) { var d = h('div'); d.appendChild(h('b', null, String(k[1]))); d.appendChild(h('small', null, k[0])); sl.appendChild(d); }); app.appendChild(sl); }
     // traspasos que esperan mi respuesta
+    if (acc.player_id && window.FICHA) { var fb = h('section', 'fh-box'); fb.appendChild(h('h2', 'x', 'Mi ficha de jugador')); fb.appendChild(h('p', null, 'Llénala para que los coaches te conozcan cuando estés en el mercado de fichajes.')); app.appendChild(fb);
+      FICHA.load([acc.player_id]).then(function (d) { fb.appendChild(FICHA.form(d[String(acc.player_id)])); }, function () { fb.appendChild(FICHA.form(null)); }); }
     if (acc.player_id) { var DL = (MAGNA.S.deals || []).filter(function (d) { return d.status === 'awaiting' && d.player === acc.player_id; });
       DL.forEach(function (d) { var bx = h('div', 'dlx'), KN = { auction: 'ganó la subasta por ti', sign: 'te fichó', buy: 'te compró', offer: 'cerró tu traspaso', clause: 'pagó tu cláusula', loan: 'te pide a préstamo por ' + d.matches + ' partidos oficiales' };
         bx.appendChild(h('span', 'dlx-k', 'Traspaso · responde tú'));
