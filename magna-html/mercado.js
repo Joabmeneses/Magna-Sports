@@ -57,6 +57,7 @@
 
   // ---------- catálogo tipo libreto ----------
   function catalog() {
+    var ph0 = MAGNA.marketState(); if (window.TABLERO && ph0.phased && ph0.phase >= 2 && ph0.phase <= 4) { var tw = h('section', 'mk-cat'); TABLERO.mount(tw); return tw; }
     var s = h('section', 'mk-cat'); s.appendChild(sec('El catálogo', 'PASA LAS PÁGINAS'));
     var tools = h('div', 'mk-tools'), qi = h('input', 'mk-q'); qi.placeholder = 'Buscar jugador o equipo en el catálogo…'; qi.setAttribute('aria-label', 'Buscar en el catálogo'); qi.value = q; tools.appendChild(qi);
     var so = h('select', 'mk-sort'); so.setAttribute('aria-label', 'Ordenar'); [['media', 'Mejor media'], ['price', 'Más caros'], ['cheap', 'Más baratos'], ['goals', 'Más goles'], ['name', 'Nombre']].forEach(function (x) { var o = h('option', null, x[1]); o.value = x[0]; if (x[0] === sort) o.selected = true; so.appendChild(o); }); tools.appendChild(so); s.appendChild(tools);
