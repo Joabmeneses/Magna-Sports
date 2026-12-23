@@ -494,6 +494,7 @@
     if (k === 'gift') return /Bits/.test(t) ? { k: 'gift', ic: '🎁', go: 'cuenta.html', tab: 'gift', lbl: 'Ver mi cuenta' } : { k: 'gift', ic: '🎀', go: 'tienda.html#own', tab: 'gift', lbl: 'Ver en Lo mío' };
     if (/^💰 (Fondos|Ingresos)/.test(t)) return { k: 'team', ic: '🏦', go: 'mi-equipo.html', tab: 'team', lbl: 'Ver mi equipo' };
     if (/^🔁/.test(t)) return { k: 'info', ic: '🔁', go: 'negociacion.html' };
+    if (/^📝/.test(t)) return { k: 'info', ic: '📝', go: 'cuenta.html#mi-ficha', tab: 'info', lbl: 'Llenar mi ficha' };
     if (/^✍️/.test(t)) return { k: 'info', ic: '✍️', go: 'cuenta.html', tab: 'info', lbl: 'Responder la oferta' };
     if (/^⏰/.test(t)) return { k: 'match', ic: '⏰', go: 'mi-equipo.html', tab: 'team', lbl: 'Ver mi equipo' };
     if (/^🗺/.test(t)) return { k: 'info', ic: '🗺️', go: 'index.html#mpanel', tab: 'info', lbl: 'Ver los mapas' };

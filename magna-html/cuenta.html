@@ -154,8 +154,10 @@ body.lgp main>.eyebrow,body.lgp main>h1{display:none}body.lgp .mn-legal,body.lgp
     // números del jugador
     if (P) { var sl = h('div', 'acx-st'); [['Partidos', X.pj || 0], ['Récord', (X.w || 0) + 'V · ' + (X.l || 0) + 'D'], ['Goles', X.g || 0], ['MVP', X.mvp || 0], ['Nota media', X.nota == null ? '—' : String(X.nota).replace('.', ',')], ['Vs fuertes', X.topW || 0], ['Trofeos', (X.titles || []).length]].forEach(function (k) { var d = h('div'); d.appendChild(h('b', null, String(k[1]))); d.appendChild(h('small', null, k[0])); sl.appendChild(d); }); app.appendChild(sl); }
     // traspasos que esperan mi respuesta
-    if (acc.player_id && window.FICHA) { var fb = h('section', 'fh-box'); fb.appendChild(h('h2', 'x', 'Mi ficha de jugador')); fb.appendChild(h('p', null, 'Llénala para que los coaches te conozcan cuando estés en el mercado de fichajes.')); app.appendChild(fb);
-      FICHA.load([acc.player_id]).then(function (d) { fb.appendChild(FICHA.form(d[String(acc.player_id)])); }, function () { fb.appendChild(FICHA.form(null)); }); }
+    if (acc.player_id && window.FICHA) { var fb = h('section', 'fh-box'); fb.id = 'mi-ficha'; fb.appendChild(h('h2', 'x', 'Mi ficha de jugador')); fb.appendChild(h('p', null, 'Llénala para que los coaches te conozcan cuando estés en el mercado de fichajes.')); app.appendChild(fb);
+      var pend = function (p) { if (p && (p.rank || p.trophies != null || p.country || p.tag || (p.brawlers || []).length)) return; fb.style.borderColor = '#2ee59d'; fb.querySelector('h2').appendChild(h('span', null, ' · Pendiente')); fb.querySelector('h2 span').style.cssText = 'font-size:12px;color:#2ee59d;font-weight:800'; };
+      var go = function () { if (location.hash === '#mi-ficha') setTimeout(function () { fb.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); };
+      FICHA.load([acc.player_id]).then(function (d) { var p = d[String(acc.player_id)]; pend(p); fb.appendChild(FICHA.form(p)); go(); }, function () { pend(null); fb.appendChild(FICHA.form(null)); go(); }); }
     if (acc.player_id) { var DL = (MAGNA.S.deals || []).filter(function (d) { return d.status === 'awaiting' && d.player === acc.player_id; });
       DL.forEach(function (d) { var bx = h('div', 'dlx'), KN = { auction: 'ganó la subasta por ti', sign: 'te fichó', buy: 'te compró', offer: 'cerró tu traspaso', clause: 'pagó tu cláusula', loan: 'te pide a préstamo por ' + d.matches + ' partidos oficiales' };
         bx.appendChild(h('span', 'dlx-k', 'Traspaso · responde tú'));
