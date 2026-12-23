@@ -639,10 +639,10 @@ html body.tv .mn-sh .mn-qk a:active{transform:scale(.94)}
 html body.tv .mn-sh .mn-gs{border:0!important;margin:0 0 10px!important}
 html body.tv .mn-sh .mn-gb{position:relative;overflow:hidden;min-height:104px;padding:16px 16px!important;align-items:flex-end!important;background-size:cover!important;background-position:center!important;isolation:isolate}
 html body.tv .mn-sh .mn-gb:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,9,13,.94) 0%,rgba(10,9,13,.75) 55%,rgba(10,9,13,.25) 100%),linear-gradient(0deg,rgba(10,9,13,.6),transparent 60%)}
-html body.tv .mn-sh .mn-gs:nth-of-type(1) .mn-gb{background-image:url(img/bn-amistoso-sm.webp)!important}
-html body.tv .mn-sh .mn-gs:nth-of-type(2) .mn-gb{background-image:url(img/bn-champions-sm.webp)!important}
-html body.tv .mn-sh .mn-gs:nth-of-type(3) .mn-gb{background-image:url(img/bn-starnova-sm.webp)!important}
-html body.tv .mn-sh .mn-gs:nth-of-type(4) .mn-gb{background-image:url(img/portada.webp)!important}
+html body.tv .mn-sh .mn-gs:nth-of-type(1) .mn-gb{background-image:url(img/mn-partidos.webp)!important;background-color:#0a090d!important;background-size:auto 100%!important;background-position:right center!important;background-repeat:no-repeat!important}
+html body.tv .mn-sh .mn-gs:nth-of-type(2) .mn-gb{background-image:url(img/mn-torneos.webp)!important;background-color:#0a090d!important;background-size:auto 100%!important;background-position:right center!important;background-repeat:no-repeat!important}
+html body.tv .mn-sh .mn-gs:nth-of-type(3) .mn-gb{background-image:url(img/mn-eventos.webp)!important;background-color:#0a090d!important;background-size:auto 100%!important;background-position:right center!important;background-repeat:no-repeat!important}
+html body.tv .mn-sh .mn-gs:nth-of-type(4) .mn-gb{background-image:url(img/mn-comunidad.webp)!important;background-color:#0a090d!important;background-size:auto 100%!important;background-position:right center!important;background-repeat:no-repeat!important}
 html body.tv .mn-sh .mn-gb:before{position:absolute;top:12px;left:16px;width:auto!important}
 html body.tv .mn-sh .mn-gb{border-left:3px solid var(--c)!important}
 html body.tv .mn-sh .mn-gt{padding-top:18px}
