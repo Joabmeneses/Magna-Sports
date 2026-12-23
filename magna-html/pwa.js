@@ -77,6 +77,13 @@
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; if (!snoozed()) setTimeout(function () { show(); }, 9000); });
   window.addEventListener('appinstalled', function () { close(); toast('¡Listo! Magna Arena ya está en tu pantalla de inicio'); });
   if (ios && !standalone && !snoozed()) setTimeout(function () { show(); }, 12000);
+  // iPhone: el icono de la pantalla de inicio no se actualiza solo; se avisa una vez por cambio de logo
+  var ICON_V = 'logo-2026-12';
+  if (ios && standalone && LS('magna_icon_seen') !== ICON_V) setTimeout(function () {
+    var b = el('div', 'pwa-icon-note'); b.innerHTML = '<div><b>¿Ves el logo viejo en tu pantalla de inicio?</b><br>Estrenamos logo. En iPhone el icono no se cambia solo: quita la app (mantén presionado el icono → Eliminar app) y vuelve a agregarla desde Safari con «Agregar a pantalla de inicio».</div>';
+    var ok = el('button', null, 'Entendido'); ok.type = 'button'; ok.onclick = function () { LS('magna_icon_seen', ICON_V); b.remove(); }; b.appendChild(ok); document.body.appendChild(b);
+    var cs = document.createElement('style'); cs.textContent = '.pwa-icon-note{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:160;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:#131833;border:1px solid #2ee59d;color:#fff;font:600 13px/1.4 Archivo,sans-serif;box-shadow:0 14px 30px rgba(0,0,0,.45)}.pwa-icon-note b{font-weight:800}.pwa-icon-note button{flex:none;border:0;border-radius:12px;padding:10px 14px;background:#2ee59d;color:#06101a;font:800 13px Archivo,sans-serif}'; document.head.appendChild(cs);
+  }, 4000);
 
   // ---------- en el menú del celular: instalar y avisos ----------
   new MutationObserver(function () { var f = document.querySelector('.mn-ov .mn-foot'); if (!f || f.querySelector('.mn-app')) return;
