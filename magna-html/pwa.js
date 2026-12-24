@@ -36,7 +36,7 @@
 
   // ---------- avisos de partidos ----------
   function avisosOn() { return LS('magna_avisos') === '1' && window.Notification && Notification.permission === 'granted'; }
-  function notify(title, body, url, tag) { if (!avisosOn()) return; var o = { body: body, icon: 'img/app/icon-192.png', badge: 'img/app/icon-192.png', tag: tag, renotify: true, data: { url: url || 'index.html' }, vibrate: [120, 60, 120] };
+  function notify(title, body, url, tag) { if (!avisosOn()) return; var o = { body: body, icon: 'img/app/icon-192.png', badge: 'img/app/badge-96.png', tag: tag, renotify: true, data: { url: url || 'index.html' }, vibrate: [120, 60, 120] };
     if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (r) { r.showNotification(title, o); }).catch(function () { try { new Notification(title, o); } catch (e) {} });
     else { try { new Notification(title, o); } catch (e) {} } }
   function toggleAvisos(btn) {
@@ -44,7 +44,7 @@
     if (LS('magna_avisos') === '1') { LS('magna_avisos', null); paintSw(); toast('Avisos de partidos apagados'); return; }
     Notification.requestPermission().then(function (p) { if (p !== 'granted') { toast('Activa los permisos de notificaciones en tu navegador para recibir avisos.'); paintSw(); return; }
       LS('magna_avisos', '1'); snapshot(); paintSw(); toast('¡Listo! Te avisaremos cuando empiece un partido');
-      notify('Avisos activados', 'Te avisaremos cuando empiece un partido, cuando haya gol y con el resultado final.', 'index.html', 'magna-hola'); }); }
+      notify('🔔 Avisos activados', 'Te avisaremos cuando empiece un partido, cuando haya gol y con el resultado final.', 'index.html', 'magna-hola'); }); }
   function paintSw() { [].forEach.call(document.querySelectorAll('.pwa-sw'), function (b) { var on = avisosOn(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
   function sw() { var b = el('button', 'pwa-sw'); b.type = 'button'; b.appendChild(el('span', 't')); var d = el('span'); d.appendChild(document.createTextNode('Avisos de partidos')); d.appendChild(el('small', null, 'Inicio, goles y resultado final')); b.appendChild(d); b.onclick = function (e) { e.stopPropagation(); toggleAvisos(b); }; setTimeout(paintSw, 0); return b; }
   // compara el estado de cada partido con lo último visto (sirve entre pestañas y al volver a abrir)
@@ -52,9 +52,9 @@
   function snapshot() { if (!window.MAGNA || !MAGNA.S || !MAGNA.S.matches) return {}; var o = {}; MAGNA.S.matches.forEach(function (m) { o[m.id] = [m.status, m.hs || 0, m.as || 0]; }); return o; }
   function check() { if (!window.MAGNA || !MAGNA.S || !MAGNA.S.matches) return; var cur = snapshot(), prev = null; try { prev = JSON.parse(LS('magna_mst') || 'null'); } catch (e) {} LS('magna_mst', JSON.stringify(cur)); if (!prev || !avisosOn()) return;
     MAGNA.S.matches.forEach(function (m) { var p = prev[m.id], vs = tname(m.home) + ' vs ' + tname(m.away), url = 'index.html?m=' + m.id; if (!p) return;
-      if (p[0] !== 'live' && m.status === 'live') notify('¡Empezó el partido!', vs + ' · síguelo en vivo en Magna Arena', url, 'm' + m.id + 'start');
-      else if (m.status === 'live' && (m.hs || 0) + (m.as || 0) > p[1] + p[2]) notify('¡GOOOL!', tname(m.home) + ' ' + (m.hs || 0) + ' - ' + (m.as || 0) + ' ' + tname(m.away), url, 'm' + m.id + 'g' + ((m.hs || 0) + (m.as || 0)));
-      if (p[0] === 'live' && m.status === 'finished') notify('Final del partido', tname(m.home) + ' ' + (m.hs || 0) + ' - ' + (m.as || 0) + ' ' + tname(m.away), url, 'm' + m.id + 'end'); }); }
+      if (p[0] !== 'live' && m.status === 'live') notify('⚽ ¡Arrancó el partido!', vs + '\nEstá en vivo ahora. Toca para verlo.', url, 'm' + m.id + 'start');
+      else if (m.status === 'live' && (m.hs || 0) + (m.as || 0) > p[1] + p[2]) notify('🔥 ¡GOOOL!', tname(m.home) + ' ' + (m.hs || 0) + ' - ' + (m.as || 0) + ' ' + tname(m.away), url, 'm' + m.id + 'g' + ((m.hs || 0) + (m.as || 0)));
+      if (p[0] === 'live' && m.status === 'finished') notify('🏁 Final del partido', tname(m.home) + ' ' + (m.hs || 0) + ' - ' + (m.as || 0) + ' ' + tname(m.away), url, 'm' + m.id + 'end'); }); }
   window.addEventListener('magna:update', function () { setTimeout(check, 50); });
   setTimeout(check, 1500);
 

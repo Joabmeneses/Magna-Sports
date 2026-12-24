@@ -486,6 +486,14 @@
     '.mn-toast .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none;background:color-mix(in srgb,var(--nc) 22%,transparent)}.mn-toast b{display:block;font:800 14px Archivo,sans-serif}.mn-toast small{display:block;color:#c9cde0;font:500 12px Archivo,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mn-toast>div{min-width:0;flex:1}.mn-toast .am{margin-left:6px;color:var(--nc);font:900 15px Archivo,sans-serif;white-space:nowrap}' +
     '.mn-toast.k-win{--nc:#2ee59d}.mn-toast.k-lost{--nc:#ff5a6a}.mn-toast.k-refund{--nc:#9aa0b8}.mn-toast.k-pay{--nc:#2ee59d}.mn-toast.k-team{--nc:#5b8cff}.mn-toast.k-match{--nc:#ff8a3d}.mn-toast.k-judge{--nc:#b98cff}.mn-toast.k-info{--nc:#8fd3ff}' +
     '.mn-toast.k-win{animation:mnWin .6s cubic-bezier(.2,1.4,.4,1)}@keyframes mnWin{0%{scale:.6}60%{scale:1.06}100%{scale:1}}.mn-cf{position:fixed;z-index:131;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:mnCf 1.2s cubic-bezier(.2,.7,.3,1) forwards}@keyframes mnCf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}' +
+    // diseño v2: títulos en Archivo cursiva, tarjetas limpias, íconos de línea
+    '.mn-ntf h3{font:italic 900 28px/1 Archivo,sans-serif;font-stretch:100%;text-transform:none;letter-spacing:-.01em;margin:0 40px 6px 0}.mn-ntf .sub{font:600 13px Archivo,sans-serif;color:#9aa0b8}' +
+    '.mn-nall{font:800 12px Archivo,sans-serif;color:#0a0d18;background:#ffd23f;border-color:#ffd23f;padding:7px 13px}.mn-nall:disabled{background:transparent;color:#9aa0b8;border-color:rgba(255,255,255,.14)}' +
+    '.mn-ntab button{font:800 13px Archivo,sans-serif;padding:7px 14px}.mn-ntab small{font:800 11px Archivo,sans-serif}' +
+    '.mn-nday{margin:16px 2px 8px;font:italic 900 13px Archivo,sans-serif;letter-spacing:.02em;text-transform:none;color:#f1f3fb}' +
+    '.mn-ni{gap:13px;padding:13px 14px;border-radius:18px}.mn-ni .ic{width:44px;height:44px;border-radius:14px;color:var(--nc)}.mn-ni .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.mn-ni b{font:800 15px/1.25 Archivo,sans-serif;color:#fff;padding-right:16px}.mn-ni p{font:500 13.5px/1.45 Archivo,sans-serif;color:#c9cde0;margin:4px 0 0}.mn-ni time{font:600 12px Archivo,sans-serif;color:#8b92ad;margin-top:6px}.mn-ni .go{font:800 12px Archivo,sans-serif;color:var(--nc);margin-left:6px}' +
+    '.mn-ni .am{font:900 14px Archivo,sans-serif;margin-top:8px}.mn-nsum{font:700 14px Archivo,sans-serif}.mn-nempty{font:600 14px/1.5 Archivo,sans-serif}.mn-toast .ic svg{width:20px;height:20px;fill:none;stroke:var(--nc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mn-toast b{font-size:15px}' +
     '@media(prefers-reduced-motion:reduce){.mn-bell.ring svg{animation:none}.mn-toast{transition:none;animation:none!important}.mn-cf{display:none}}@media(max-width:420px){.mn-bell{width:38px;height:38px}}';
   var nst = document.createElement('style'); nst.textContent = ncss; document.head.appendChild(nst);
   I.bell = '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>';
@@ -509,12 +517,14 @@
     if (/^📰/.test(t)) return { k: 'info', ic: '📰', go: 'noticias.html', tab: 'info', lbl: 'Ver el post' };
     if (/^⚖️/.test(t)) return { k: 'judge', ic: '⚖️', go: 'juez.html', tab: 'info', lbl: 'Ir a calificar' };
     return { k: 'info', ic: '🔔', go: '', tab: 'info', lbl: '' }; }
+  var NK = { win: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3', lost: 'M12 3a9 9 0 100 18 9 9 0 000-18zM9 9l6 6M15 9l-6 6', refund: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3', pay: 'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7l2-3h12M16 14h2', gift: 'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2 0-4-1-4-2.5S10 2 12 7zM12 7c2 0 4-1 4-2.5S14 2 12 7', team: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', match: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2', judge: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z', info: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0' };
+  function nIc(K) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (NK[K.k] || NK.info) + '"/></svg>'; }
   function clean(t) { return String(t || '').replace(/^(\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/u, ''); }
   function fmtN(v) { return Number(v || 0).toLocaleString('es-CO'); }
   function amTxt(n, K) { if (n.amount == null || !Number(n.amount) || /\d\s*Bits/.test(n.title || '')) return ''; return (K.k === 'lost' ? '' : '+') + fmtN(n.amount) + ' Bits'; }
   var TQ = [];
   function toast(n) { if (typeof n === 'string') n = { title: n }; var K = kindOf(n), x = el('div', 'mn-toast k-' + K.k); x.setAttribute('role', 'status');
-    x.appendChild(el('span', 'ic', K.ic)); var t = el('div'), b = el('b', null, clean(n.title)); var am = amTxt(n, K); if (am) b.appendChild(el('span', 'am', am)); t.appendChild(b); if (n.body) t.appendChild(el('small', null, n.body)); x.appendChild(t);
+    var ti = el('span', 'ic'); ti.innerHTML = nIc(K); x.appendChild(ti); var t = el('div'), b = el('b', null, clean(n.title)); var am = amTxt(n, K); if (am) b.appendChild(el('span', 'am', am)); t.appendChild(b); if (n.body) t.appendChild(el('small', null, n.body)); x.appendChild(t);
     x.onclick = function () { x.remove(); if (K.go) location.href = K.go; else openNtf(); };
     // varios avisos a la vez se apilan hacia abajo
     TQ = TQ.filter(function (y) { return y.isConnected; }); var lt = TQ[TQ.length - 1]; x.style.top = (lt ? lt.getBoundingClientRect().bottom + 8 : 78) + 'px'; TQ.push(x); document.body.appendChild(x); requestAnimationFrame(function () { x.classList.add('show'); });
@@ -533,18 +543,18 @@
       if (document.hidden && window.MAGNA_PWA && MAGNA_PWA.notify) { var K = kindOf(n); MAGNA_PWA.notify(clean(n.title) + (amTxt(n, K) ? ' · ' + amTxt(n, K) : ''), n.body || '', K.go || 'index.html', 'ntf' + n.id); }
       if (n.kind === 'gift') refresh(); if (NT.pop) drawNtf(); }).subscribe(); }, function () {});
   }
-  var NTAB = 'all', TABS = [['all', 'Todas'], ['bet', '🎯 Apuestas'], ['gift', '🎁 Regalos'], ['team', '🏦 Equipo'], ['info', '🔔 Avisos']];
+  var NTAB = 'all', TABS = [['all', 'Todas'], ['bet', 'Apuestas'], ['gift', 'Regalos'], ['team', 'Equipo'], ['info', 'Avisos']];
   function dayOf(t) { var d = new Date(t), n = new Date(), a = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(), x = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); return x >= a ? 'Hoy' : x >= a - 864e5 ? 'Ayer' : x >= a - 6 * 864e5 ? 'Esta semana' : 'Antes'; }
   function drawNtf() { var P = NT.pop, b = P.list; b.innerHTML = ''; P.tabs.innerHTML = ''; P.sum.hidden = true;
     P.all.disabled = !NT.unread; P.sub.textContent = NT.unread ? NT.unread + (NT.unread === 1 ? ' nueva' : ' nuevas') : 'Estás al día';
-    if (!NT.list.length) { var e = el('div', 'mn-nempty'); e.appendChild(el('span', null, '🔔')); e.appendChild(document.createTextNode('No tienes notificaciones todavía. Aquí verás tus apuestas ganadas, los Bits que te regalen, tu sueldo y los avisos de tu equipo.')); b.appendChild(e); return; }
+    if (!NT.list.length) { var e = el('div', 'mn-nempty'); var ei = el('span'); ei.innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+NK.info+'"/></svg>'; e.appendChild(ei); e.appendChild(document.createTextNode('No tienes notificaciones todavía. Aquí verás tus apuestas ganadas, los Bits que te regalen, tu sueldo y los avisos de tu equipo.')); b.appendChild(e); return; }
     var cnt = {}; NT.list.forEach(function (n) { var k = kindOf(n).tab; cnt[k] = (cnt[k] || 0) + 1; cnt.all = (cnt.all || 0) + 1; });
     TABS.forEach(function (t) { if (!cnt[t[0]]) return; var x = el('button', t[0] === NTAB ? 'on' : '', t[1]); x.type = 'button'; x.appendChild(el('small', null, String(cnt[t[0]]))); x.onclick = function () { NTAB = t[0]; drawNtf(); }; P.tabs.appendChild(x); });
     // resumen de lo ganado hoy (apuestas, regalos y sueldos)
     var win = NT.list.filter(function (n) { var k = kindOf(n).k; return dayOf(n.created_at) === 'Hoy' && (k === 'win' || k === 'gift' || k === 'pay') && Number(n.amount) > 0; }).reduce(function (a, n) { return a + Number(n.amount); }, 0);
-    if (win > 0) { P.sum.hidden = false; P.sum.innerHTML = ''; P.sum.appendChild(el('span', null, '💸')); P.sum.appendChild(document.createTextNode('Hoy recibiste ')); P.sum.appendChild(el('b', null, '+' + fmtN(win) + ' Bits')); }
+    if (win > 0) { P.sum.hidden = false; P.sum.innerHTML = '';  P.sum.appendChild(document.createTextNode('Hoy recibiste ')); P.sum.appendChild(el('b', null, '+' + fmtN(win) + ' Bits')); }
     var last = ''; NT.list.forEach(function (n) { var K = kindOf(n); if (NTAB !== 'all' && K.tab !== NTAB) return; var dg = dayOf(n.created_at); if (dg !== last) { b.appendChild(el('div', 'mn-nday', dg)); last = dg; }
-      var r = el(K.go ? 'a' : 'div', 'mn-ni k-' + K.k + (n.read_at ? '' : ' new')); if (K.go) r.href = K.go; r.appendChild(el('span', 'ic', K.ic)); var t = el('div'); t.appendChild(el('b', null, clean(n.title))); if (n.body) t.appendChild(el('p', null, n.body));
+      var r = el(K.go ? 'a' : 'div', 'mn-ni k-' + K.k + (n.read_at ? '' : ' new')); if (K.go) r.href = K.go; var ri = el('span', 'ic'); ri.innerHTML = nIc(K); r.appendChild(ri); var t = el('div'); t.appendChild(el('b', null, clean(n.title))); if (n.body) t.appendChild(el('p', null, n.body));
       var am = amTxt(n, K); if (am) t.appendChild(el('span', 'am', am)); var tm = el('time', null, ago(n.created_at)); if (K.lbl) tm.appendChild(el('span', 'go', '· ' + K.lbl + ' →')); t.appendChild(tm); r.appendChild(t); b.appendChild(r); }); }
   function markAll() { return client().then(function (c) { return c.rpc('mark_notifications_read'); }).then(function () { var now = new Date().toISOString(); NT.list.forEach(function (n) { if (!n.read_at) n.read_at = now; }); badge(); if (NT.pop) drawNtf(); }, function () {}); }
   function closeNtf() { if (!NT.pop) return; var p = NT.pop; NT.pop = null; p.box.classList.remove('show'); p.bg.remove(); bell.setAttribute('aria-expanded', 'false'); setTimeout(function () { p.box.remove(); }, 220); }
